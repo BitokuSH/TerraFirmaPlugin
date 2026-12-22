@@ -129,6 +129,36 @@ class VisualBudgetTest {
     }
 
     /**
+     * PAR-DECO-15: with every block family loaded, every shipped allocation (3 profiles x 2 version families x Nether/End
+     * off and on) leaves at least {@link Profile#SOLID_RESERVE_WARNING} (500) CE {@code solid} pool slots free for other
+     * packs, and the profiles are exactly level-0, level-1 and level-2. The committed numbers are in
+     * {@code docs/visuals/budget.md}.
+     */
+    @Test
+    void everyProfileKeepsTheSolidPoolReserveWithAllFamiliesLoaded() {
+        Path checkout = Path.of(System.getProperty("tfc.checkout", "/opt/tfc"));
+        Assumptions.assumeTrue(Files.isDirectory(checkout.resolve(".git")), "no TFC checkout at " + checkout);
+        Assumptions.assumeTrue(TfcCheckout.PINNED_COMMIT.equals(TfcCheckout.resolveHead(checkout)),
+            "TFC checkout is not at the pinned commit");
+        Datagen.Result r = Datagen.generate(checkout, TfcCheckout.PINNED_COMMIT);
+        JsonObject index = JsonParser.parseString(new String(r.tree().files().get(VisualOutputs.INDEX),
+            StandardCharsets.UTF_8)).getAsJsonObject();
+        assertThat(Profile.values()).extracting(Profile::id).containsExactly("level-0", "level-1", "level-2");
+        int checked = 0;
+        for (var e : index.getAsJsonArray("allocations")) {
+            JsonObject a = e.getAsJsonObject();
+            String key = a.get("family").getAsString() + "/" + a.get("profile").getAsString() + "/ne="
+                + a.get("nether_end").getAsBoolean();
+            JsonObject solid = a.getAsJsonObject("pools").getAsJsonObject(SOLID);
+            int free = solid.get("capacity").getAsInt() - solid.get("used").getAsInt();
+            System.out.println("solid pool " + key + ": free " + free + " of " + solid.get("capacity").getAsInt());
+            assertThat(free).as("free solid pool slots of %s", key).isGreaterThanOrEqualTo(Profile.SOLID_RESERVE_WARNING);
+            checked++;
+        }
+        assertThat(checked).as("3 profiles x 2 version families x Nether/End off and on").isEqualTo(12);
+    }
+
+    /**
      * PAR-INFRA-15 done-criterion: with HOST_ROCK the ore demand is 0 and every profile needs the 261 visuals of the
      * families emitted today (rock, soil, sand), all from explicit states: the solid pool stays free and the minor-caveat
      * states are not touched, so the optional "solid pool before absent_minor" tweak would change nothing (left off).

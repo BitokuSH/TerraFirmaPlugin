@@ -2,7 +2,7 @@
 id: PAR-DECO-15
 title: "Visual budget re-check after all block families"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-01, PAR-DECO-06, PAR-DECO-07, PAR-DECO-09, PAR-WORLD-12, PAR-REL-12, PAR-INFRA-15]
 size: S
@@ -24,8 +24,9 @@ done_criteria:
 ---
 
 # PAR-DECO-15: Visual budget re-check after all block families
-> Claimed: DECO A session, 2026-12-22
 
 > see_not_parity: NP-VIS-01 (plans/parity/NOT-PARITY.md): build the listed substitute for those parts, not TFC's exact behaviour.
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
+
+Done: `VisualBudgetTest.everyProfileKeepsTheSolidPoolReserveWithAllFamiliesLoaded` (12 allocations, each at least 500 free solid slots, profiles exactly level-0..2), `docs/visuals/budget.md` with the numbers and the decision (profiles unchanged). No in-game check (`ui: false`).

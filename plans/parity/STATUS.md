@@ -411,7 +411,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-WORLD-20 | Underground decoration and erosion: cave spikes and columns, calcite, cave vegetation, hanging roots, underground lakes, the erosion pass | WORLD | 48 | done |
 | PAR-DECO-13 | Potted plants and krummholz | DECO | 49 | done |
 | PAR-DECO-14 | Thatch bed: sleeping and spawn setting | DECO | 49 | done |
-| PAR-DECO-15 | Visual budget re-check after all block families | DECO | 49 | open |
+| PAR-DECO-15 | Visual budget re-check after all block families | DECO | 49 | done |
 | PAR-MECH-01 | Rotation network blocks: axle, encased axle, gearbox, clutch, creative motor | MECH | 49 | done |
 | PAR-DECO-16 | Fire brick extras and smooth mud bricks: reinforced fire bricks, fire brick shelf, fireproof door, fire clay block | DECO | 49 | open |
 | PAR-HEAT-27 | Candle cake bite and pumpkin carving hooked to the cake and pumpkin blocks | HEAT | 49 | blocked |
