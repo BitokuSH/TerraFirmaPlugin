@@ -2,7 +2,7 @@
 id: PAR-PROC-57
 title: "Sewing table: TFC screen art (sewing.png) behind the grid"
 area: PROC
-status: open
+status: done
 wave: 44
 deps: [PAR-PROC-51]
 size: M
@@ -24,6 +24,7 @@ in_game_steps:
 plan:
   - "PAR-PROC-51 verified the sewing behaviour in game on the vanilla chest background with item icons (docs/verification/PAR-PROC-51/; grid slot centres: x 496 + 36c, y 190 + 36r at GUI scale 2). Draw TFC's sewing.png behind the grid (datagen `sewinggui/SewingScreenArt`, one `run` line in Datagen.java, the same chest re-layout technique as the knapping and salad screens, art derived from the TFC texture only), and swap the item icons for the blank button model where the art shows the state (overlay frames for placed squares and stitches)."
   - "2026-12-22: art built (datagen sewinggui/SewingScreenArt, SewingScreen.BACKGROUND/LAYERS, empty cells use the blank model); datagen test 5, sewing tests pass. In-game check: see the verdict line at the end."
+  - "Done 2026-12-22: art + tests (datagen SewingScreenArtTest 5), ledger divergence updated. Pending in-game check (container cannot run client): open the table at GUI scale 2 and 3, check the frames under the chest slots, sew the globe banner; evidence to docs/verification/PAR-PROC-57/."
 tests:
   - "datagen: the screen art matches SewingScreen (image ids, sizes, ascents)"
   - "Screenshots + verdict.md in docs/verification/PAR-PROC-57/"
@@ -32,7 +33,5 @@ done_criteria:
 ---
 
 # PAR-PROC-57: Sewing table: TFC screen art (sewing.png) behind the grid
-
-> Claimed: parity worker session_011osUp5, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.

@@ -2,7 +2,7 @@
 id: PAR-PROC-47
 title: "Sluice in-game verification: placement of both halves, water, soil intake, loot, break"
 area: PROC
-status: open
+status: blocked
 wave: 33
 deps: [PAR-PROC-13, PAR-WORLD-31]
 size: S
@@ -21,6 +21,7 @@ plan:
   - "Verification of PAR-PROC-13 once deposit items exist. Also check the selection outline of both halves against TFC (hitbox-only carriers farmland / daylight detector) and the model alignment with the display rotation per facing."
   - "Partial in-game run 2026-11-25 (docs/verification/PAR-PROC-47/verdict.md): placement and output water pass; water arrival is not noticed and thrown deposits gave no loot in 25 s. Pending in-game check, fixes in PAR-PROC-53; rerun the steps after it."
   - "Second in-game run 2026-11-25 (docs/verification/PAR-PROC-47/verdict.md): placement, ramp orientation and output water after the source pass; the deposit intake and loot were not confirmed (first deposits vanished, later ones were re-picked by the creative Bot or lay on the ramp; no loot seen) and the water-removal and break steps were not run. Pending in-game check: rerun with the player away from the drop point (throw from a distance) and break one half."
+  - "Blocked 2026-12-22: Pending in-game check (container cannot run client: memory limit, datagen and the shadow jar were OOM-killed; no X server). Rerun the three steps on a machine that can run the headless client; PAR-PROC-58's intake fix is the one to confirm first (throw deposits from a distance, expect loot)."
 tests:
   - "Screenshots + verdict.md in docs/verification/PAR-PROC-47/"
 done_criteria:
@@ -28,7 +29,5 @@ done_criteria:
 ---
 
 # PAR-PROC-47: Sluice in-game verification
-
-> Claimed: parity worker session_011osUp5, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.

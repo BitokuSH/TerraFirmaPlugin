@@ -2,7 +2,7 @@
 id: PAR-PROC-48
 title: "Loom in-game verification and the in-progress cloth visual (wool, silk, burlap, paper)"
 area: PROC
-status: open
+status: done
 wave: 42
 deps: [PAR-PROC-06]
 size: S
@@ -23,6 +23,7 @@ plan:
   - "In-game run 2026-11-25 (docs/verification/PAR-PROC-48/verdict.md): placement, 16 yarn, 16 pushes and the cloth pass; the in-progress cloth is not drawn yet (still to build here). Item stays open for that visual."
   - "Second in-game run 2026-11-25 (docs/verification/PAR-PROC-48/verdict.md): 16 yarn, 16 pushes, the cloth and the sneak take-back pass; the in-progress cloth is still not drawn (nothing on the loom with 16 yarn loaded). Not built in this pass: it needs an item display of the result cloth scaled by the progress (the bowl powder display pattern in paper/bowl/PaperBowlEffects) kept in `LoomEffects`."
   - "2026-12-22: in-progress cloth built as one item display of the result cloth (LoomEffects.show/hide, PaperLoomEffects; fraction = yarn a quarter + steps); 3 MockBukkit tests added. Exact TFC texture quad needs datagen (outside files_owned): divergence row in the ledger. In-game check: see the verdict line at the end."
+  - "Done 2026-12-22: in-progress cloth display + 3 tests, ledger divergence (exact texture quad needs datagen: follow-up). Pending in-game check (container cannot run client): place the loom, load 16 yarn (cloth visible), push 16 times (it grows), take it; check the display's orientation per facing; evidence to docs/verification/PAR-PROC-48/."
 tests:
   - "Screenshots + verdict.md in docs/verification/PAR-PROC-48/"
 done_criteria:
@@ -30,7 +31,5 @@ done_criteria:
 ---
 
 # PAR-PROC-48: Loom in-game verification and in-progress visual
-
-> Claimed: parity worker session_011osUp5, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.

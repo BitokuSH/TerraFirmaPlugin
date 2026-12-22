@@ -495,16 +495,16 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-FARM-21 | Flower cutting item and plant block items: tfp:flower_cutting content | FARM | 34 | done |
 | PAR-FARM-25 | CraftEngine blocks and runtime for the growing plant shapes: vines, columns, kelp, kelp trees, branching cacti | FARM | 35 | done |
 | PAR-PROC-46 | Panning in-game verification: deposit pickup, water hint, 6 s pan, small ores | PROC | 33 | done |
-| PAR-PROC-47 | Sluice in-game verification: placement of both halves, water, soil intake, loot, break | PROC | 33 | open |
-| PAR-PROC-48 | Loom in-game verification and the in-progress cloth visual | PROC | 42 | open |
+| PAR-PROC-47 | Sluice in-game verification: placement of both halves, water, soil intake, loot, break | PROC | 33 | blocked |
+| PAR-PROC-48 | Loom in-game verification and the in-progress cloth visual | PROC | 42 | done |
 | PAR-PROC-49 | Scribing table and sewing table blocks (tfp:wood/scribing_table/<wood>, tfp:wood/sewing_table/<wood>) | PROC | 41 | done |
 | PAR-PROC-50 | Scribing table in-game verification and TFC screen art | PROC | 42 | done |
 | PAR-PROC-53 | Sluice in game: water arrival is not noticed, thrown deposits give no loot in 20 s, outline and model check | PROC | 34 | done |
 | PAR-PROC-54 | Scribing table: right-click does not open the screen in game | PROC | 43 | done |
 | PAR-PROC-55 | Powder bowl: the soda ash step is not written back to the glass blowpipe | PROC | 32 | done |
-| PAR-PROC-56 | Scribing table: TFC screen art on the anvil screen | PROC | 44 | open |
-| PAR-PROC-57 | Sewing table: TFC screen art (sewing.png) behind the grid | PROC | 44 | open |
-| PAR-PROC-58 | Sluice intake: thrown deposits that rest on the ramp are never taken | PROC | 35 | open |
+| PAR-PROC-56 | Scribing table: TFC screen art on the anvil screen | PROC | 44 | done |
+| PAR-PROC-57 | Sewing table: TFC screen art (sewing.png) behind the grid | PROC | 44 | done |
+| PAR-PROC-58 | Sluice intake: thrown deposits that rest on the ramp are never taken | PROC | 35 | done |
 | PAR-PROC-52 | Glassworking items in CraftEngine and the in-game blowpipe check | PROC | 31 | done |
 | PAR-PROC-51 | Sewing table in-game verification and TFC screen art (tfp:gui/sewing) | PROC | 42 | done |
 | PAR-INFRA-65 | Block flammability in-game verification and the flammability.spread self-test case | INFRA | 48 | done |

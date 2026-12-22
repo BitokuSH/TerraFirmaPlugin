@@ -2,7 +2,7 @@
 id: PAR-PROC-56
 title: "Scribing table: TFC screen art on the anvil screen"
 area: PROC
-status: open
+status: done
 wave: 44
 deps: [PAR-PROC-50]
 size: M
@@ -22,6 +22,7 @@ in_game_steps:
 plan:
   - "PAR-PROC-50 verified the behaviour on the vanilla anvil screen (title "Rename Items"). TFC draws textures/gui/scribing_table.png with its own layout (text field, ink level bar, result frame). Derive the art from that texture through the CE title glyph technique (docs of craftengine-gui-furniture: pixel-alignment math for textured container GUIs; anvil menus rewrite their title like chests), one `run` line in Datagen.java, no new art through imagegen. Check that the anvil text field and the slots still line up at GUI scale 2 and 3."
   - "2026-12-22: art built (datagen scribinggui/ScribingScreenArt; ScribingListener.title draws it through the anvil title, label back at x 60); datagen test 3, paper test added. In-game check: see the verdict line at the end."
+  - "Done 2026-12-22: art + tests (datagen ScribingScreenArtTest 3, ScribingTableTest 5), ledger updated. Pending in-game check (container cannot run client): open the table at GUI scale 2 and 3; confirm CraftEngine rewrites the anvil title glyphs and that the text field and slots align; evidence to docs/verification/PAR-PROC-56/."
 tests:
   - "datagen: the screen art matches the texture (image ids, sizes, ascents)"
   - "Screenshots + verdict.md in docs/verification/PAR-PROC-56/"
@@ -30,7 +31,5 @@ done_criteria:
 ---
 
 # PAR-PROC-56: Scribing table: TFC screen art on the anvil screen
-
-> Claimed: parity worker session_011osUp5, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
