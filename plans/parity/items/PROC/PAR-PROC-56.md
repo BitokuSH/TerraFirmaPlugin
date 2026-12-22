@@ -30,4 +30,6 @@ done_criteria:
 
 # PAR-PROC-56: Scribing table: TFC screen art on the anvil screen
 
+> Claimed: parity worker session_011osUp5, 2026-12-22
+
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
