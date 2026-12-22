@@ -452,8 +452,8 @@ public final class CharcoalForgeDevice {
             return;
         }
         Block above = forge.getRelative(BlockFace.UP);
-        consumerAbove(forge).ifPresent(consumer -> c.runs().forEach(run -> consumer.heat(above, run.fromTick(),
-            run.toTick(), run.temperature())));
+        consumerAbove(forge).ifPresent(consumer -> consumer.heat(above, c.runs().stream()
+            .map(run -> new HeatConsumers.Run(run.fromTick(), run.toTick(), run.temperature())).toList()));
     }
 
     /** The heat consumer of the block above {@code forge}. */

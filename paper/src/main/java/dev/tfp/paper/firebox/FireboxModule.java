@@ -92,9 +92,11 @@ public final class FireboxModule implements FeatureModule {
             effects,
             (player, block) -> openLater(screens, devices, deviceRef.get(), scheduler, player, block)), devices.stacks());
         deviceRef.set(device);
+        context.services().provide(FireboxDevice.class, device);
         devices.register(device.kind());
         if (screens != null) {
             context.listen(screens);
+            context.services().provide(FireboxScreens.class, screens);
             hook = devices.hook(FireboxDevice.ID, new ScreenSync(screens, scheduler));
         }
         context.services().get(FireStarting.class).ifPresent(fire -> fire.register(ctx -> ctx.strong()
@@ -171,10 +173,11 @@ public final class FireboxModule implements FeatureModule {
                     || b.getBlockData() instanceof Door;
             }
 
+            /** The block data, not the Material: CraftEngine answers one fixed Material for its blocks (placed items). */
             @Override
             public boolean interior(FireboxKiln.Pos pos) {
                 Block b = at(pos);
-                return b != null && (!b.getType().isOccluding() || tags.is(b, HEAT_PASSABLE));
+                return b != null && (!b.getBlockData().isOccluding() || tags.is(b, HEAT_PASSABLE));
             }
         };
     }

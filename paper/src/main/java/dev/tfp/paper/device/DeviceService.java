@@ -118,6 +118,8 @@ public final class DeviceService implements DeviceRouter {
     };
     /** PAR-PROC-35: the access hooks per kind id ({@link #hook}). */
     private final Map<String, AccessHook> hooks = new ConcurrentHashMap<>();
+    /** Tells the comparators around a device that its signal changed (tests replace it). */
+    Consumer<Block> comparatorChanged = ComparatorUpdates::signalChanged;
     /** Monotonic nanos (tests replace it). */
     LongSupplier nanos = System::nanoTime;
 
@@ -205,6 +207,23 @@ public final class DeviceService implements DeviceRouter {
     @Override
     public void neighbourChanged(Block block) {
         route(block, null, null, ItemStack.empty(), Op.NEIGHBOUR);
+    }
+
+    @Override
+    public boolean hasComparator(String blockId) {
+        return kinds.find(blockId).map(DeviceKind::hasComparator).orElse(false);
+    }
+
+    /** Reads the record caught up to now without storing it. */
+    @Override
+    public int comparator(Block block) {
+        return kindAt(block).map(KindAt::kind).filter(DeviceKind::hasComparator).map(k -> comparator(block, k)).orElse(0);
+    }
+
+    private <S> int comparator(Block block, DeviceKind<S> kind) {
+        Loaded<S> loaded = load(block, kind);
+        return loaded == null ? 0
+            : kind.comparator(CatchUp.apply(loaded.record(), playerTicks.getAsLong(), kind.advance()).record());
     }
 
     /**
@@ -581,6 +600,9 @@ public final class DeviceService implements DeviceRouter {
         if (!store.get().write(block, loaded.kind().codec().encode(next))) {
             logger.warning("Device " + loaded.kind().id() + " at " + block.getX() + "," + block.getY() + ","
                     + block.getZ() + ": its block entity refused the write");
+        } else if (loaded.kind().hasComparator()
+                && loaded.kind().comparator(loaded.record()) != loaded.kind().comparator(next)) {
+            comparatorChanged.accept(block);
         }
     }
 }

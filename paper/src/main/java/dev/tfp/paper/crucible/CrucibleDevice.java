@@ -27,7 +27,9 @@ import dev.tfp.paper.device.DeviceContext;
 import dev.tfp.paper.device.DeviceHandler;
 import dev.tfp.paper.device.DeviceKind;
 import dev.tfp.paper.device.DeviceResult;
+import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.device.StackCodec;
+import dev.tfp.paper.firebox.HeatConsumers;
 import dev.tfp.paper.heat.HeatPdc;
 import dev.tfp.paper.heat.HeatingService;
 import dev.tfp.paper.heat.ItemHeatHooks;
@@ -177,12 +179,33 @@ public final class CrucibleDevice {
      * {@code block}.
      */
     public static <T> T heat(long fromTick, long toTick, float temperature, java.util.function.Supplier<T> apply) {
-        RUNS.set(List.of(new CrucibleSim.Run(fromTick, toTick, temperature)));
+        return heat(List.of(new CrucibleSim.Run(fromTick, toTick, temperature)), apply);
+    }
+
+    /** As {@link #heat(long, long, float, java.util.function.Supplier)} for several runs, all known to the one replay. */
+    static <T> T heat(List<CrucibleSim.Run> runs, java.util.function.Supplier<T> apply) {
+        RUNS.set(runs);
         try {
             return apply.get();
         } finally {
             RUNS.remove();
         }
+    }
+
+    /** The crucible as TFC's {@code IHeatConsumer}: all runs of the source's catch-up go into one replay (PAR-HEAT-32). */
+    public HeatConsumers.Consumer consumer(DeviceService devices) {
+        return new HeatConsumers.Consumer() {
+            @Override
+            public void heat(Block block, long fromTick, long toTick, float temperature) {
+                heat(block, List.of(new HeatConsumers.Run(fromTick, toTick, temperature)));
+            }
+
+            @Override
+            public void heat(Block block, List<HeatConsumers.Run> runs) {
+                CrucibleDevice.heat(runs.stream().map(r -> new CrucibleSim.Run(r.fromTick(), r.toTick(), r.temperature()))
+                    .toList(), () -> devices.edit(block, kind, (record, now) -> record));
+            }
+        };
     }
 
     // ---- the lazy simulation ---------------------------------------------------------------------------

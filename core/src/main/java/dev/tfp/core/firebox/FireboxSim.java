@@ -16,8 +16,10 @@ package dev.tfp.core.firebox;
 import dev.tfp.core.calendar.CalendarTicks;
 import dev.tfp.core.cooking.FirepitRules;
 import dev.tfp.core.cooking.FirepitState;
+import dev.tfp.core.firebox.kiln.KilnRun;
 import dev.tfp.core.fuel.Fuel;
 import dev.tfp.core.heat.HeatLevel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,7 +28,8 @@ import java.util.Optional;
  * PAR-HEAT-12: the firebox's {@code serverTick} as a lazy catch-up. {@link #advance} replays TFC's live tick from the last
  * update to now: the burn and fuel consumption while lit (twice as fast with bellows air), the air, the device
  * temperature ({@link FirepitRules#adjustDeviceTemp}, never rained on: TFC passes {@code false}), the heat handed to the
- * block above ({@code HeatCapability.provideHeatTo}, here a {@link HeatSink}) and the kiln heating timer.
+ * block above ({@code HeatCapability.provideHeatTo}, here a {@link HeatSink}) and the kiln heating timer. The ticks on
+ * which TFC runs {@code performHeating} are added to {@link FireboxData#kilnRuns} for the platform to apply.
  *
  * <p>Unlike the firepit, TFC's firebox goes cold at once when its fuel runs out ({@code extinguish} sets the temperature
  * to 0).
@@ -109,6 +112,7 @@ public final class FireboxSim {
                 if (m.temperature > 0f || m.burnTemperature > 0f) {
                     sink.heat(t + 1, t + k, m.temperature);
                 }
+                m.kilnHeat(t + 1, t + k);
                 t += k;
                 if (!m.timerRunning()) {
                     m.timestamp = t;
@@ -140,14 +144,15 @@ public final class FireboxSim {
 
     /** TFC {@code extinguish}: unlit, burn, burn temperature and temperature drop to 0 (the air stays). */
     public static FireboxData extinguish(FireboxData data) {
-        return new FireboxData(0, 0f, 0f, data.airTicks(), false, data.heatingCount(), data.heatingTimestamp());
+        return new FireboxData(0, 0f, 0f, data.airTicks(), false, data.heatingCount(), data.heatingTimestamp(),
+            data.kilnRuns());
     }
 
     /** TFC {@code intakeAir}: air ticks add up to {@link #MAX_AIR_TICKS}. */
     public static FireboxData intakeAir(FireboxData data, int amount) {
         int air = (int) Math.min(MAX_AIR_TICKS, Math.max(0L, (long) data.airTicks() + amount));
         return new FireboxData(data.burnTicks(), data.burnTemperature(), data.temperature(), air, data.lit(),
-            data.heatingCount(), data.heatingTimestamp());
+            data.heatingCount(), data.heatingTimestamp(), data.kilnRuns());
     }
 
     /**
@@ -254,6 +259,7 @@ public final class FireboxSim {
         boolean lit;
         final int heatingCount;
         long timestamp;
+        final List<KilnRun> kilnRuns;
         int used;
 
         Mut(FireboxData d, List<Optional<Fuel>> queue) {
@@ -265,6 +271,7 @@ public final class FireboxSim {
             lit = d.lit();
             heatingCount = d.heatingCount();
             timestamp = d.heatingTimestamp();
+            kilnRuns = new ArrayList<>(d.kilnRuns());
         }
 
         /** One TFC {@code serverTick} with the calendar advancing (tick {@code t}). */
@@ -288,6 +295,17 @@ public final class FireboxSim {
             }
             if (!timerRunning()) {
                 timestamp = t;
+            }
+            kilnHeat(t, t);
+        }
+
+        /** TFC {@code if (getTimeLeft() <= 0) performHeating}, for the ticks {@code from..to} at the temperature now. */
+        void kilnHeat(long from, long to) {
+            if (timerRunning()) {
+                long first = Math.max(from, timestamp + timeToHeat(heatingCount, temperature));
+                if (first <= to) {
+                    KilnRun.add(kilnRuns, new KilnRun(first, to, temperature));
+                }
             }
         }
 
@@ -315,7 +333,8 @@ public final class FireboxSim {
         }
 
         FireboxData data() {
-            return new FireboxData(Math.max(0, burn), burnTemperature, temperature, air, lit, heatingCount, timestamp);
+            return new FireboxData(Math.max(0, burn), burnTemperature, temperature, air, lit, heatingCount, timestamp,
+                kilnRuns);
         }
     }
 }

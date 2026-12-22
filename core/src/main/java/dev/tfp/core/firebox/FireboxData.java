@@ -9,7 +9,9 @@
  */
 package dev.tfp.core.firebox;
 
+import dev.tfp.core.firebox.kiln.KilnRun;
 import dev.tfp.core.persist.VersionedCodec;
+import java.util.List;
 
 /**
  * PAR-HEAT-12: the state of one firebox, TFC's {@code FireboxBlockEntity} fields plus its {@code LIT} block state.
@@ -22,9 +24,10 @@ import dev.tfp.core.persist.VersionedCodec;
  * @param lit              TFC {@code FireboxBlock.LIT}
  * @param heatingCount     TFC {@code heatingCount}: the size of the last kiln flood fill ({@link FireboxKiln})
  * @param heatingTimestamp TFC {@code heatingTimestamp}: the tick the kiln heating timer last restarted, 0 for never
+ * @param kilnRuns         the kiln heating not yet given to the placed items (PAR-HEAT-32; ours, TFC heats them each tick)
  */
 public record FireboxData(int burnTicks, float burnTemperature, float temperature, int airTicks, boolean lit,
-        int heatingCount, long heatingTimestamp) {
+        int heatingCount, long heatingTimestamp, List<KilnRun> kilnRuns) {
 
     /** A new, cold, unlit firebox (TFC's constructor; the timestamp is set by the first update). */
     public static final FireboxData FRESH = new FireboxData(0, 0f, 0f, 0, false, 0, 0L);
@@ -36,12 +39,15 @@ public record FireboxData(int burnTicks, float burnTemperature, float temperatur
                 .putInt("airTicks", d.airTicks())
                 .putBoolean("lit", d.lit())
                 .putInt("heatingCount", d.heatingCount())
-                .putLong("heatingTimestamp", d.heatingTimestamp()),
+                .putLong("heatingTimestamp", d.heatingTimestamp())
+                .putList("kilnRuns", KilnRun.write(d.kilnRuns())),
             in -> new FireboxData(in.getInt("burnTicks", 0), in.getFloat("burnTemperature", 0f),
                 in.getFloat("temperature", 0f), in.getInt("airTicks", 0), in.getBoolean("lit", false),
-                in.getInt("heatingCount", 0), in.getLong("heatingTimestamp", 0L)));
+                in.getInt("heatingCount", 0), in.getLong("heatingTimestamp", 0L),
+                KilnRun.read(in.getList("kilnRuns"))));
 
     public FireboxData {
+        kilnRuns = List.copyOf(kilnRuns);
         if (airTicks < 0 || airTicks > FireboxSim.MAX_AIR_TICKS) {
             throw new IllegalArgumentException("airTicks must be in [0, 600]: " + airTicks);
         }
@@ -53,11 +59,23 @@ public record FireboxData(int burnTicks, float burnTemperature, float temperatur
         }
     }
 
+    /** A firebox with no kiln heating waiting. */
+    public FireboxData(int burnTicks, float burnTemperature, float temperature, int airTicks, boolean lit,
+            int heatingCount, long heatingTimestamp) {
+        this(burnTicks, burnTemperature, temperature, airTicks, lit, heatingCount, heatingTimestamp, List.of());
+    }
+
+    /** The data with the waiting kiln heating taken out. */
+    public FireboxData withoutKilnRuns() {
+        return kilnRuns.isEmpty() ? this
+            : new FireboxData(burnTicks, burnTemperature, temperature, airTicks, lit, heatingCount, heatingTimestamp);
+    }
+
     /** The data with the kiln flood fill's new size; TFC {@code updateOperableBlocks} restarts the timer on a change. */
     public FireboxData withHeatingCount(int count, long now) {
         if (count == heatingCount) {
             return this;
         }
-        return new FireboxData(burnTicks, burnTemperature, temperature, airTicks, lit, count, now);
+        return new FireboxData(burnTicks, burnTemperature, temperature, airTicks, lit, count, now, kilnRuns);
     }
 }

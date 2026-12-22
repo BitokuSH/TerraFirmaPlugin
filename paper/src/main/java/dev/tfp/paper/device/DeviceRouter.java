@@ -61,6 +61,16 @@ public interface DeviceRouter {
     /** A right click on the device. @return true if a handler consumed it (the click is cancelled) */
     boolean use(Block block, Player player, EquipmentSlot hand, ItemStack item);
 
+    /** Vanilla {@code hasAnalogOutputSignal}: whether a comparator reads {@code blockId} (PAR-HEAT-32). Any thread. */
+    default boolean hasComparator(String blockId) {
+        return false;
+    }
+
+    /** Vanilla {@code getAnalogOutputSignal}: the comparator signal of the device now, 0..15. Region thread of the block. */
+    default int comparator(Block block) {
+        return 0;
+    }
+
     /** A neighbour of the device changed. */
     void neighbourChanged(Block block);
 

@@ -49,6 +49,7 @@ import org.bukkit.inventory.ItemStack;
  *       {@code PASS} (never {@code TRY_EMPTY_HAND}, so CraftEngine's own {@code useWithoutItem} call never repeats
  *       {@code use}).</li>
  *   <li>{@link #neighborChanged}: a neighbour changed (NMS callback, region thread).</li>
+ *   <li>Comparators: {@link #hasAnalogOutputSignal}, {@link #getAnalogOutputSignal}.</li>
  *   <li>Removal: {@link DeviceController#onRemove}.</li>
  *   <li>Left click and placement come from Bukkit events in the Paper module.</li>
  * </ul>
@@ -97,6 +98,28 @@ public final class DeviceBlockBehaviour extends BukkitBlockBehavior implements E
         ItemStack item = player.getInventory().getItem(hand);
         boolean consumed = DeviceBridge.router().use(world.getBlockAt(pos.x(), pos.y(), pos.z()), player, hand, item);
         return consumed ? InteractionResult.SUCCESS_AND_CANCEL : InteractionResult.PASS;
+    }
+
+    /** PAR-HEAT-32: a comparator reads the kinds that declare a signal. args: 0 state. */
+    @Override
+    public boolean hasAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return DeviceBridge.router().hasComparator(block().id().toString());
+    }
+
+    /** args: 0 state, 1 Level, 2 pos. */
+    @Override
+    public int getAnalogOutputSignal(Object thisBlock, Object[] args) {
+        try {
+            World world = worldOf(args[1]);
+            if (world == null) {
+                return 0;
+            }
+            BlockPos pos = LocationUtils.fromBlockPos(args[2]);
+            return DeviceBridge.router().comparator(world.getBlockAt(pos.x(), pos.y(), pos.z()));
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "tfp:device comparator signal failed", e);
+            return 0;
+        }
     }
 
     /** args (all supported versions): 0 state, 1 Level, 2 pos, ... */

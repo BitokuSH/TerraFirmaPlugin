@@ -6,6 +6,7 @@
 package dev.tfp.paper.firepit.world;
 
 import dev.tfp.paper.device.DeviceService;
+import dev.tfp.paper.firebox.FireboxDevice;
 import dev.tfp.paper.firepit.FirepitDevice;
 import dev.tfp.paper.grill.GrillDevice;
 import dev.tfp.paper.module.FeatureModule;
@@ -29,6 +30,8 @@ public final class FirepitWorldModule implements FeatureModule {
     public void enable(ModuleContext context) {
         DeviceService devices = context.services().require(DeviceService.class);
         context.listen(new FirepitWorldListener(context.scheduler(), context.integrations().customBlocks(), devices,
-            Set.of(FirepitDevice.ID, GrillDevice.ID, PotDevice.ID, FirepitDevice.STOVE_ID, PotDevice.STOVE_ID)));
+            Set.of(FirepitDevice.ID, GrillDevice.ID, PotDevice.ID, FirepitDevice.STOVE_ID, PotDevice.STOVE_ID),
+            Set.of(FirepitDevice.ID, GrillDevice.ID, PotDevice.ID, FirepitDevice.STOVE_ID, PotDevice.STOVE_ID,
+                FireboxDevice.ID)));
     }
 }

@@ -6,6 +6,7 @@
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
  * file: src/main/java/net/dries007/tfc/common/blockentities/AbstractFirepitBlockEntity.java @ c3b4d9536 (serverTick: gatherAndConsumeItems),
  *       src/main/java/net/dries007/tfc/common/blocks/devices/FirepitBlock.java @ c3b4d9536 (stepOn: hotFloor),
+ *       src/main/java/net/dries007/tfc/common/blocks/FireboxBlock.java @ c3b4d9536 (stepOn: hotFloor),
  *       src/main/java/net/dries007/tfc/util/Helpers.java @ c3b4d9536 (gatherAndConsumeItems)
  */
 package dev.tfp.paper.firepit.world;
@@ -50,7 +51,7 @@ import org.bukkit.util.BoundingBox;
  *       ticks into the fuel slots. Here every spawned item entity gets an entity task every {@value #PERIOD} ticks (it
  *       stops once the item is gone or has rested {@value #REST_CHECKS} checks); inside the box of one of these devices,
  *       one device edit inserts what the fuel slots accept ({@link FirepitGather}) and shrinks the entity.</li>
- *   <li>Hot floor: TFC's {@code FirepitBlock.stepOn} hurts a living entity standing on a lit device with
+ *   <li>Hot floor: TFC's {@code FirepitBlock.stepOn} and {@code FireboxBlock.stepOn} hurt a living entity standing on a lit device with
  *       {@code hotFloor} for 1. Players only: a move onto a lit device starts an entity task (every 10 ticks, the hurt
  *       cooldown) that hurts while the player stands on it; creative and spectator take none (PROTOCOL 4.7). Mobs are a
  *       ledger divergence (no per-mob move event).</li>
@@ -68,6 +69,7 @@ public final class FirepitWorldListener implements Listener {
     private final CustomBlocks blocks;
     private final DeviceService devices;
     private final Set<String> ids;
+    private final Set<String> hotIds;
     private final Map<UUID, Scheduler.TaskHandle> hot = new ConcurrentHashMap<>();
     /** TFC {@code hotFloor} damage of 1; replaced in tests (MockBukkit has no damage sources). */
     private volatile java.util.function.Consumer<Player> damager = p -> p.damage(1.0,
@@ -75,10 +77,20 @@ public final class FirepitWorldListener implements Listener {
 
     /** @param ids the block ids of the devices (firepit, grill, pot) */
     public FirepitWorldListener(Scheduler scheduler, CustomBlocks blocks, DeviceService devices, Set<String> ids) {
+        this(scheduler, blocks, devices, ids, ids);
+    }
+
+    /**
+     * @param ids    the block ids of the devices that gather fuel (firepit, grill, pot)
+     * @param hotIds the block ids with a {@code lit} state whose top hurts when lit (those and the firebox, PAR-HEAT-32)
+     */
+    public FirepitWorldListener(Scheduler scheduler, CustomBlocks blocks, DeviceService devices, Set<String> ids,
+            Set<String> hotIds) {
         this.scheduler = scheduler;
         this.blocks = blocks;
         this.devices = devices;
         this.ids = ids;
+        this.hotIds = hotIds;
     }
 
     private Optional<BlockStateRef> device(Block block) {
@@ -193,8 +205,7 @@ public final class FirepitWorldListener implements Listener {
     /** Whether {@code player} stands on a lit device now. */
     boolean onHotFloor(Player player) {
         Location l = player.getLocation();
-        Block under = l.clone().subtract(0, 0.01, 0).getBlock();
-        return device(under).map(s -> "true".equals(s.properties().get("lit"))).orElse(false);
+        return hotFloorAt(l);
     }
 
     private static boolean takesDamage(Player player) {
@@ -215,7 +226,7 @@ public final class FirepitWorldListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (!onHotFloor(player) && !onHotFloorAt(event.getTo())) {
+        if (!onHotFloor(player) && !hotFloorAt(event.getTo())) {
             return;
         }
         Scheduler.TaskHandle[] handle = new Scheduler.TaskHandle[1];
@@ -230,9 +241,10 @@ public final class FirepitWorldListener implements Listener {
         hot.put(player.getUniqueId(), handle[0]);
     }
 
-    private boolean onHotFloorAt(Location to) {
-        Block under = to.clone().subtract(0, 0.01, 0).getBlock();
-        return device(under).map(s -> "true".equals(s.properties().get("lit"))).orElse(false);
+    private boolean hotFloorAt(Location feet) {
+        Block under = feet.clone().subtract(0, 0.01, 0).getBlock();
+        return blocks.stateAt(under).filter(s -> hotIds.contains(s.id()))
+            .map(s -> "true".equals(s.properties().get("lit"))).orElse(false);
     }
 
     @EventHandler

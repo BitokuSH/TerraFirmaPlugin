@@ -9,6 +9,7 @@
  */
 package dev.tfp.paper.firebox;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,6 +27,10 @@ import org.bukkit.block.Block;
  * block below, in the same chunk column).
  */
 public final class HeatConsumers {
+    /** A constant run of heat: {@code temperature} on every tick from {@code fromTick} to {@code toTick}, inclusive. */
+    public record Run(long fromTick, long toTick, float temperature) {
+    }
+
     /** TFC {@code IHeatConsumer.setTemperature}, given once per constant run of ticks. */
     @FunctionalInterface
     public interface Consumer {
@@ -34,6 +39,14 @@ public final class HeatConsumers {
          * {@code temperature} to {@code block}.
          */
         void heat(Block block, long fromTick, long toTick, float temperature);
+
+        /**
+         * The runs of one catch-up of the source, in tick order. A consumer that catches itself up to now on its first
+         * access overrides this to see them all at once (PAR-HEAT-32).
+         */
+        default void heat(Block block, List<Run> runs) {
+            runs.forEach(r -> heat(block, r.fromTick(), r.toTick(), r.temperature()));
+        }
     }
 
     private final Map<String, Consumer> byId = new ConcurrentHashMap<>();

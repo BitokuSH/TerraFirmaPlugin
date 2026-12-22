@@ -254,13 +254,16 @@ class FireboxMockBukkitTest extends MockServerTest {
         assertThat(r.state().burnTicks()).isEqualTo(2000);
         assertThat(r.nonEmptySlots()).isEmpty();
         assertThat(effects.shown).isTrue();
-        assertThat(effects.callbacks).containsExactly(2000L);
+        assertThat(effects.callbacks).containsExactly(FireboxDevice.KILN_PERIOD); // the kiln is looked at every 200 ticks
         blocks.place(box, FireboxDevice.state(true), true);
 
         clock.set(START + 1000);
         service.neighbourChanged(box);
         assertThat(record().state().temperature()).isEqualTo(1000f);
         assertThat(record().state().heatingCount()).isEqualTo(27); // the kiln over it
+        clock.set(START + 1900);
+        service.neighbourChanged(box);
+        assertThat(effects.callbacks.getLast()).isEqualTo(100L); // the tick the fuel ends
         clock.set(START + 2500);
         service.neighbourChanged(box);
         FireboxData out = record().state();

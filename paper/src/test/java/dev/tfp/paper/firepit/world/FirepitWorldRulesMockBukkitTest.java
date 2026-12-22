@@ -149,4 +149,21 @@ class FirepitWorldRulesMockBukkitTest extends MockServerTest {
         player.teleport(new Location(world, 0.5, 64.3, 0.5));
         assertThat(listener.onHotFloorForTest(player)).isFalse();
     }
+
+    /** PAR-HEAT-32: TFC {@code FireboxBlock.stepOn}. */
+    @Test
+    void aLitFireboxIsHotButGathersNothing() {
+        FakeCustomBlocks known = new FakeCustomBlocks().known("tfp:firebox");
+        FirepitWorldListener both = new FirepitWorldListener(scheduler, known, service, Set.of(FirepitDevice.ID),
+            Set.of(FirepitDevice.ID, "tfp:firebox"));
+        known.place(pit, BlockStateRef.of("tfp:firebox").with("lit", "false"), true);
+        PlayerMock player = server.addPlayer();
+        player.teleport(new Location(world, 0.5, 65, 0.5));
+        assertThat(both.onHotFloorForTest(player)).isFalse();
+        known.place(pit, BlockStateRef.of("tfp:firebox").with("lit", "true"), true);
+        assertThat(both.onHotFloorForTest(player)).isTrue();
+        player.teleport(new Location(world, 0.5, 65.5, 0.5));
+        assertThat(both.onHotFloorForTest(player)).as("in the air above it").isFalse();
+        assertThat(both.gatherForTest(drop(new ItemStack(Material.OAK_LOG)))).isFalse();
+    }
 }

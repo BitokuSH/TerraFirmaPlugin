@@ -339,7 +339,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-CLIM-09 | Climate instruments: thermometer, anemometer, vane, calendar clock | CLIMATE | 34 | done |
 | PAR-DATA-02 | Advancements: triggers, awards and presentation | DATA | 34 | done |
 | PAR-METAL-13 | Channels and mold tables: pouring flow | METAL | 34 | done |
-| PAR-HEAT-32 | Firebox kiln and heat consumers: placed items heat in an insulated chamber, the crucible above heats (self-test), hot floor, comparator | HEAT | 34 | open |
+| PAR-HEAT-32 | Firebox kiln and heat consumers: placed items heat in an insulated chamber, the crucible above heats (self-test), hot floor, comparator | HEAT | 34 | done |
 | PAR-DATA-03 | Advancement criteria wiring across features | DATA | 35 | done |
 | PAR-DATA-04 | Field guide: decide the form and convert the book | DATA | 35 | done |
 | PAR-HEAT-13 | Fire behaviour: fire arrows, dousing, fire spread limits | HEAT | 35 | done |

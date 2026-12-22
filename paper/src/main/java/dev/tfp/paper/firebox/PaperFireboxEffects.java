@@ -90,7 +90,8 @@ public final class PaperFireboxEffects implements FireboxEffects {
         long id = sequence.incrementAndGet();
         pending.put(key, id);
         scheduler.regionDelayed(block.getWorld(), block.getX() >> 4, block.getZ() >> 4, Math.max(1, ticks), () -> {
-            if (pending.remove(key, id)) {
+            if (pending.remove(key, id) && block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) {
+                // unloaded: the chunk load callback catches the firebox up
                 callback.accept(block);
             }
         });

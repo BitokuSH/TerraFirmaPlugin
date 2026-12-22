@@ -130,7 +130,7 @@ Every `define(...)` key of TFC's `ServerConfig`, `CommonConfig`, `ClientConfig` 
 | ServerConfig | `powderKegEnableAutomation` | `true` | `automation.powder-keg` | mapped |
 | ServerConfig | `powderKegStrengthModifier` | `1d` | — | pending: consumer item |
 | ServerConfig | `powderKegFuseTime` | `80` | — | pending: consumer item |
-| ServerConfig | `fireboxEnableAutomation` | `true` | — | pending: consumer item |
+| ServerConfig | `fireboxEnableAutomation` | `true` | — | pending: config key (PAR-HEAT-32 runs it always on) |
 | ServerConfig | `hotWaterHealAmount` | `0.08` | — | pending: consumer item |
 | ServerConfig | `bubbleColumnProvidesAir` | `false` | — | pending: consumer item |
 | ServerConfig | `saplingGrowthModifier` | `1d` | — | pending: consumer item |

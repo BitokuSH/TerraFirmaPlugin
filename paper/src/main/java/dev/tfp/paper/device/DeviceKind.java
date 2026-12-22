@@ -16,6 +16,7 @@ import dev.tfp.core.persist.VersionedCodec;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import org.bukkit.inventory.ItemStack;
 
@@ -67,6 +68,8 @@ public final class DeviceKind<S> {
     private final CatchUp.Advance<S> advance;
     private final DeviceHandler<S> handler;
     private final Function<DeviceRecord<S>, RemoveBehaviour> removal;
+    /** {@code null} for a kind without a comparator signal. */
+    private final ToIntFunction<DeviceRecord<S>> comparator;
     private final VersionedCodec<DeviceRecord<S>> codec;
 
     private DeviceKind(Builder<S> b) {
@@ -79,6 +82,7 @@ public final class DeviceKind<S> {
         this.advance = b.advance;
         this.handler = b.handler;
         this.removal = b.removal;
+        this.comparator = b.comparator;
         this.codec = DeviceRecordCodec.of("device " + id, stateCodec, slots);
     }
 
@@ -133,6 +137,16 @@ public final class DeviceKind<S> {
         return handler;
     }
 
+    /** Vanilla {@code hasAnalogOutputSignal}: whether a comparator reads this kind (PAR-HEAT-32). */
+    public boolean hasComparator() {
+        return comparator != null;
+    }
+
+    /** Vanilla {@code getAnalogOutputSignal}: 0..15, 0 for a kind without a comparator signal. */
+    public int comparator(DeviceRecord<S> record) {
+        return comparator == null ? 0 : Math.clamp(comparator.applyAsInt(record), 0, 15);
+    }
+
     /** The removal behaviour of a device in this state (PAR-PROC-41: a sealed barrel saves, an unsealed one drops). */
     public RemoveBehaviour removal(DeviceRecord<S> record) {
         return removal.apply(record);
@@ -165,6 +179,7 @@ public final class DeviceKind<S> {
         private DeviceHandler<S> handler = new DeviceHandler<>() {
         };
         private Function<DeviceRecord<S>, RemoveBehaviour> removal = r -> RemoveBehaviour.DROP;
+        private ToIntFunction<DeviceRecord<S>> comparator;
 
         private Builder(String id, VersionedCodec<S> stateCodec, S initial) {
             if (id == null || !ID.matcher(id).matches() || id.endsWith("/")) {
@@ -226,6 +241,12 @@ public final class DeviceKind<S> {
         /** The removal behaviour decided per caught-up record at removal time (PAR-PROC-41). */
         public Builder<S> removal(Function<DeviceRecord<S>, RemoveBehaviour> removal) {
             this.removal = Objects.requireNonNull(removal, "removal");
+            return this;
+        }
+
+        /** PAR-HEAT-32: the comparator signal of a caught-up record ({@code getAnalogOutputSignal}); pure. */
+        public Builder<S> comparator(ToIntFunction<DeviceRecord<S>> signal) {
+            this.comparator = Objects.requireNonNull(signal, "signal");
             return this;
         }
 

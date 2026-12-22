@@ -5,9 +5,9 @@
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
  * file: src/main/java/net/dries007/tfc/common/blocks/FireboxBlock.java @ c3b4d9536 (useItemOn, LIT,
- *       InventoryRemoveBehavior.DROP),
+ *       InventoryRemoveBehavior.DROP, getAnalogOutputSignal),
  *       src/main/java/net/dries007/tfc/common/blockentities/FireboxBlockEntity.java @ c3b4d9536 (serverTick: provideHeatTo,
- *       cascadeFuelSlots, updateOperableBlocks; isItemValid, getSlotStackLimit, light, extinguish),
+ *       cascadeFuelSlots, updateOperableBlocks every 200 ticks, performHeating; isItemValid, getSlotStackLimit, light, extinguish),
  *       src/main/java/net/dries007/tfc/ForgeEventHandler.java @ c3b4d9536 (onFireStart: a strong start lights an unlit
  *       firebox; onFireStop: a douse extinguishes it),
  *       src/main/java/net/dries007/tfc/util/InteractionManager.java @ c3b4d9536 (SHOVEL_DOUSE)
@@ -21,6 +21,7 @@ import dev.tfp.core.firebox.FireboxData;
 import dev.tfp.core.firebox.FireboxKiln;
 import dev.tfp.core.firebox.FireboxScreenLayout;
 import dev.tfp.core.firebox.FireboxSim;
+import dev.tfp.core.firebox.kiln.KilnRun;
 import dev.tfp.core.fuel.Fuel;
 import dev.tfp.paper.device.DeviceContext;
 import dev.tfp.paper.device.DeviceHandler;
@@ -58,7 +59,9 @@ import org.bukkit.inventory.ItemStack;
  *       the {@link HeatConsumers.Consumer} registered for the block above, if any; while such a consumer stands above a
  *       lit firebox the firebox re-runs every {@link #HEAT_PERIOD} ticks so the consumer stays supplied.</li>
  *   <li>The kiln flood fill ({@link FireboxKiln}) runs at every access and keeps TFC's {@code heatingCount} and timer
- *       for the screen. Heating the placed items inside the kiln waits for placed items (follow-up PAR-HEAT-32).</li>
+ *       for the screen. The ticks on which TFC heats the placed items collect in {@link FireboxData#kilnRuns} and go to
+ *       the {@link KilnHeater} with the filled positions at the next callback; a lit firebox gets one at least every
+ *       {@link #KILN_PERIOD} ticks (TFC's flood fill period), and when a fuel item is taken (the comparator).</li>
  * </ul>
  */
 public final class FireboxDevice {
@@ -68,8 +71,16 @@ public final class FireboxDevice {
     /** How often a lit firebox with a heat consumer above re-runs to supply it, in ticks. */
     public static final long HEAT_PERIOD = 20;
 
-    /** A constant run of heat given to the block above (TFC {@code provideHeatTo} each tick of it). */
-    public record HeatRun(long fromTick, long toTick, float temperature) {
+    /** TFC {@code level.getGameTime() % 200 == 0}: how often a lit firebox looks at its kiln again, in ticks. */
+    public static final long KILN_PERIOD = 200;
+
+    /** TFC {@code performHeating}: heats the placed items at {@code positions}. Region thread of {@code firebox}. */
+    @FunctionalInterface
+    public interface KilnHeater {
+        KilnHeater NONE = (firebox, positions, runs) -> {
+        };
+
+        void heat(Block firebox, List<FireboxKiln.Pos> positions, List<KilnRun> runs);
     }
 
     /**
@@ -98,7 +109,7 @@ public final class FireboxDevice {
     }
 
     /** The heat runs of the last catch-up on this thread and the state it ended in. */
-    private record Caught(FireboxData state, List<HeatRun> runs) {
+    private record Caught(FireboxData state, List<HeatConsumers.Run> runs) {
     }
 
     /** The last catch-up on this thread, handed out by {@link #pushHeat}. */
@@ -107,6 +118,7 @@ public final class FireboxDevice {
     private final Services services;
     private final StackCodec stacks;
     private final DeviceKind<FireboxData> kind;
+    private volatile KilnHeater heater = KilnHeater.NONE;
 
     public FireboxDevice(Services services, StackCodec stacks) {
         this.services = Objects.requireNonNull(services, "services");
@@ -117,6 +129,7 @@ public final class FireboxDevice {
             .filter((slot, stack) -> isItemValid(stack))
             .advance(this::catchUp)
             .removal(DeviceKind.RemoveBehaviour.DROP)
+            .comparator(r -> FireboxSim.analogOutput(r.slots().stream().map(b -> !b.isEmpty()).toList()))
             .handler(new Handler())
             .build();
     }
@@ -127,6 +140,11 @@ public final class FireboxDevice {
 
     public Services services() {
         return services;
+    }
+
+    /** Installs what heats the placed items of a kiln (PAR-HEAT-32, the kiln module). */
+    public void kilnHeater(KilnHeater next) {
+        this.heater = Objects.requireNonNull(next, "next");
     }
 
     /** The block state of a firebox. */
@@ -143,9 +161,9 @@ public final class FireboxDevice {
 
     /** The kind's catch-up: TFC's serverTick over {@code (from, to]}; the heat it gave is kept for {@link #pushHeat}. */
     DeviceRecord<FireboxData> catchUp(DeviceRecord<FireboxData> record, long from, long to) {
-        List<HeatRun> runs = new ArrayList<>();
+        List<HeatConsumers.Run> runs = new ArrayList<>();
         FireboxSim.Result r = FireboxSim.advance(record.state(), from, to, queue(record), FirepitRules.DeviceConfig.DEFAULT,
-            (a, b, t) -> runs.add(new HeatRun(a, b, t)));
+            (a, b, t) -> runs.add(new HeatConsumers.Run(a, b, t)));
         RUNS.set(runs.isEmpty() ? null : new Caught(r.data(), List.copyOf(runs)));
         return consume(record, r.consumed()).withState(r.data());
     }
@@ -219,8 +237,7 @@ public final class FireboxDevice {
             return;
         }
         Block above = firebox.getRelative(BlockFace.UP);
-        consumerAbove(firebox).ifPresent(consumer -> c.runs().forEach(run -> consumer.heat(above, run.fromTick(),
-            run.toTick(), run.temperature())));
+        consumerAbove(firebox).ifPresent(consumer -> consumer.heat(above, c.runs()));
     }
 
     /** The heat consumer of the block above {@code firebox}. */
@@ -231,11 +248,28 @@ public final class FireboxDevice {
         return services.blockId().apply(firebox.getRelative(BlockFace.UP)).flatMap(services.consumers()::find);
     }
 
-    /** TFC {@code updateOperableBlocks}: the kiln flood fill's size, restarting the timer when it changed. */
-    FireboxData floodfill(Block block, FireboxData data, long now) {
+    /**
+     * TFC {@code updateOperableBlocks}: the kiln flood fill's size, restarting the timer when it changed. The kiln heating
+     * collected since the last callback goes to the placed items of the kiln that stands now; a firebox that went out
+     * meanwhile fills at the temperature it last heated with (TFC {@code onCalendarUpdate} fills before it extinguishes).
+     */
+    FireboxData updateKiln(Block block, FireboxData data, long now) {
+        List<KilnRun> runs = data.kilnRuns();
+        boolean cold = data.temperature() <= 0f;
+        float temperature = cold && !runs.isEmpty() ? runs.getLast().temperature() : data.temperature();
         List<FireboxKiln.Pos> filled = FireboxKiln.floodfill(services.kiln().apply(block),
-            new FireboxKiln.Pos(block.getX(), block.getY(), block.getZ()), data.temperature());
-        return data.withHeatingCount(filled.size(), now);
+            new FireboxKiln.Pos(block.getX(), block.getY(), block.getZ()), temperature);
+        if (!runs.isEmpty() && !filled.isEmpty()) {
+            heater.heat(block, filled, runs);
+        }
+        return data.withoutKilnRuns().withHeatingCount(cold ? 0 : filled.size(), now);
+    }
+
+    /** Queues the next callback of a lit firebox. */
+    private void callbackLater(Block block, FireboxData data) {
+        // with no fuel queued: the tick the burning item ends, when the next one is taken or the fire goes out
+        long next = Math.clamp(FireboxSim.ticksUntilOut(data, List.of()), 1, KILN_PERIOD);
+        services.effects().callbackIn(block, consumerAbove(block).isPresent() ? Math.min(next, HEAT_PERIOD) : next);
     }
 
     /**
@@ -265,8 +299,7 @@ public final class FireboxDevice {
         FireboxData data = record.state();
         services.effects().show(block, data.lit());
         if (data.lit()) {
-            long out = Math.max(1, FireboxSim.ticksUntilOut(data, queue(record)));
-            services.effects().callbackIn(block, consumerAbove(block).isPresent() ? Math.min(out, HEAT_PERIOD) : out);
+            callbackLater(block, data);
         }
     }
 
@@ -323,14 +356,13 @@ public final class FireboxDevice {
         private DeviceResult<FireboxData> finish(DeviceContext<FireboxData> ctx, DeviceRecord<FireboxData> record,
                 boolean consumed) {
             Block block = ctx.block();
-            DeviceRecord<FireboxData> next = record.withState(floodfill(block, record.state(), ctx.now()));
+            DeviceRecord<FireboxData> next = record.withState(updateKiln(block, record.state(), ctx.now()));
             boolean shownLit = "true".equals(ctx.state().properties().get(LIT));
             if (shownLit != next.state().lit()) {
                 services.effects().show(block, next.state().lit());
             }
             if (next.state().lit()) {
-                long out = Math.max(1, FireboxSim.ticksUntilOut(next.state(), queue(next)));
-                services.effects().callbackIn(block, consumerAbove(block).isPresent() ? Math.min(out, HEAT_PERIOD) : out);
+                callbackLater(block, next.state());
             }
             pushHeat(block, ctx.record().state());
             if (consumed) {

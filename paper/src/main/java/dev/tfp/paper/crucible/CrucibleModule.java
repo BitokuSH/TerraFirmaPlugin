@@ -122,8 +122,7 @@ public final class CrucibleModule implements FeatureModule {
         holder[0] = d;
         devs.register(d.kind());
         try {
-            consumer = consumers.register(CrucibleDevice.ID, (block, from, to, temperature) ->
-                CrucibleDevice.heat(from, to, temperature, () -> devs.edit(block, d.kind(), (record, now) -> record)));
+            consumer = consumers.register(CrucibleDevice.ID, d.consumer(devs));
         } catch (IllegalArgumentException e) {
             ctx.logger().warning("crucible: " + e.getMessage());
         }
