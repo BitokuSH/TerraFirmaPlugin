@@ -44,4 +44,6 @@ done_criteria:
 
 # PAR-INFRA-51: Held snow layer ghost on snow-layer carriers: the client predicts snow[n+1] on the forge, quern handstone, grill and piles
 
+> Claimed: PAR-INFRA-51 worker (INFRA owner decision), 2026-12-22
+
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
