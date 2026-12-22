@@ -1165,6 +1165,16 @@ public final class HitboxDemands {
         for (String axis : TfcShapes.AXLE_AXES) {
             d.add(new Demand(AXLE_ID, axis, TfcShapes.axleKey(axis), 0, HitboxAllocation.TRANSPARENT, true, AXLE_WEIGHT));
         }
+        // PAR-DECO-33: one outline for every potted plant and one per krummholz outline, hitbox-only (the look is the item
+        // display); shared by all the blocks of the group.
+        d.add(new Demand(POTTED_DEMAND_ID, POTTED_APPEARANCE, TfcShapes.POTTED_PLANT_KEY, 0, HitboxAllocation.TRANSPARENT,
+            true, POTTED_WEIGHT));
+        for (boolean tip : new boolean[] {false, true}) {
+            for (boolean snow : new boolean[] {false, true}) {
+                d.add(new Demand(KRUMMHOLZ_DEMAND_ID, krummholzAppearance(tip, snow), TfcShapes.krummholzKey(tip, snow), 0,
+                    HitboxAllocation.TRANSPARENT, true, POTTED_WEIGHT));
+            }
+        }
         return d;
     }
 
@@ -1948,6 +1958,17 @@ public final class HitboxDemands {
     public static final String PIT_KILN_ID = "tfp:pit_kiln";
     public static final int PIT_KILN_LIT = TfcShapes.PIT_KILN_LIT;
     static final int PIT_KILN_WEIGHT = -30;
+    /** PAR-DECO-33: potted plants and krummholz, served after every other demand so that no earlier carrier moves. */
+    static final int POTTED_WEIGHT = -120;
+    /** PAR-DECO-33: TFC's 93 non-sapling potted plants and 5 krummholz woods (PottedBlocks checks them against the checkout). */
+    public static final String POTTED_DEMAND_ID = "tfp:plant/potted";
+    public static final String KRUMMHOLZ_DEMAND_ID = "tfp:plant/krummholz";
+    public static final String POTTED_APPEARANCE = "base";
+
+    /** The demand appearance of a krummholz outline. */
+    public static String krummholzAppearance(boolean tip, boolean snow) {
+        return (tip ? "tip" : "stem") + (snow ? "_snow" : "");
+    }
     /** PAR-POT-14: the first stage drawn from the leaves pool (the selector's own pick for stages 10..16). */
     public static final int PIT_KILN_POOL_FROM = 10;
 

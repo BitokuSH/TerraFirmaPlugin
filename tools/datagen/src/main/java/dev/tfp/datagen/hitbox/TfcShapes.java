@@ -281,6 +281,7 @@ public final class TfcShapes {
             "Shapes.empty()", List.of("public static final VoxelShape BODY_SHAPE = box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);"),
             List.of()));
         addGrowingPlantShapes(s);
+        addPottedAndKrummholzShapes(s);
         String spike = B + "rock/RockSpikeBlock.java";
         for (String part : List.of("base", "middle", "tip")) {
             s.add(Spec.of("tfc:rock/spike[part=" + part + "]", "spike", Kind.OBJECT, List.of(spike),
@@ -1316,6 +1317,40 @@ public final class TfcShapes {
     /** The tag of every plant's states as appearance prefix: the demand pattern of a tag. */
     public static String growingPattern(String tag) {
         return tag + "_*";
+    }
+
+    /** PAR-DECO-33: the row of every potted plant ({@code FlowerPotBlock}'s 6 x 6 x 6 pot). */
+    public static final String POTTED_PLANT_KEY = "tfc:plant/potted";
+
+    /** PAR-DECO-33: the krummholz row of one outline; {@code snow} is TFC's {@code bottom && snowy}. */
+    public static String krummholzKey(boolean tip, boolean snow) {
+        return "tfc:plant/krummholz[tip=" + tip + ",snow=" + snow + "]";
+    }
+
+    private static void addPottedAndKrummholzShapes(List<Spec> s) {
+        String blocks = B + "TFCBlocks.java";
+        String pot = "new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, PLANTS.get(plant)";
+        s.add(new Spec(POTTED_PLANT_KEY, "potted_plant", Kind.OBJECT, List.of(blocks), null, null, List.of(pot), List.of(),
+            x -> {
+                require(x.source(blocks), pot, "TFCBlocks.java");
+                Shape shape = Shape.box(5, 0, 5, 11, 6, 11);
+                return new Shape[] {shape, shape};
+            }));
+        String krummholz = B + "plant/KrummholzBlock.java";
+        List<String> needles = List.of("public static final VoxelShape NORMAL_SHAPE = box(6, 0, 6, 10, 16, 10);",
+            "public static final VoxelShape TIP_SHAPE = box(6.5, 0, 6.5, 9.5, 12, 9.5);",
+            "public static final VoxelShape SNOW_SHAPE = box(0, 0, 0, 16, 2, 16);");
+        for (boolean tip : new boolean[] {false, true}) {
+            for (boolean snow : new boolean[] {false, true}) {
+                s.add(new Spec(krummholzKey(tip, snow), "krummholz", Kind.OBJECT, List.of(krummholz), null, null, needles,
+                    List.of("getCollisionShape"), x -> {
+                        needles.forEach(n -> require(x.source(krummholz), n, "KrummholzBlock.java"));
+                        Shape column = tip ? Shape.box(6.5, 0, 6.5, 9.5, 12, 9.5) : Shape.box(6, 0, 6, 10, 16, 10);
+                        Shape shape = snow ? column.union(Shape.box(0, 0, 0, 16, 2, 16)) : column;
+                        return new Shape[] {shape, shape};
+                    }));
+            }
+        }
     }
 
     private static void addGrowingPlantShapes(List<Spec> s) {

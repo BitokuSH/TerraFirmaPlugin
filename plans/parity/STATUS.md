@@ -547,7 +547,8 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-30 | Palm mosaic stairs and slabs, tree roots, light block, golden bamboo stripping (follow-up of PAR-DECO-23) | DECO | 50 | done |
 | PAR-DECO-35 | Golden bamboo stripping and the light block's runtime on Paper (follow-up of PAR-DECO-30) | DECO | 51 | open |
 | PAR-DECO-34 | Thatch bed block, block entity and Paper runtime (follow-up of PAR-DECO-14) | DECO | 50 | done |
-| PAR-DECO-33 | Krummholz behaviour, flower pot filling and exact potted and krummholz hitboxes (follow-up of PAR-DECO-13) | DECO | 50 | open |
+| PAR-DECO-33 | Krummholz behaviour, flower pot filling and exact potted and krummholz hitboxes (follow-up of PAR-DECO-13) | DECO | 50 | done |
+| PAR-DECO-36 | Weather snow on krummholz (follow-up of PAR-DECO-33) | DECO | 51 | open |
 | PAR-DECO-32 | Boats, chest boats and holding minecart entities on Paper (follow-up of PAR-DECO-11) | DECO | 50 | open |
 | PAR-DECO-31 | Rope blocks, rope item and rope knot on Paper (follow-up of PAR-DECO-10) | DECO | 50 | open |
 | PAR-DECO-24 | Crate storage, buoys and cakes (follow-up of PAR-DECO-12) | DECO | 49 | done |

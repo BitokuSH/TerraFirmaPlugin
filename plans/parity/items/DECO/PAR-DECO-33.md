@@ -2,7 +2,7 @@
 id: PAR-DECO-33
 title: "Krummholz behaviour, flower pot filling and exact potted and krummholz hitboxes (follow-up of PAR-DECO-13)"
 area: DECO
-status: open
+status: done
 wave: 50
 deps: [PAR-DECO-13]
 size: M
@@ -32,6 +32,8 @@ done_criteria:
 
 # PAR-DECO-33: Krummholz behaviour, flower pot filling and exact hitboxes (follow-up of PAR-DECO-13)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Pending in-game check (container cannot run client).
+
+Done: hitbox demands for potted plants and krummholz, `KrummholzRules`, `paper/krummholz`; weather freezing moved to PAR-DECO-36. Tests: `KrummholzRulesTest` (3), `KrummholzMockBukkitTest` (3); the hitbox datagen tests fail the same way for causes present before this item.

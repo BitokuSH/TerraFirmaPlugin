@@ -253,11 +253,14 @@ class GeneratedCarrierTest {
         expected.addAll(List.of(HitboxDemands.BANANA_SAPLING_ID, HitboxDemands.BANANA_PLANT_ID, HitboxDemands.BANANA_DEAD_ID));
         // PAR-WORLD-47: the plant shapes with dry states (hitbox-only on the berry bush and barrel rows).
         HitboxDemands.PLANT_SHAPE_ROWS.values().forEach(names -> names.forEach(n -> expected.add(HitboxDemands.plantId(n))));
+        // PAR-DECO-33: the 93 potted plants and 5 krummholz (hitbox-only on the shared potted and krummholz outlines).
+        dev.tfp.datagen.potted.PottedBlocks.plants(RealCheckout.open()).forEach(n -> expected.add("tfp:plant/potted/" + n));
+        dev.tfp.datagen.potted.PottedBlocks.KRUMMHOLZ.forEach(w -> expected.add("tfp:plant/" + w + "_krummholz"));
         HitboxDemands.METAL_ALL.forEach(m -> expected.add(HitboxDemands.lampId(m))); // PAR-METAL-19: the nine metal lamps (4 states, hitbox-only)
         // PAR-PROC-17: the 17 poured glasses, the hot poured glass and the glass basin (hitbox-only).
         HitboxDemands.GLASS_COLORS.forEach(c -> expected.add(HitboxDemands.pouredGlassId(c)));
         expected.addAll(List.of(HitboxDemands.HOT_GLASS_ID, HitboxDemands.GLASS_BASIN_ID));
-        assertThat(expected).hasSize(19 + 36 + 35 + 2 + 16 + 87 + 7 + 1 + 4 + 11 + 20 * 4 + 20 * 5 + 2 + 20 * 3 + 24 + 3 + 8 + 41 + 14 + 2 + 1 + 1 + 1 + 9 + 2); // + 1: PAR-FAUNA-36 lobster trap; + 1: PAR-POT-13 placed item; + 1: PAR-POT-14 pit kiln; + 8: PAR-FARM-26 farmland, + 41: PAR-FARM-25 growing plants and the PAR-FARM-30 saguaro fruit, + 14: PAR-WORLD-47 plant shapes, + 2: PAR-METAL-16 ingot piles, + 9: PAR-METAL-19 metal lamps, + 2: PAR-HEAT-31 stove and stove pot
+        assertThat(expected).hasSize(19 + 36 + 35 + 2 + 16 + 87 + 7 + 1 + 4 + 11 + 20 * 4 + 20 * 5 + 2 + 20 * 3 + 24 + 3 + 8 + 41 + 14 + 2 + 1 + 1 + 1 + 9 + 2 + 98); // + 98: PAR-DECO-33 potted plants and krummholz;  + 1: PAR-FAUNA-36 lobster trap; + 1: PAR-POT-13 placed item; + 1: PAR-POT-14 pit kiln; + 8: PAR-FARM-26 farmland, + 41: PAR-FARM-25 growing plants and the PAR-FARM-30 saguaro fruit, + 14: PAR-WORLD-47 plant shapes, + 2: PAR-METAL-16 ingot piles, + 9: PAR-METAL-19 metal lamps, + 2: PAR-HEAT-31 stove and stove pot
         // PAR-WORLD-42 (repair): a farmland on the leaves pool has no explicit state (counted with the pools above)
         HitboxDemands.FARMLAND_SOILS.stream()
             .filter(soil -> agreedOrOld(demand(HitboxDemands.farmlandId(soil), HitboxDemands.FARMLAND_APPEARANCE)).pool())

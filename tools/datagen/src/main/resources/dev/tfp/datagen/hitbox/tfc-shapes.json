@@ -739,6 +739,46 @@
       "from": "BranchingCactusBlock.java (ported)"
     },
     {
+      "key": "tfc:plant/potted",
+      "class": "potted_plant",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 6, 11]],
+      "collision": [[5, 0, 5, 11, 6, 11]],
+      "from": "TFCBlocks.java (ported)"
+    },
+    {
+      "key": "tfc:plant/krummholz[tip=false,snow=false]",
+      "class": "krummholz",
+      "kind": "object",
+      "selection": [[6, 0, 6, 10, 16, 10]],
+      "collision": [[6, 0, 6, 10, 16, 10]],
+      "from": "KrummholzBlock.java (ported)"
+    },
+    {
+      "key": "tfc:plant/krummholz[tip=false,snow=true]",
+      "class": "krummholz",
+      "kind": "object",
+      "selection": [[0, 0, 0, 16, 2, 16], [6, 2, 6, 10, 16, 10]],
+      "collision": [[0, 0, 0, 16, 2, 16], [6, 2, 6, 10, 16, 10]],
+      "from": "KrummholzBlock.java (ported)"
+    },
+    {
+      "key": "tfc:plant/krummholz[tip=true,snow=false]",
+      "class": "krummholz",
+      "kind": "object",
+      "selection": [[6.5, 0, 6.5, 9.5, 12, 9.5]],
+      "collision": [[6.5, 0, 6.5, 9.5, 12, 9.5]],
+      "from": "KrummholzBlock.java (ported)"
+    },
+    {
+      "key": "tfc:plant/krummholz[tip=true,snow=true]",
+      "class": "krummholz",
+      "kind": "object",
+      "selection": [[0, 0, 0, 16, 2, 16], [6.5, 2, 6.5, 9.5, 12, 9.5]],
+      "collision": [[0, 0, 0, 16, 2, 16], [6.5, 2, 6.5, 9.5, 12, 9.5]],
+      "from": "KrummholzBlock.java (ported)"
+    },
+    {
       "key": "tfc:rock/spike[part=base]",
       "class": "spike",
       "kind": "object",
