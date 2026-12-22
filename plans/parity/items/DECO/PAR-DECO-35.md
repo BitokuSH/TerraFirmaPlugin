@@ -28,4 +28,6 @@ done_criteria:
 
 # PAR-DECO-35: Golden bamboo stripping and the light block's runtime (follow-up of PAR-DECO-30)
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-30 shipped the blocks (`MiscShapedBlocks`, `MiscShapedHitbox`, `configuration/misc/shaped.yml`); this item adds what needs Paper Java.
