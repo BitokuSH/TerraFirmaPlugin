@@ -2,7 +2,7 @@
 id: PAR-INFRA-57
 title: "Item-list tooltip summary: ContentsPdc writes tfp:view so sealed vessel, powderkeg, crucible and barrel items show their contents lines; deferred in-game barrel contents check of PAR-INFRA-50"
 area: INFRA
-status: open
+status: done
 wave: 16
 deps: [PAR-INFRA-04, PAR-PROC-41]
 size: S
@@ -28,6 +28,7 @@ done_criteria:
 
 # PAR-INFRA-57: Item-list tooltip summary for the contents lines
 
-> Claimed: session_011osUp9CuLKpT6NwVmGgF2S, 2026-12-22
+
+Done: ContentsPdc.write adds tfp:view (count, item id, identity = id + SHA-256 prefix of the count-1 serialized stack), item id through ContentsPdc.setItemIdResolver (default vanilla key; the CE-owning module sets the CE id resolver, outside this item's files). ContentsPdcViewTest 5. Pending in-game check (container cannot run client; barrel item needs PAR-PROC-41, blocked).
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

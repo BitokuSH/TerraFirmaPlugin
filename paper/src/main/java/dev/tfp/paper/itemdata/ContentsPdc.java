@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -26,8 +27,13 @@ import org.bukkit.persistence.PersistentDataType;
  * of the sealed large vessel and the powderkeg kept on their block items. (The small vessel's slots are TFC
  * {@code VesselComponent}, not this list.) Stored under {@value #KEY} as a nested container:
  * <pre>
- * tfp:contents = { tfp:v: int (version), tfp:items: [byte[] per slot: ItemStack.serializeAsBytes, empty array = empty slot] }
+ * tfp:contents = { tfp:v: int (version), tfp:items: [byte[] per slot: ItemStack.serializeAsBytes, empty array = empty slot],
+ *                  tfp:view: [string "&lt;count&gt;\t&lt;item id&gt;\t&lt;identity&gt;" per non-empty slot, in slot order] }
  * </pre>
+ * {@code tfp:view} (PAR-INFRA-57) is the tooltip summary the Netty thread reads without decoding the slots
+ * ({@code FeatureData.contents}). The item id comes from {@link #itemIds} (vanilla key by default; the module that owns
+ * CraftEngine ids sets a resolver that returns the CE id). The identity is the item id plus a digest of the stack's
+ * serialized form at count 1, so equal stacks (TFC's barrel line merges the item and its data) share it.
  * Each slot keeps the whole stack, including its own PDC, so a vessel's food keeps its creation date ({@code tfp:food})
  * and a heated item its temperature record ({@code tfp:heat}): read a slot and pass it to {@code FoodPdc}/{@code HeatPdc}.
  * The list is bounded by {@link ItemListLimits}; a stored list over the bounds reads as empty and is never written.
@@ -40,6 +46,7 @@ import org.bukkit.persistence.PersistentDataType;
  * <h2>Version history</h2>
  * <ol>
  *   <li>items (PAR-INFRA-04)</li>
+ *   <li>view added next to items, same version: readers ignore unknown keys (PAR-INFRA-57)</li>
  * </ol>
  */
 public final class ContentsPdc {
@@ -49,6 +56,7 @@ public final class ContentsPdc {
     private static final NamespacedKey ROOT = Objects.requireNonNull(NamespacedKey.fromString(KEY));
     private static final NamespacedKey V = new NamespacedKey("tfp", "v");
     private static final NamespacedKey ITEMS = new NamespacedKey("tfp", "items");
+    private static final NamespacedKey VIEW = new NamespacedKey("tfp", "view");
     private static final byte[] EMPTY_SLOT = new byte[0];
 
     /** How one slot's stack becomes bytes and back. Paper's own item serializer (data version aware) by default. */
@@ -75,6 +83,14 @@ public final class ContentsPdc {
      * (it Java-serializes the meta); the real server always uses {@link #PAPER}.
      */
     static volatile StackCodec codec = PAPER;
+
+    /** The item id of a stack for the summary: the CraftEngine id when set by its owner module, else the vanilla key. */
+    static volatile Function<ItemStack, String> itemIds = s -> s.getType().getKey().toString();
+
+    /** Sets the resolver of the item id used by the {@code tfp:view} summary (null restores the vanilla key). */
+    public static void setItemIdResolver(Function<ItemStack, String> resolver) {
+        itemIds = resolver != null ? resolver : s -> s.getType().getKey().toString();
+    }
 
     private ContentsPdc() {
     }
@@ -145,11 +161,15 @@ public final class ContentsPdc {
             return true;
         }
         List<byte[]> raw = new ArrayList<>(slots.size());
+        List<String> view = new ArrayList<>();
         long total = 0;
         for (ItemStack s : slots) {
             byte[] b = isEmpty(s) ? EMPTY_SLOT : codec.encode(s);
             total += b.length;
             raw.add(b);
+            if (!isEmpty(s)) {
+                view.add(viewEntry(s));
+            }
         }
         if (!ItemListLimits.withinBounds(raw.size(), total)) {
             return false;
@@ -157,8 +177,30 @@ public final class ContentsPdc {
         PersistentDataContainer contents = pdc.getAdapterContext().newPersistentDataContainer();
         contents.set(V, PersistentDataType.INTEGER, VERSION);
         contents.set(ITEMS, PersistentDataType.LIST.byteArrays(), raw);
+        contents.set(VIEW, PersistentDataType.LIST.strings(), view);
         pdc.set(ROOT, PersistentDataType.TAG_CONTAINER, contents);
         return true;
+    }
+
+    /** One {@code tfp:view} entry: {@code count TAB item id TAB identity}. */
+    static String viewEntry(ItemStack s) {
+        String id = itemIds.apply(s);
+        ItemStack one = s.clone();
+        one.setAmount(1);
+        return s.getAmount() + "\t" + id + "\t" + id + "#" + digest(codec.encode(one));
+    }
+
+    private static String digest(byte[] bytes) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder sb = new StringBuilder(16);
+            for (int i = 0; i < 8; i++) {
+                sb.append(String.format("%02x", h[i]));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Whether the stack carries a {@value #KEY} entry of any version. */
