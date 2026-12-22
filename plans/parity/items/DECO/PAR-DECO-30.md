@@ -33,5 +33,7 @@ done_criteria:
 
 # PAR-DECO-30: Palm mosaic stairs and slabs, tree roots, light block (follow-up of PAR-DECO-23)
 
+> Claimed: DECO B session, 2026-12-22
+
 
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-12 shipped the crates and the palm mosaic as renderer cubes (`dev.tfp.datagen.misc.MiscCubes`, `configuration/misc/cubes.yml`); `BlockCoverage` names this item as owner of what is left.
