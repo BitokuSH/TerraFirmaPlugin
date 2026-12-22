@@ -30,6 +30,8 @@ done_criteria:
 
 # PAR-MECH-13: Powered quern in game
 
+> Claimed: claude MECH session 011osUp7, 2026-12-22
+
 > Created by PAR-MECH-06, which owns only `paper/quern/powered/**`: the effects live in `paper/quern/**`. Start after PAR-MECH-11 (axles on their carriers) and PAR-MECH-12 (a network speed on the wire).
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
