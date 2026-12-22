@@ -2,7 +2,7 @@
 id: PAR-DECO-21
 title: "Metal bars and chains (follow-up of PAR-DECO-09)"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-09]
 size: M
@@ -28,6 +28,7 @@ done_criteria:
 
 # PAR-DECO-21: Metal bars and chains (follow-up of PAR-DECO-09)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: the nine metal bars (`MetalFamilies`, CraftEngine `fence_block` on the oak fence hitbox, TFC's multipart as item displays). Chains moved to PAR-DECO-38.
+Pending in-game check (container cannot run client).

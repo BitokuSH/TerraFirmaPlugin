@@ -1012,6 +1012,14 @@ public final class HitboxDemands {
                 }
             }
         }
+        for (String id : metalIds("bars")) {
+            for (int mask = 0; mask < 16; mask++) {
+                for (boolean wet : new boolean[] {false, true}) {
+                    d.add(new Demand(id, woodFenceAppearance(mask, wet), TfcShapes.fenceKey(mask, wet), 0,
+                        HitboxAllocation.TRANSPARENT, false, WOOD_FAMILY_WEIGHT));
+                }
+            }
+        }
         for (String id : metalIds("trapdoor")) {
             for (String[] state : woodLogicStates("trapdoor")) {
                 d.add(new Demand(id, state[0], state[1], 0, HitboxAllocation.TRANSPARENT, false, WOOD_FAMILY_WEIGHT));
@@ -1471,9 +1479,9 @@ public final class HitboxDemands {
     /** PAR-DECO-09: every metal block id of {@code shape} ({@code stairs}, {@code slab} or {@code trapdoor}). */
     public static List<String> metalIds(String shape) {
         List<String> ids = new ArrayList<>();
-        if (shape.equals("trapdoor")) {
+        if (shape.equals("trapdoor") || shape.equals("bars")) {
             for (String m : METAL_ALL) {
-                ids.add(metalId("trapdoor", m, ""));
+                ids.add(metalId(shape, m, ""));
             }
             return ids;
         }
@@ -1492,6 +1500,9 @@ public final class HitboxDemands {
         }
         if (blockId.startsWith("tfp:metal/trapdoor/")) {
             return metalIds("trapdoor").contains(blockId) ? METAL_TRAPDOOR_TWIN : null;
+        }
+        if (blockId.startsWith("tfp:metal/bars/")) {
+            return metalIds("bars").contains(blockId) ? WOOD_FENCE_TWIN : null; // PAR-DECO-21: connects as a fence
         }
         if (blockId.endsWith("_stairs")) {
             return metalIds("stairs").contains(blockId) ? METAL_STAIRS_TWIN : null;

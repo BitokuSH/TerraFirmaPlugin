@@ -529,7 +529,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-FAUNA-28 | 200-animal load: staggered check phase and goal spikes within the tick budget (follow-up of PAR-FAUNA-26) | FAUNA | 55 | blocked |
 | PAR-WORLD-58 | Waterlogged groundcover: TFC's FLUID property on the CE loose rocks, small ores and groundcover, wet hitbox rows, and the worldgen writing them under water | WORLD | 23 | done |
 | PAR-WORLD-57 | In-game verification of PAR-WORLD-31, PAR-WORLD-32 and PAR-WORLD-42: groundcover, boulders and cave rocks in a fresh world; the remaining soil blocks | WORLD | 24 | blocked |
-| PAR-DECO-21 | Metal bars and chains (follow-up of PAR-DECO-09) | DECO | 49 | open |
+| PAR-DECO-21 | Metal bars and chains (follow-up of PAR-DECO-09) | DECO | 49 | done |
 | PAR-FAUNA-33 | 200-animal load: spread the path starts of the livestock and prey goals (single-call spikes) (follow-up of PAR-FAUNA-28) | FAUNA | 56 | blocked |
 | PAR-FAUNA-42 | 200-animal load: the rabbit garden raid and fox berry searches within the tick budget (follow-up of PAR-FAUNA-33) | FAUNA | 57 | done |
 | PAR-FAUNA-34 | Livestock check hands horse-family mating and birth to the mount module (follow-up of PAR-FAUNA-15) | FAUNA | 46 | done |
@@ -559,6 +559,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-26 | Chest extras: lid animation, trapped chest signal, waterlogging, better carrier, automation, custom names (follow-up of PAR-DECO-04) | DECO | 47 | done |
 | PAR-DECO-27 | Chest extras, second part: trapped chest signal, waterlogging, better carrier, automation, custom names, pests, vanilla chest loot (follow-up of PAR-DECO-26) | DECO | 48 | done |
 | PAR-DECO-37 | Chest extras, third part: trapped chest signal, waterlogging, better carrier, screen title (follow-up of PAR-DECO-27) | DECO | 49 | open |
+| PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | open |
 | PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |

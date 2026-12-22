@@ -54,7 +54,9 @@ import java.util.regex.Pattern;
  *   <li>Slabs, stairs and trapdoors use CraftEngine's {@code slab_block}, {@code stairs_block} and {@code trapdoor_block}
  *       behaviours, hitbox-only on the shared vanilla twins of {@link HitboxDemands#metalTwin} and draw TFC's model of each
  *       state as one item display; the double slab draws the block's cube on the barrier carrier.</li>
- *   <li>Bars, chains and lamps are left out (follow-up PAR-DECO-21, lamps PAR-METAL-19).</li>
+ *   <li>PAR-DECO-21: bars use CraftEngine's {@code fence_block} on the fence twin and draw TFC's multipart as item
+ *       displays.</li>
+ *   <li>Chains and lamps are left out (PAR-DECO-38, lamps PAR-METAL-19).</li>
  * </ul>
  */
 final class MetalFamilies {
@@ -308,15 +310,15 @@ final class MetalFamilies {
     /** The folders that are renderer cubes: the four ages of the block and of the grate. */
     static final Set<String> CUBE_FOLDERS = Set.of("block", "exposed_block", "weathered_block", "oxidized_block", "grate",
         "exposed_grate", "weathered_grate", "oxidized_grate");
-    /** Kinds left out: bars and chains (PAR-DECO-21), lamps (PAR-METAL-19). */
-    static final Set<String> LEFT_OUT = Set.of("bars", "chain", "lamp");
+    /** Kinds left out: chains (PAR-DECO-38), lamps (PAR-METAL-19). */
+    static final Set<String> LEFT_OUT = Set.of("chain", "lamp");
     /** TFC's iron {@code BlockSetType}: the trapdoor sounds; it is not opened by hand. */
     private static final Map<String, String> TRAPDOOR_SOUNDS = Map.of("open", "minecraft:block.iron_trapdoor.open", "close",
         "minecraft:block.iron_trapdoor.close");
     static final String INSTRUMENT = "iron_xylophone";
 
     /** The CE states of every written block, by kind: stairs 80, slab 6, trapdoor 64; cubes are one state. */
-    static final Map<String, Integer> STATES = Map.of("stairs", 80, "slab", 6, "trapdoor", 64, "cube", 1);
+    static final Map<String, Integer> STATES = Map.of("stairs", 80, "slab", 6, "trapdoor", 64, "bars", 32, "cube", 1);
 
     /** Writes every metal's file, models, textures and names. Returns the number of CraftEngine states. */
     static int writeBlocks(TfcCheckout tfc, OutputTree out, List<Family> families) {
@@ -341,13 +343,14 @@ final class MetalFamilies {
                     continue;
                 }
                 Map<String, Object> entry = new LinkedHashMap<>();
-                String kind = b.kind().equals("trapdoor") ? "trapdoor" : b.shape();
+                String kind = b.kind().equals("trapdoor") || b.kind().equals("bars") ? b.kind() : b.shape();
                 entry.put("settings", settings(tfc, f.metal(), blockTags, b.path()));
                 entry.put("behavior", behavior(kind));
                 entry.put("loot", WoodFamilies.loot(tfc, kind.equals("slab") ? "slab" : "block", b.path()));
                 entry.put("states", switch (kind) {
                     case "stairs" -> stairs(tfc, out, id, b.path(), renderItems);
                     case "slab" -> slab(tfc, out, id, b.path(), renderItems);
+                    case "bars" -> bars(tfc, out, id, b.path(), renderItems);
                     default -> trapdoor(tfc, out, id, b.path(), renderItems);
                 });
                 states += STATES.get(kind);
@@ -450,6 +453,7 @@ final class MetalFamilies {
         b.put("type", switch (kind) {
             case "stairs" -> "stairs_block";
             case "slab" -> "slab_block";
+            case "bars" -> "fence_block";
             default -> "trapdoor_block";
         });
         if (kind.equals("trapdoor")) {
@@ -609,6 +613,75 @@ final class MetalFamilies {
         states.put("properties", props);
         states.put("appearances", appearances);
         states.put("variants", variantsOut);
+        return states;
+    }
+
+    /** PAR-DECO-21: TFC's bars multipart (post ends, post, caps, sides) as item displays per connection state. */
+    private static Map<String, Object> bars(TfcCheckout tfc, OutputTree out, String id, String path,
+            Map<String, Object> items) {
+        String src = WoodFamilies.BLOCKSTATES + path + ".json";
+        JsonArray parts = Json.rename(Json.parse(tfc.readString(src), src)).getAsJsonObject().getAsJsonArray("multipart");
+        if (parts == null) {
+            throw new DatagenException(src + " is no multipart");
+        }
+        Map<String, Object> props = new LinkedHashMap<>();
+        for (String s : List.of("north", "east", "south", "west", "waterlogged")) {
+            props.put(s, bool());
+        }
+        Map<String, Object> appearances = new LinkedHashMap<>();
+        Map<String, Object> variants = new LinkedHashMap<>();
+        for (int mask = 0; mask < 16; mask++) {
+            for (boolean wet : new boolean[] {false, true}) {
+                String name = HitboxDemands.woodFenceAppearance(mask, wet);
+                List<Object> renderers = new ArrayList<>();
+                for (JsonElement element : parts) {
+                    JsonObject part = element.getAsJsonObject();
+                    boolean drawn = true;
+                    if (part.has("when")) {
+                        for (var when : part.getAsJsonObject("when").entrySet()) {
+                            boolean connected = (mask & (1 << TfcShapes.FENCE_SIDES.indexOf(when.getKey()))) != 0;
+                            drawn &= connected == when.getValue().getAsBoolean();
+                        }
+                    }
+                    if (!drawn) {
+                        continue;
+                    }
+                    JsonObject apply = part.getAsJsonObject("apply");
+                    String model = apply.get("model").getAsString();
+                    String item = renderItem(model);
+                    if (!items.containsKey(item)) {
+                        WoodFamilies.copyModel(tfc, out, model.substring(Json.TO_NS.length() + 1));
+                        items.put(item, CeBlockStates.call("tfp:item/render", Map.of("render_model", model)));
+                    }
+                    int y = apply.has("y") ? apply.get("y").getAsInt() : 0;
+                    Map<String, Object> renderer = new LinkedHashMap<>();
+                    renderer.put("item", item);
+                    renderer.put("rotation", "0," + Math.floorMod(180 - y, 360) + ",0");
+                    renderers.add(renderer);
+                }
+                HitboxAllocation.Assignment a = HitboxAllocation.agreed(id, name);
+                String want = HitboxDemands.twin(id) + "[" + name + "]";
+                if (a.mode() != HitboxAllocation.Mode.HITBOX_ONLY || !a.state().equals(want) || a.hideTarget() != null) {
+                    throw new DatagenException(id + "#" + name + ": carrier " + a.state() + " (" + a.mode() + "), expected "
+                        + want + " drawn empty");
+                }
+                Map<String, Object> app = new LinkedHashMap<>();
+                app.put("state", a.state());
+                app.put("transparent", true);
+                app.put("entity_renderer", renderers);
+                appearances.put(name, app);
+                Map<String, Object> variant = new LinkedHashMap<>();
+                variant.put("appearance", name);
+                if (wet) {
+                    variant.put("settings", Map.of("fluid_state", "water"));
+                }
+                variants.put(name, variant);
+            }
+        }
+        Map<String, Object> states = new LinkedHashMap<>();
+        states.put("properties", props);
+        states.put("appearances", appearances);
+        states.put("variants", variants);
         return states;
     }
 

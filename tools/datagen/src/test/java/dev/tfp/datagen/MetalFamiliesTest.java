@@ -104,11 +104,12 @@ class MetalFamiliesTest {
         TfcCheckout tfc = TfcCheckout.open(checkout, PIN);
         List<MetalFamilies.Family> families = MetalFamilies.families(tfc);
         OutputTree out = new OutputTree();
-        // 61 cubes, 40 stairs of 80 states, 40 slabs of 6, 9 trapdoors of 64
-        assertThat(MetalFamilies.writeBlocks(tfc, out, families)).isEqualTo(61 + 40 * 80 + 40 * 6 + 9 * 64);
+        // 61 cubes, 40 stairs of 80 states, 40 slabs of 6, 9 trapdoors of 64, 9 bars of 32
+        assertThat(MetalFamilies.writeBlocks(tfc, out, families)).isEqualTo(61 + 40 * 80 + 40 * 6 + 9 * 64 + 9 * 32);
         assertThat(HitboxDemands.metalIds("stairs")).hasSize(40);
         assertThat(HitboxDemands.metalIds("slab")).hasSize(40);
         assertThat(HitboxDemands.metalIds("trapdoor")).hasSize(9);
+        assertThat(HitboxDemands.metalIds("bars")).hasSize(9);
         assertThat(HitboxDemands.METAL_BLOCK_METALS).containsExactlyInAnyOrderElementsOf(
             families.stream().map(MetalFamilies.Family::metal).toList());
         int cubes = 0;
@@ -147,9 +148,9 @@ class MetalFamiliesTest {
                 Map<String, Object> states = (Map<String, Object>) block.get("states");
                 Map<String, Object> apps = (Map<String, Object>) states.get("appearances");
                 assertThat(apps.keySet()).as(id).isEqualTo(((Map<String, Object>) states.get("variants")).keySet());
-                assertThat(apps).as(id).hasSize(b.kind().equals("trapdoor") ? 64 : b.shape().equals("slab") ? 6 : 80);
+                assertThat(apps).as(id).hasSize(b.kind().equals("bars") ? 32 : b.kind().equals("trapdoor") ? 64 : b.shape().equals("slab") ? 6 : 80);
                 String twin = HitboxDemands.twin(id);
-                assertThat(twin).as(id).isEqualTo(b.kind().equals("trapdoor") ? "minecraft:oak_trapdoor"
+                assertThat(twin).as(id).isEqualTo(b.kind().equals("bars") ? "minecraft:oak_fence" : b.kind().equals("trapdoor") ? "minecraft:oak_trapdoor"
                     : b.shape().equals("slab") ? "minecraft:stone_brick_slab" : "minecraft:stone_brick_stairs");
                 for (Map.Entry<String, Object> a : apps.entrySet()) {
                     Map<String, Object> app = (Map<String, Object>) a.getValue();
@@ -159,17 +160,21 @@ class MetalFamiliesTest {
                     }
                     assertThat(app.get("state")).as(id + "#" + a.getKey()).isEqualTo(twin + "[" + a.getKey() + "]");
                     assertThat(app.get("transparent")).isEqualTo(true);
-                    assertThat((List<Object>) app.get("entity_renderer")).hasSize(1);
+                    if (b.kind().equals("bars")) {
+                        assertThat((List<Object>) app.get("entity_renderer")).isNotEmpty();
+                    } else {
+                        assertThat((List<Object>) app.get("entity_renderer")).hasSize(1);
+                    }
                 }
             }
         }
         assertThat(cubes).isEqualTo(61);
-        assertThat(shaped).isEqualTo(89);
+        assertThat(shaped).isEqualTo(98);
         String copper = new String(out.get(MetalFamilies.CONFIG_DIR + "copper.yml"), StandardCharsets.UTF_8);
         assertThat(copper).contains("can_open_with_hand: false", "tfp:metal/oxidized_grate/copper:");
         String lang = new String(out.get(MetalFamilies.LANG_RP + "en_us.json"), StandardCharsets.UTF_8);
         assertThat(lang).contains("\"block.tfp.metal.block.copper_stairs\": \"Copper Plated Stairs\"");
-        assertThat(lang.lines().filter(l -> l.contains("\"block.tfp.")).count()).isEqualTo(150);
+        assertThat(lang.lines().filter(l -> l.contains("\"block.tfp.")).count()).isEqualTo(159);
     }
 
     @Test
