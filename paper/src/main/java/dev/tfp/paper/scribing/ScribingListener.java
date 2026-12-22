@@ -10,6 +10,8 @@
  */
 package dev.tfp.paper.scribing;
 
+import dev.tfp.core.gui.GuiImage;
+import dev.tfp.core.gui.TitleGlyphs;
 import dev.tfp.core.scribing.ScribingRules;
 import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.CustomBlocks;
@@ -19,6 +21,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -57,10 +60,30 @@ public final class ScribingListener implements Listener {
     private final CustomBlocks blocks;
     private final Predicate<ItemStack> ink;
     private final Map<UUID, Block> open = new ConcurrentHashMap<>();
+    private final boolean glyphs;
 
-    ScribingListener(CustomBlocks blocks, Predicate<ItemStack> ink) {
+    ScribingListener(CustomBlocks blocks, Predicate<ItemStack> ink, boolean glyphs) {
         this.blocks = blocks;
         this.ink = ink;
+        this.glyphs = glyphs;
+    }
+
+    /** PAR-PROC-56: window image (TFC's scribing_table.png) and the x where the anvil's title text starts. */
+    static final GuiImage SCREEN = GuiImage.of("tfp:gui/scribing_table", 0, 0, 176, 166);
+    static final int ANVIL_TITLE_X = 60;
+
+    /**
+     * The anvil screen's title: TFC's art as glyph tags (white, so the pack's pixels are not darkened; CraftEngine rewrites
+     * the tags in container titles), then the label at the anvil's title position. Plain label without CraftEngine.
+     */
+    static Component title(boolean glyphs) {
+        Component label = Component.translatable("tfc.screen.scribing_table", "Rename Items");
+        if (!glyphs) {
+            return label;
+        }
+        TitleGlyphs.Builder b = TitleGlyphs.builder().draw(SCREEN, 0);
+        b.shift(ANVIL_TITLE_X - b.pen());
+        return Component.text().append(Component.text(b.build().tags(), NamedTextColor.WHITE)).append(label).build();
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -81,7 +104,7 @@ public final class ScribingListener implements Listener {
         event.setCancelled(true);
         // checkReachable(false): vanilla's AnvilMenu.stillValid closes the screen on the first tick when the block is not
         // a vanilla anvil, and the table is a custom block (PAR-PROC-54). The reach is checked in reachable() instead.
-        AnvilView view = MenuType.ANVIL.builder().title(Component.translatable("tfc.screen.scribing_table", "Rename Items"))
+        AnvilView view = MenuType.ANVIL.builder().title(title(glyphs))
             .location(block.getLocation().add(0.5, 0.5, 0.5)).checkReachable(false).build(player);
         open.put(player.getUniqueId(), block);
         player.openInventory(view);

@@ -295,6 +295,9 @@ public final class Datagen {
         if (dev.tfp.datagen.sewinggui.SewingScreenArt.available(tfc)) { // PAR-PROC-57: sewing screen art; fixtures have none
             dev.tfp.datagen.sewinggui.SewingScreenArt.run(tfc, out);
         }
+        if (dev.tfp.datagen.scribinggui.ScribingScreenArt.available(tfc)) { // PAR-PROC-56: scribing table screen art; fixtures have none
+            dev.tfp.datagen.scribinggui.ScribingScreenArt.run(tfc, out);
+        }
         if (dev.tfp.datagen.salad.SaladArt.available(tfc)) { // PAR-PROC-36: salad screen art; fixtures have no salad screen
             dev.tfp.datagen.salad.SaladArt.run(tfc, out);
         }

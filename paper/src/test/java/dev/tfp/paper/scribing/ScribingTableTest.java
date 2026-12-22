@@ -51,4 +51,15 @@ class ScribingTableTest extends MockServerTest {
         assertThat(ScribingTable.useInk(new ItemStack(Material.BLACK_DYE, 1)).getType()).isEqualTo(Material.AIR);
         assertThat(ScribingTable.useInk(null).getType()).isEqualTo(Material.AIR);
     }
+
+    @Test
+    void theAnvilTitleDrawsTfcsArtThenTheLabelAtTheAnvilTitlePosition() {
+        Component title = ScribingListener.title(true);
+        String text = PlainTextComponentSerializer.plainText().serialize(title);
+        // the art at the window's left edge (the pen starts at 8), then (pen 177 after the glyph) back to the anvil's title x of 60
+        assertThat(text).startsWith("<shift:-8><image:tfp:gui/scribing_table><shift:-117>");
+        assertThat(ScribingListener.SCREEN.width()).isEqualTo(176);
+        assertThat(ScribingListener.SCREEN.height()).isEqualTo(166);
+        assertThat(PlainTextComponentSerializer.plainText().serialize(ScribingListener.title(false))).doesNotContain("<image");
+    }
 }

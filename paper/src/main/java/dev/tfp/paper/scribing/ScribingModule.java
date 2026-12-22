@@ -10,6 +10,7 @@
  */
 package dev.tfp.paper.scribing;
 
+import dev.tfp.paper.gui.GuiService;
 import dev.tfp.paper.module.FeatureModule;
 import dev.tfp.paper.module.ModuleContext;
 import dev.tfp.paper.tags.Tags;
@@ -31,6 +32,7 @@ public final class ScribingModule implements FeatureModule {
     @Override
     public void enable(ModuleContext context) {
         Tags tags = context.services().require(Tags.class);
-        context.listen(new ScribingListener(context.integrations().customBlocks(), stack -> tags.is(stack, INK_TAG)));
+        context.listen(new ScribingListener(context.integrations().customBlocks(), stack -> tags.is(stack, INK_TAG),
+            context.services().require(GuiService.class).glyphs()));
     }
 }
