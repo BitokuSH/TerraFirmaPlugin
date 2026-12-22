@@ -23,6 +23,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import dev.tfp.paper.integration.BlockStateRef;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -100,6 +102,53 @@ public final class LoomDevice {
         return inv.record().withState(s.state());
     }
 
+    /** The fraction of the cloth drawn once the loom holds all its yarn; the weaving fills the rest (see {@link #fraction}). */
+    static final double LOADED = 0.25;
+
+    /**
+     * PAR-PROC-48: how much of the cloth to draw. TFC draws the strung yarn and the product growing with the progress
+     * ({@code LoomBlockEntityRenderer}); here the loaded yarn counts for a quarter of the cloth and each step for an equal
+     * share of the rest.
+     */
+    static double fraction(int loaded, int inputCount, int progress, int steps) {
+        double yarn = inputCount <= 0 ? 0 : Math.min(1.0, loaded / (double) inputCount);
+        double woven = steps <= 0 ? 0 : Math.min(1.0, progress / (double) steps);
+        return Math.min(1.0, LOADED * yarn + (1 - LOADED) * woven);
+    }
+
+    /** Draws or removes the cloth display for {@code record}, the loom's state after the callback in {@code ctx}. */
+    static void display(DeviceContext<LoomState> ctx, DeviceRecord<LoomState> record, Services services) {
+        DeviceInventory<LoomState> inv = new DeviceInventory<>(ctx.kind(), record, ctx.stacks());
+        ItemStack yarn = inv.get(SLOT_RECIPE);
+        ItemStack output = inv.get(SLOT_OUTPUT);
+        BlockFace facing = facing(ctx.state());
+        if (!StackCodec.isEmpty(output)) {
+            services.effects().show(ctx.block(), facing, output, 1.0); // TFC keeps drawing the last cloth until it is taken
+            return;
+        }
+        Optional<Recipe> recipe = StackCodec.isEmpty(yarn) ? Optional.empty() : services.recipe().apply(yarn);
+        if (recipe.isEmpty()) {
+            services.effects().hide(ctx.block());
+            return;
+        }
+        ItemStack cloth = recipe.get().assemble().apply(ItemStack.empty());
+        if (StackCodec.isEmpty(cloth)) {
+            services.effects().hide(ctx.block());
+            return;
+        }
+        services.effects().show(ctx.block(), facing, cloth,
+            fraction(yarn.getAmount(), recipe.get().inputCount(), record.state().progress(), recipe.get().steps()));
+    }
+
+    static BlockFace facing(BlockStateRef state) {
+        return switch (state.properties().getOrDefault(FACING, "north")) {
+            case "east" -> BlockFace.EAST;
+            case "south" -> BlockFace.SOUTH;
+            case "west" -> BlockFace.WEST;
+            default -> BlockFace.NORTH;
+        };
+    }
+
     private record Handler(Services services) implements DeviceHandler<LoomState> {
         @Override
         public DeviceResult<LoomState> useWithItem(DeviceContext<LoomState> ctx) {
@@ -144,7 +193,11 @@ public final class LoomDevice {
                 }
             }
             if (result.consumed()) {
+                display(ctx, result.record(), services);
                 return result;
+            }
+            if (changed) {
+                display(ctx, settled, services);
             }
             return changed ? DeviceResult.update(settled) : DeviceResult.pass();
         }
@@ -159,7 +212,13 @@ public final class LoomDevice {
                 }
                 return DeviceResult.pass();
             }
+            display(ctx, settled, services);
             return DeviceResult.update(settled);
+        }
+
+        @Override
+        public void removed(DeviceContext<LoomState> ctx) {
+            services.effects().hide(ctx.block());
         }
 
         @Override

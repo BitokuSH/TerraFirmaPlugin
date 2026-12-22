@@ -97,6 +97,22 @@ class LoomMockBukkitTest extends MockServerTest {
         @Override
         public void state(Block block, BlockStateRef wanted) {
         }
+
+        /** The last display: the cloth shown and its fraction, or null when hidden. */
+        ItemStack shownCloth;
+        double shownFraction = -1;
+
+        @Override
+        public void show(Block block, org.bukkit.block.BlockFace facing, ItemStack cloth, double fraction) {
+            shownCloth = cloth;
+            shownFraction = fraction;
+        }
+
+        @Override
+        public void hide(Block block) {
+            shownCloth = null;
+            shownFraction = -1;
+        }
     }
 
     private final FakeCustomBlocks blocks = new FakeCustomBlocks().known(LoomDevice.ID + "/oak");
@@ -208,5 +224,48 @@ class LoomMockBukkitTest extends MockServerTest {
         assertThat(LoomListener.facing(90f)).isEqualTo("east");
         assertThat(LoomListener.facing(180f)).isEqualTo("south");
         assertThat(LoomListener.facing(-90f)).isEqualTo("west");
+    }
+
+    @Test
+    void theClothInProgressIsDrawnFromTheFirstYarnAndGrowsWithTheSteps() {
+        assertThat(effects.shownCloth).as("nothing on an empty loom").isNull();
+        click(Material.STRING, 10);
+        assertThat(effects.shownCloth.getType()).isEqualTo(Material.WHITE_WOOL);
+        assertThat(effects.shownFraction).isEqualTo(LoomDevice.fraction(1, 4, 0, 3)).isEqualTo(0.0625);
+        for (int i = 0; i < 3; i++) {
+            click(Material.STRING, 10 - i - 1);
+        }
+        assertThat(effects.shownFraction).as("all the yarn in").isEqualTo(LoomDevice.LOADED);
+        click(Material.AIR, 0);
+        clock.addAndGet(20);
+        service.neighbourChanged(loom);
+        assertThat(effects.shownFraction).as("one step of three").isEqualTo(0.25 + 0.75 / 3);
+    }
+
+    @Test
+    void theFinishedClothStaysDrawnFullUntilTakenAndASneakTakeBackHidesIt() {
+        fill();
+        for (int step = 1; step <= 3; step++) {
+            click(Material.AIR, 0);
+            clock.addAndGet(20);
+            service.neighbourChanged(loom);
+            clock.addAndGet(1);
+        }
+        assertThat(effects.shownFraction).isEqualTo(1.0);
+        assertThat(click(Material.AIR, 0)).isTrue();
+        assertThat(effects.shownCloth).as("taken").isNull();
+        fill();
+        player.setSneaking(true);
+        click(Material.AIR, 0);
+        assertThat(effects.shownCloth).as("yarn taken back").isNull();
+    }
+
+    @Test
+    void theFractionCountsTheYarnAQuarterAndTheStepsTheRest() {
+        assertThat(LoomDevice.fraction(0, 16, 0, 16)).isZero();
+        assertThat(LoomDevice.fraction(16, 16, 0, 16)).isEqualTo(0.25);
+        assertThat(LoomDevice.fraction(16, 16, 16, 16)).isEqualTo(1.0);
+        assertThat(LoomDevice.fraction(16, 16, 99, 16)).as("clamped").isEqualTo(1.0);
+        assertThat(LoomDevice.fraction(3, 0, 0, 0)).isZero();
     }
 }

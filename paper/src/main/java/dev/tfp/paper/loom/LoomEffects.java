@@ -12,6 +12,8 @@ package dev.tfp.paper.loom;
 
 import dev.tfp.paper.integration.BlockStateRef;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.inventory.ItemStack;
 
 /** What the loom device does to the world (PAR-PROC-06). Region thread of the block. */
 public interface LoomEffects {
@@ -23,4 +25,14 @@ public interface LoomEffects {
 
     /** Writes the placement facing over the loom at {@code block}, on the next tick (TFC {@code getStateForPlacement}). */
     void state(Block block, BlockStateRef wanted);
+
+    /**
+     * PAR-PROC-48: draws the cloth in progress. TFC's block entity renderer strings the yarn and grows the product with the
+     * progress; here one item display of the result cloth stands on the loom's back plane, as high as {@code fraction}
+     * (0 to 1) of TFC's 10-pixel cloth.
+     */
+    void show(Block block, BlockFace facing, ItemStack cloth, double fraction);
+
+    /** Removes the cloth display. */
+    void hide(Block block);
 }
