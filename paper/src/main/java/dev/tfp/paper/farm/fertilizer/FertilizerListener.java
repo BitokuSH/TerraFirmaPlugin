@@ -15,6 +15,8 @@ import dev.tfp.core.farm.FarmlandState;
 import dev.tfp.core.farm.Nutrients;
 import dev.tfp.core.farm.SoilTier;
 import dev.tfp.core.recipe.ingredient.IngredientContext;
+import dev.tfp.paper.advancement.criteria.AdvancementTriggerEvent;
+import dev.tfp.paper.advancement.criteria.CriteriaMap;
 import dev.tfp.paper.device.DeviceKind;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.farm.FarmlandDevice;
@@ -110,7 +112,7 @@ public final class FertilizerListener implements Listener {
     }
 
     @SuppressWarnings("unchecked")
-    private boolean use(Player player, EquipmentSlot hand, ItemStack stack, Block farmland, Fertilizers.Fertilizer fertilizer) {
+    boolean use(Player player, EquipmentSlot hand, ItemStack stack, Block farmland, Fertilizers.Fertilizer fertilizer) {
         Optional<DeviceKind<?>> kind = blocks.stateAt(farmland).flatMap(s -> devices.get().kinds().find(s.id()));
         if (kind.isEmpty()) {
             return false;
@@ -119,6 +121,7 @@ public final class FertilizerListener implements Listener {
         float bonus = tier(farmland).bonus();
         boolean creative = player.getGameMode() == GameMode.CREATIVE;
         int[] used = {0};
+        boolean[] full = {false};
         Optional<?> done = devices.get().edit(farmland, farmKind, (record, now) -> {
             Optional<FertilizerUse.Plan> plan = FertilizerUse.plan(record.state().nutrients(), fertilizer, bonus, player.isSneaking(),
                 stack.getAmount(), creative);
@@ -126,6 +129,7 @@ public final class FertilizerListener implements Listener {
                 return record;
             }
             used[0] = plan.get().repeat();
+            full[0] = plan.get().after().isMaxedOut();
             return record.withState(record.state().withNutrients(plan.get().after()));
         });
         if (done.isEmpty() || used[0] == 0) {
@@ -140,6 +144,9 @@ public final class FertilizerListener implements Listener {
             player.getInventory().setItem(hand, next);
         }
         effects(farmland, fertilizer);
+        if (full[0]) {
+            AdvancementTriggerEvent.publish(player, CriteriaMap.FULL_FERTILIZER); // TFC FULL_FERTILIZER
+        }
         return true;
     }
 
@@ -159,12 +166,18 @@ public final class FertilizerListener implements Listener {
     /** TFC's sound ({@code item.fertilizer.use}: sand dig) and the nutrient particles above the farmland, as vanilla dust of a colour per nutrient. */
     private static void effects(Block farmland, Fertilizers.Fertilizer f) {
         World world = farmland.getWorld();
-        Location above = farmland.getLocation().add(0, 1, 0);
-        world.playSound(farmland.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_SAND_BREAK, SoundCategory.BLOCKS, 1f, 1f);
+        Location above = new Location(world, farmland.getX(), farmland.getY() + 1, farmland.getZ());
+        sound(farmland);
         ThreadLocalRandom r = ThreadLocalRandom.current();
         particles(world, above, r, f.nitrogen(), Color.fromRGB(0x4CAF50));
         particles(world, above, r, f.phosphorus(), Color.fromRGB(0xFF9800));
         particles(world, above, r, f.potassium(), Color.fromRGB(0x9C27B0));
+    }
+
+    /** TFC {@code TFCSounds.FERTILIZER_USE}. */
+    static void sound(Block block) {
+        Location at = new Location(block.getWorld(), block.getX() + 0.5, block.getY() + 0.5, block.getZ() + 0.5);
+        block.getWorld().playSound(at, Sound.BLOCK_SAND_BREAK, SoundCategory.BLOCKS, 1f, 1f);
     }
 
     private static void particles(World world, Location above, ThreadLocalRandom r, float amount, Color color) {

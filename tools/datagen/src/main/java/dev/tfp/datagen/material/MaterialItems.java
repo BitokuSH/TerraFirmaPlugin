@@ -83,7 +83,7 @@ public final class MaterialItems {
         }
         g.put("GEM_SAW", "tool");
         for (String f : List.of("EMPTY_JAR", "EMPTY_JAR_WITH_LID", "JAR_LID", "ALABASTER_BRICK", "BONE_NEEDLE",
-            "BLANK_DISC", "BLUBBER", "BRASS_MECHANISMS", "BURLAP_CLOTH", "COMPOST", "CACTUS_WOOD", "DAUB", "DIRTY_JUTE_NET",
+            "BLANK_DISC", "BLUBBER", "BRASS_MECHANISMS", "BURLAP_CLOTH", "COMPOST", "ROTTEN_COMPOST", "CACTUS_WOOD", "DAUB", "DIRTY_JUTE_NET",
             "DRIED_CACTUS_WOOD", "FIRE_CLAY", "GOAT_HORN", "GLUE", "ALFALFA", "CANOLA", "JUTE", "JUTE_FIBER", "JUTE_NET",
             "KAOLIN_CLAY", "HANDSTONE", "MORTAR", "OLIVE_PASTE", "CANOLA_PASTE", "PAPYRUS", "PAPYRUS_STRIP", "PURE_NITROGEN",
             "PURE_PHOSPHORUS", "PURE_POTASSIUM", "SILK_CLOTH", "SANDPAPER", "SOAKED_PAPYRUS_STRIP", "SOOT", "SPINDLE",
@@ -153,8 +153,9 @@ public final class MaterialItems {
                 continue;
             }
             // The non-plain TFC items handled here on purpose: spawn eggs (ledger divergence "spawn eggs spawn nothing"), the
-            // gem saw (divergence "gem saw") and wool cloth (TFC's glassworking-tagged cloth; divergence "wool cloth and lumber").
-            if (!r.plain() && !group.equals(SPAWN_EGG_GROUP) && !r.field().equals("GEM_SAW") && !r.field().equals("WOOL_CLOTH")) {
+            // gem saw (divergence "gem saw"), wool cloth (TFC's glassworking-tagged cloth; divergence "wool cloth and lumber") and rotten
+            // compost (its use on crops is the plugin's RottenCompostListener).
+            if (!r.plain() && !group.equals(SPAWN_EGG_GROUP) && !Set.of("GEM_SAW", "WOOL_CLOTH", "ROTTEN_COMPOST").contains(r.field())) {
                 throw new DatagenException("TFCItems." + r.field() + " is no longer a plain item: " + r.factory());
             }
             Matcher dm = DURABILITY.matcher(r.factory());

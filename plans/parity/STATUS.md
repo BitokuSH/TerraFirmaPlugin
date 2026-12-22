@@ -565,7 +565,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DATA-20 | Field guide BOOK tab: the fifth player tab opens the field guide (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-21 | Field guide translations: TFC's nine other book locales as per-player books (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-23 | Advancement triggers left from PAR-DATA-19: events published by the 17 owning features | DATA | 56 | done |
-| PAR-DATA-24 | Advancement triggers left from PAR-DATA-23: glass pour, chisel, fertilizer and rotten compost | DATA | 57 | open |
+| PAR-DATA-24 | Advancement triggers left from PAR-DATA-23: glass pour, chisel, fertilizer and rotten compost | DATA | 57 | done |
 | PAR-WORLD-69 | Missing models: wood block models and tfc: render models in the pack, and a datagen guard for unresolved references | WORLD | 57 | open |
 | PAR-WORLD-70 | Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states | WORLD | 57 | open |
 | PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | open |

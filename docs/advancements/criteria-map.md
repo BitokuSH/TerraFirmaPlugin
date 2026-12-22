@@ -11,19 +11,8 @@ Every criterion of TFC's 115 advancements (`data/tfc/advancement/**`, 438 criter
 | position | 2 (`world/globe_trotter#high/low`) | block z >= 9999 / z <= -9999 | `PlayerMoveEvent` |
 | kill | 3 (`world/hunter`, `bear_hunter`, `glow_hunter`) | the player kills an animal (`#tfp:animals`), a bear (`#tfp:bears`) or `tfp:octopoteuthis` | `EntityDeathEvent` (species from the animal PDC) |
 | tick | 2 (`story/root`, `world/root`) | vanilla `minecraft:tick` in the datapack | none needed |
-| event | 16 (`world/fishing`, `world/advanced_fishing`, `world/greatest_hunter`, `story/the_future`, and the 12 PAR-DATA-23 ones below) | TFC's own trigger earned from a Bukkit event (PAR-DATA-19): pulling in a hooked entity of `#tfp:small_fish` / `#tfp:needs_large_fishing_bait`, a javelin hit on a `tfp:rabbit` at >= 50 blocks horizontal, the calendar date after the real date | `PlayerFishEvent`, `EntityDamageByEntityEvent`, a once-a-minute global check of the clock |
-| event (published) | 12 (`story/firepit`, `grill`, `pot`, `forge`, `pit_kiln`, `perfectly_forged`, `stone_anvil`, `windmill`, `world/familiarity`, `powderkeg`, `full_powderkeg`, `lava_lamp`) | PAR-DATA-23: the owning feature publishes `AdvancementTriggerEvent(player, criterion)` after its effect; `CriteriaListener` awards it at MONITOR | firepit factory, `PotInteractListener`, `GrillListener`, the charcoal forge, pit kiln and powder keg `FireLightable`s, the anvil forge screen, `AnvilListener`, `WindmillDevices`, `LivestockModule`, `PowderkegDevice.lightAt`, `LampDevice` |
-| pending | 5 | TFC's own trigger; the feature publishes no event yet | follow-up PAR-DATA-24 |
-
-## Pending criteria (follow-up PAR-DATA-24)
-
-| Criterion | TFC trigger |
-|---|---|
-| `tfp:story/basin_pour#special_condition` | `tfc:basin_pour` |
-| `tfp:story/smooth_stone#special_condition` | `tfc:chiseled` |
-| `tfp:story/table_pour#special_condition` | `tfc:table_pour` |
-| `tfp:world/full_fertilizer#special_condition` | `tfc:full_fertilizer` |
-| `tfp:world/rotten_compost#special_condition` | `tfc:rotten_compost_kill` |
+| event | 21 (`world/fishing`, `world/advanced_fishing`, `world/greatest_hunter`, `story/the_future`, and the 17 published ones below) | TFC's own trigger earned from a Bukkit event (PAR-DATA-19): pulling in a hooked entity of `#tfp:small_fish` / `#tfp:needs_large_fishing_bait`, a javelin hit on a `tfp:rabbit` at >= 50 blocks horizontal, the calendar date after the real date | `PlayerFishEvent`, `EntityDamageByEntityEvent`, a once-a-minute global check of the clock |
+| event (published) | 17 (`story/firepit`, `grill`, `pot`, `forge`, `pit_kiln`, `perfectly_forged`, `stone_anvil`, `windmill`, `world/familiarity`, `powderkeg`, `full_powderkeg`, `lava_lamp`; PAR-DATA-24: `story/basin_pour`, `story/table_pour`, `story/smooth_stone`, `world/full_fertilizer`, `world/rotten_compost`) | PAR-DATA-23, PAR-DATA-24: the owning feature publishes `AdvancementTriggerEvent(player, criterion)` after its effect; `CriteriaListener` awards it at MONITOR | firepit factory, `PotInteractListener`, `GrillListener`, the charcoal forge, pit kiln and powder keg `FireLightable`s, the anvil forge screen, `AnvilListener`, `WindmillDevices`, `LivestockModule`, `PowderkegDevice.lightAt`, `LampDevice` |
 
 ## Inventory rows
 

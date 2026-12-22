@@ -7,12 +7,15 @@ package dev.tfp.paper.glassblock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.tfp.core.advancement.CriterionRef;
 import dev.tfp.core.glass.GlassOperation;
 import dev.tfp.core.glass.GlassRecipes;
 import dev.tfp.core.glass.GlassState;
 import dev.tfp.core.glassblock.BasinState;
 import dev.tfp.core.glassblock.HotGlassState;
 import dev.tfp.core.persist.DataMap;
+import dev.tfp.paper.advancement.criteria.AdvancementTriggerEvent;
+import dev.tfp.paper.advancement.criteria.CriteriaMap;
 import dev.tfp.paper.device.DeviceKinds;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.device.DeviceStore;
@@ -48,6 +51,8 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -480,6 +485,30 @@ class CoolingGlassMockBukkitTest extends MockServerTest {
         holdGlass();
         click(table, BlockFace.UP);
         assertThat(held()).isEqualTo(Material.STICK);
+    }
+
+    /** PAR-DATA-24: each pour publishes TFC's trigger, a refused one does not. */
+    @Test
+    void thePoursPublishTheirAdvancementTriggers() {
+        List<CriterionRef> published = new ArrayList<>();
+        server.getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void on(AdvancementTriggerEvent e) {
+                published.add(e.criterion());
+            }
+        }, plugin);
+        temperature.set(20.0);
+        holdGlass();
+        click(table, BlockFace.UP);
+        assertThat(published).isEmpty();
+        temperature.set(1500.0);
+        click(table, BlockFace.UP);
+        assertThat(published).containsExactly(CriteriaMap.TABLE_POUR);
+        Block center = world.getBlockAt(8, 70, 8);
+        basinWalls(center);
+        holdGlass();
+        click(center.getRelative(BlockFace.DOWN), BlockFace.UP);
+        assertThat(published).containsExactly(CriteriaMap.TABLE_POUR, CriteriaMap.BASIN_POUR);
     }
 
     // ---- basin -----------------------------------------------------------------------------------------------------------

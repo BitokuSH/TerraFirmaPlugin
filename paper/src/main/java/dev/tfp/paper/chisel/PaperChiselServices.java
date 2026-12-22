@@ -5,12 +5,12 @@
  */
 package dev.tfp.paper.chisel;
 
-import dev.tfp.core.advancement.CriterionRef;
 import dev.tfp.core.chisel.ChiselMode;
 import dev.tfp.core.chisel.ChiselRules;
 import dev.tfp.core.recipe.output.ItemStackProvider;
 import dev.tfp.core.tag.TagType;
 import dev.tfp.paper.advancement.criteria.AdvancementTriggerEvent;
+import dev.tfp.paper.advancement.criteria.CriteriaMap;
 import dev.tfp.paper.collapse.CollapseService;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.i18n.Messages;
@@ -40,8 +40,6 @@ record PaperChiselServices(Tags tags, Recipes recipes, CustomBlocks blocks, Devi
     static final String HAMMERS = "c:tools/hammer";
     /** The blocks of TFC's {@code story/smooth_stone} condition. */
     static final String SMOOTH_STONES = "c:stones/smooth";
-    /** Awarded once PAR-DATA-24 lists it as an event criterion in {@code CriteriaMap}. */
-    static final CriterionRef SMOOTH_STONE = CriterionRef.parse("tfp:story/smooth_stone#special_condition");
 
     @Override
     public boolean isChisel(ItemStack stack) {
@@ -134,7 +132,7 @@ record PaperChiselServices(Tags tags, Recipes recipes, CustomBlocks blocks, Devi
     @Override
     public void chiseled(Player player, BlockStateRef result) {
         if (tags.is(TagType.BLOCK, result.id(), SMOOTH_STONES)) {
-            AdvancementTriggerEvent.publish(player, SMOOTH_STONE);
+            AdvancementTriggerEvent.publish(player, CriteriaMap.SMOOTH_STONE);
         }
     }
 

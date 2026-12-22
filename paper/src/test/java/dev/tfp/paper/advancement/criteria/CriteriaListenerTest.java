@@ -124,11 +124,13 @@ class CriteriaListenerTest extends MockServerTest {
 
     @Test
     void publishedTriggersAwardTheirCriterion() {
-        // PAR-DATA-23: one scripted event per criterion the owning features publish
+        // PAR-DATA-23, PAR-DATA-24: one scripted event per criterion the owning features publish
         java.util.List<CriterionRef> published = java.util.List.of(CriteriaMap.FIREPIT, CriteriaMap.GRILL, CriteriaMap.POT,
             CriteriaMap.FORGE, CriteriaMap.PIT_KILN, CriteriaMap.POWDERKEG, CriteriaMap.FULL_POWDERKEG,
             CriteriaMap.PERFECTLY_FORGED, CriteriaMap.STONE_ANVIL, CriteriaMap.WINDMILL, CriteriaMap.FAMILIARITY,
-            CriteriaMap.LAVA_LAMP);
+            CriteriaMap.LAVA_LAMP,
+            CriteriaMap.BASIN_POUR, CriteriaMap.TABLE_POUR, CriteriaMap.SMOOTH_STONE, CriteriaMap.FULL_FERTILIZER,
+            CriteriaMap.ROTTEN_COMPOST);
         for (CriterionRef c : published) {
             assertThat(CriteriaMap.DEFAULT.publishable(c)).as(c.toString()).isTrue();
             listener.onTrigger(new AdvancementTriggerEvent(player, c));
@@ -140,7 +142,7 @@ class CriteriaListenerTest extends MockServerTest {
     @Test
     void triggersWithTheirOwnEventsAndUnroutedCriteriaAreIgnored() {
         listener.onTrigger(new AdvancementTriggerEvent(player, CriteriaMap.FISHING));
-        listener.onTrigger(new AdvancementTriggerEvent(player, CriterionRef.parse("tfp:story/basin_pour#special_condition")));
+        listener.onTrigger(new AdvancementTriggerEvent(player, CriterionRef.parse("tfp:story/no_such_advancement#special_condition")));
         listener.onTrigger(new AdvancementTriggerEvent(player, CriterionRef.parse("tfp:story/bellows#bellows")));
         assertThat(tasks).isEmpty();
     }

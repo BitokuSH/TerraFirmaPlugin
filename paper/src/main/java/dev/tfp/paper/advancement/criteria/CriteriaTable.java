@@ -444,12 +444,6 @@ final class CriteriaTable {
         world/hunter special_condition #tfp:animals
         """;
 
-    /** TFC's own triggers whose feature has no event yet: follow-up {@code PAR-DATA-24} (PAR-DATA-19 and PAR-DATA-23 wired the rest). */
-    static final String PENDING = """
-        story/basin_pour special_condition tfc:basin_pour
-        story/smooth_stone special_condition tfc:chiseled
-        story/table_pour special_condition tfc:table_pour
-        world/full_fertilizer special_condition tfc:full_fertilizer
-        world/rotten_compost special_condition tfc:rotten_compost_kill
-        """;
+    /** TFC's own triggers whose feature has no event yet, as {@code advancement criterion trigger}: none since PAR-DATA-24. */
+    static final String PENDING = "";
 }

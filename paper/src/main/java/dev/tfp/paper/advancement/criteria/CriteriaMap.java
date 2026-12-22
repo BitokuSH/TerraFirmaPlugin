@@ -45,10 +45,10 @@ public final class CriteriaMap {
         TICK,
         /**
          * TFC's own trigger earned from a Bukkit event: {@link #hooked}, {@link #stab}, {@link #presentDay} (PAR-DATA-19) and
-         * the {@link AdvancementTriggerEvent} the owning features publish (PAR-DATA-23, {@link #publishable}).
+         * the {@link AdvancementTriggerEvent} the owning features publish (PAR-DATA-23, PAR-DATA-24, {@link #publishable}).
          */
         EVENT,
-        /** TFC's own trigger whose feature has no event yet (follow-up PAR-DATA-24). */
+        /** TFC's own trigger whose feature has no event yet (none since PAR-DATA-24). */
         PENDING
     }
 
@@ -78,6 +78,12 @@ public final class CriteriaMap {
     public static final CriterionRef WINDMILL = CriterionRef.parse("tfp:story/windmill#special_condition");
     public static final CriterionRef FAMILIARITY = CriterionRef.parse("tfp:world/familiarity#special_condition");
     public static final CriterionRef LAVA_LAMP = CriterionRef.parse("tfp:world/lava_lamp#special_condition");
+    /** PAR-DATA-24: the glass pours, the chisel, the fertilizer and the rotten compost. */
+    public static final CriterionRef BASIN_POUR = CriterionRef.parse("tfp:story/basin_pour#special_condition");
+    public static final CriterionRef TABLE_POUR = CriterionRef.parse("tfp:story/table_pour#special_condition");
+    public static final CriterionRef SMOOTH_STONE = CriterionRef.parse("tfp:story/smooth_stone#special_condition");
+    public static final CriterionRef FULL_FERTILIZER = CriterionRef.parse("tfp:world/full_fertilizer#special_condition");
+    public static final CriterionRef ROTTEN_COMPOST = CriterionRef.parse("tfp:world/rotten_compost#special_condition");
     /** {@code world/fishing} tag of the hooked entity. */
     public static final String SMALL_FISH_TAG = "tfp:small_fish";
     /** {@code world/advanced_fishing} tag of the hooked entity. */
@@ -139,7 +145,8 @@ public final class CriteriaMap {
             pending.put(c, r[2]);
         }
         for (CriterionRef c : List.of(FISHING, ADVANCED_FISHING, GREATEST_HUNTER, THE_FUTURE, FIREPIT, GRILL, POT, FORGE,
-                PIT_KILN, POWDERKEG, FULL_POWDERKEG, PERFECTLY_FORGED, STONE_ANVIL, WINDMILL, FAMILIARITY, LAVA_LAMP)) {
+                PIT_KILN, POWDERKEG, FULL_POWDERKEG, PERFECTLY_FORGED, STONE_ANVIL, WINDMILL, FAMILIARITY, LAVA_LAMP,
+                BASIN_POUR, TABLE_POUR, SMOOTH_STONE, FULL_FERTILIZER, ROTTEN_COMPOST)) {
             put(c, Kind.EVENT);
         }
         put(GLOBE_HIGH, Kind.POSITION);

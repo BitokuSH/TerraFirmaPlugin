@@ -115,7 +115,8 @@ class MaterialItemsTest {
     @Test
     void groupsArePlainItems() {
         for (String f : MaterialItems.GROUPS.keySet()) {
-            boolean special = f.equals("GEM_SAW") || f.equals("WOOL_CLOTH"); // a tool; a glassworking cloth (PAR-PROC-16)
+            // a tool; a glassworking cloth (PAR-PROC-16); its use on crops is the plugin's (PAR-DATA-24)
+            boolean special = Set.of("GEM_SAW", "WOOL_CLOTH", "ROTTEN_COMPOST").contains(f);
             assertThat(reg(f).plain()).as(f).isEqualTo(!special);
         }
     }

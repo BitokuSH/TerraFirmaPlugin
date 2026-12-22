@@ -13,6 +13,8 @@ import dev.tfp.core.glass.GlassOperation;
 import dev.tfp.core.glass.GlassRecipe;
 import dev.tfp.core.glass.GlassState;
 import dev.tfp.core.glassblock.GlassPour;
+import dev.tfp.paper.advancement.criteria.AdvancementTriggerEvent;
+import dev.tfp.paper.advancement.criteria.CriteriaMap;
 import dev.tfp.paper.glass.GlassPdc;
 import dev.tfp.paper.i18n.Messages;
 import dev.tfp.paper.scheduler.Scheduler;
@@ -116,6 +118,7 @@ public final class PourListener implements Listener {
             Optional<String> result = result(player, state, GlassOperation.BASIN_POUR, temperature);
             if (result.isPresent() && glass.pourBasin(center, result.get())) {
                 consume(player, hand, pipe);
+                AdvancementTriggerEvent.publish(player, CriteriaMap.BASIN_POUR); // TFC BASIN_POUR
                 return true;
             }
         }
@@ -124,6 +127,7 @@ public final class PourListener implements Listener {
             if (result.isPresent() && glass.pourTable(center, result.get())) {
                 consume(player, hand, pipe);
                 player.sendActionBar(Component.text(services.messages().get(player, "glassblock.flatten_me")));
+                AdvancementTriggerEvent.publish(player, CriteriaMap.TABLE_POUR); // TFC TABLE_POUR
                 return true;
             }
         }
