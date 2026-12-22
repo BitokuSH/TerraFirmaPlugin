@@ -19,3 +19,18 @@ PAR-MECH-24 with the verified fix; the run below used the fixed content.
 
 Verdict: the in-game placement, hammering, network and restart parts pass; the item stays open for the sixth axle, the feel checklist and the
 itest (Pending in-game check). Placing by item needs PAR-MECH-24 first.
+
+## Second run, 2026-12-22 (Paper 1.21.11 build 133, vanilla client, blocks placed by item with xdotool)
+
+| Step | Result | Evidence |
+|---|---|---|
+| sixth axle in a straight line breaks and drops itself | PASS: five axles stay, the sixth is gone and lies as a `tfp:wood/axle/oak` item | (RCON block tests) |
+| feel: encased axle, clutch, gearbox, motor at noon, midnight, by torch; survival cracks; pick-block | PASS | feel-light-cracks.jpg |
+| feel: axle outline, distance, `/fill` and TNT leave no shaft display | PASS. The outline is `minecraft:cactus[age=10]`, the recorded PAR-MECH-15 divergence (the item's "lightning-rod carrier" step is superseded) | feel-outline-far-fill-tnt.jpg |
+| sounds | not checked: the headless client has no audio | |
+
+| rotation.stress itest, Paper 1.21.11 and Folia 1.21.11 (primed run dir, `-Dtfp.selftest=true`) | PASS on both: 8 lines of 6 blocks, 2 unload/load rounds; the thread-ownership case passes on Paper | selftest logs |
+
+The case needed a longer wait for the first load of its far chunks (TFC region generation), fixed in `RotationStressCase`. Other
+self-test cases still fail on both platforms, and the Folia log has thread-check failures from the fruit-tree/farmland path
+(`FarmlandRules.minCostWater`) and `TfcWorldRules.apply`; none comes from the rotation code. Verdict: **PASS**.

@@ -50,6 +50,8 @@ public final class RotationStressCase implements SelfTestCase {
     static final int OFFSET = 80;
     static final int ROUNDS = 2;
     private static final Duration STEP = Duration.ofSeconds(30);
+    /** The first load of a chunk far from spawn generates its TFC region, which can take minutes on a busy runner. */
+    private static final Duration GENERATE = Duration.ofMinutes(4);
 
     @Override
     public String name() {
@@ -58,7 +60,7 @@ public final class RotationStressCase implements SelfTestCase {
 
     @Override
     public Duration timeout() {
-        return Duration.ofSeconds(12 * STEP.toSeconds());
+        return Duration.ofSeconds(12 * STEP.toSeconds() + LINES * GENERATE.toSeconds());
     }
 
     @Override
@@ -109,7 +111,7 @@ public final class RotationStressCase implements SelfTestCase {
         try {
             for (int i = 0; i < LINES; i++) {
                 int cx = baseCx + i * SPACING;
-                await(world.getChunkAtAsync(cx, cz), "loading chunk " + cx + "," + cz);
+                await(world.getChunkAtAsync(cx, cz), "loading chunk " + cx + "," + cz, GENERATE);
                 global(s, () -> {
                     world.setChunkForceLoaded(cx, cz, true);
                     return null;
@@ -236,8 +238,12 @@ public final class RotationStressCase implements SelfTestCase {
     }
 
     private static <T> T await(CompletableFuture<T> f, String what) throws Exception {
+        return await(f, what, STEP);
+    }
+
+    private static <T> T await(CompletableFuture<T> f, String what, Duration limit) throws Exception {
         try {
-            return f.get(STEP.toSeconds(), TimeUnit.SECONDS);
+            return f.get(limit.toSeconds(), TimeUnit.SECONDS);
         } catch (java.util.concurrent.TimeoutException e) {
             throw new AssertionError("timed out waiting for " + what);
         } catch (java.util.concurrent.ExecutionException e) {
