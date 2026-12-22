@@ -178,3 +178,4 @@ dev.tfp.paper.chisel.ChiselModule
 dev.tfp.paper.glassblock.GlassBlockModule
 dev.tfp.paper.bed.BedModule
 dev.tfp.paper.krummholz.KrummholzModule
+dev.tfp.paper.misc.LightBlockModule

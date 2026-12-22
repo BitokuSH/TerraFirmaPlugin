@@ -545,7 +545,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-22 | Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06) | DECO | 49 | open |
 | PAR-DECO-23 | Golden bamboo block, palm mosaic stairs and slabs, tree roots, light block (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-30 | Palm mosaic stairs and slabs, tree roots, light block, golden bamboo stripping (follow-up of PAR-DECO-23) | DECO | 50 | done |
-| PAR-DECO-35 | Golden bamboo stripping and the light block's runtime on Paper (follow-up of PAR-DECO-30) | DECO | 51 | open |
+| PAR-DECO-35 | Golden bamboo stripping and the light block's runtime on Paper (follow-up of PAR-DECO-30) | DECO | 51 | done |
 | PAR-DECO-34 | Thatch bed block, block entity and Paper runtime (follow-up of PAR-DECO-14) | DECO | 50 | done |
 | PAR-DECO-33 | Krummholz behaviour, flower pot filling and exact potted and krummholz hitboxes (follow-up of PAR-DECO-13) | DECO | 50 | done |
 | PAR-DECO-36 | Weather snow on krummholz (follow-up of PAR-DECO-33) | DECO | 51 | done |

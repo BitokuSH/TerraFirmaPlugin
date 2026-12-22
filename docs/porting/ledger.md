@@ -332,6 +332,7 @@ Status values: `not started` → `rules` (core logic + tests) → `playable` (wo
 
 | TFC behaviour | Our behaviour | Reason | Revisit? |
 |---|---|---|---|
+| The light block is removed by a 1 in 20 random tick, only while its chunk ticks | PAR-DECO-35: one deadline drawn from the same distribution when it is placed (or first cycled), checked by a delayed task and on chunk load | No ticking; unloaded time counts, and a light placed by command is only tracked once cycled | No |
 | Accumulating snow freezes a krummholz column when the tip is at the weather's position; melting covers any snowy krummholz tracked as snow (POI) | PAR-DECO-36: each live or catch-up snow step covers or uncovers the column at the sampled surface (or the block below it), so only sampled columns melt | There is no POI index of snowy blocks | No |
 | TFC's thatch bed is its own block `tfc:thatch_bed` | PAR-DECO-34: a vanilla white bed marked in chunk data, with TFC's models as item displays over it; no `tfp:thatch_bed` block, so no own name, hoe tool, thatch sounds, hardness, flammability or landing feathers | A player can only sleep in a real bed block on the server, and CraftEngine blocks are not bed blocks | No |
 | The `thatchBed` settings are in TFC's server config | PAR-DECO-34: in `plugins/TerraFirmaPlugin/thatch_bed.yml`, read at startup | The main `config.yml` record is shared; the settings belong to one module | Yes, when config sections can be added per module |

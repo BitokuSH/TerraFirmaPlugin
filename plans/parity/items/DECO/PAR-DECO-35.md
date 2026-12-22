@@ -2,7 +2,7 @@
 id: PAR-DECO-35
 title: "Golden bamboo stripping and the light block's runtime on Paper (follow-up of PAR-DECO-30)"
 area: DECO
-status: open
+status: done
 wave: 51
 deps: [PAR-DECO-30]
 size: S
@@ -28,6 +28,7 @@ done_criteria:
 
 # PAR-DECO-35: Golden bamboo stripping and the light block's runtime (follow-up of PAR-DECO-30)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-30 shipped the blocks (`MiscShapedBlocks`, `MiscShapedHitbox`, `configuration/misc/shaped.yml`); this item adds what needs Paper Java.
+
+Done: golden bamboo stripping had already shipped with PAR-GATHER-08 (`strip/StripListener`, tested). Light block: `core/misc/LightBlockRules`, `paper/misc/{LightBlockListener, LightStore, LightBlockModule}`.
+Pending in-game check (container cannot run client).
