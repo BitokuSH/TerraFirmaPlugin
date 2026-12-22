@@ -332,7 +332,7 @@ Status values: `not started` → `rules` (core logic + tests) → `playable` (wo
 
 | TFC behaviour | Our behaviour | Reason | Revisit? |
 |---|---|---|---|
-| `updateFreezingInColumn` is called by the weather when snow falls or melts | PAR-DECO-33: the rule is in core but the snow service does not call it; krummholz only gets snow from the snow item | The snow service has no hook for custom blocks | Yes: PAR-DECO-36 |
+| Accumulating snow freezes a krummholz column when the tip is at the weather's position; melting covers any snowy krummholz tracked as snow (POI) | PAR-DECO-36: each live or catch-up snow step covers or uncovers the column at the sampled surface (or the block below it), so only sampled columns melt | There is no POI index of snowy blocks | No |
 | TFC's thatch bed is its own block `tfc:thatch_bed` | PAR-DECO-34: a vanilla white bed marked in chunk data, with TFC's models as item displays over it; no `tfp:thatch_bed` block, so no own name, hoe tool, thatch sounds, hardness, flammability or landing feathers | A player can only sleep in a real bed block on the server, and CraftEngine blocks are not bed blocks | No |
 | The `thatchBed` settings are in TFC's server config | PAR-DECO-34: in `plugins/TerraFirmaPlugin/thatch_bed.yml`, read at startup | The main `config.yml` record is shared; the settings belong to one module | Yes, when config sections can be added per module |
 | A piston destroys a thatch bed (push reaction destroy) | PAR-DECO-34: a piston that would move a thatch bed is cancelled | The vanilla bed would drop a white bed | No |

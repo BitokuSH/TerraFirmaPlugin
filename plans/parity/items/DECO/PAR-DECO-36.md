@@ -2,7 +2,7 @@
 id: PAR-DECO-36
 title: "Weather snow on krummholz (follow-up of PAR-DECO-33)"
 area: DECO
-status: open
+status: done
 wave: 51
 deps: [PAR-DECO-33]
 size: S
@@ -23,6 +23,6 @@ done_criteria:
 
 # PAR-DECO-36: Weather snow on krummholz (follow-up of PAR-DECO-33)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: `weather/KrummholzSnow`, hooked into the snow service's live and catch-up steps. Tests: `KrummholzSnowTest` (1).

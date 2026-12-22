@@ -44,6 +44,7 @@ public final class WeatherBlocksModule implements FeatureModule {
     public void enable(ModuleContext context) {
         CustomBlocks blocks = context.integrations().customBlocks();
         WorldBlocks.install(new WorldBlocks.Custom(blocks, () -> context.integrations().blockVisuals()));
+        KrummholzSnow.install(new KrummholzSnow(blocks));
         context.listen(new PileBreaks(blocks, context.scheduler(), WorldBlocks::new));
         // PAR-GATHER-13: the snow item over a plant or loose rock writes the same piles (ItemPlaceListener asks for the service)
         context.services().provide(dev.tfp.paper.itemplace.SnowPilePlacer.class, new SnowPileItemPlacer(WorldBlocks::new,
@@ -54,6 +55,7 @@ public final class WeatherBlocksModule implements FeatureModule {
     @Override
     public void disable() {
         WorldBlocks.install(null);
+        KrummholzSnow.install(null);
     }
 
     /** The break behaviour of the two piles. */

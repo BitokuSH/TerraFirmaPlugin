@@ -325,7 +325,10 @@ public final class SnowService implements Listener {
                     scheduler.cpuExecutor(), budget,
                     (pos, now) -> capture(world, pos, now, regions, this.blocks, metrics[0], forced.remove(pos),
                             weatherEnabled(world)),
-                    s -> decide(s, seaIcePattern));
+                    s -> {
+                        weatherKrummholz(world, s);
+                        return decide(s, seaIcePattern);
+                    });
             metrics[0] = pipeline.metrics();
         }
 
@@ -670,6 +673,25 @@ public final class SnowService implements Listener {
         @SuppressWarnings("deprecation")
         String key = biome.getKey().getKey();
         return key.contains("ocean");
+    }
+
+    /** Worker thread: the step's event also covers or uncovers a krummholz column at the surface (PAR-DECO-36). */
+    private void weatherKrummholz(World world, SnowSample s) {
+        KrummholzSnow krummholz = KrummholzSnow.get();
+        ClockSnapshot now = clock.get();
+        if (krummholz == null || !s.weather() || !now.isSet()) {
+            return;
+        }
+        SnowRule.Event event = s.forced() != null ? s.forced() : liveEvent(s.worldSeed(), s.surface(), now, true);
+        if (event == SnowRule.Event.NONE) {
+            return;
+        }
+        BlockPos p = s.surface();
+        scheduler.region(world, p.x() >> 4, p.z() >> 4, () -> {
+            if (world.isChunkLoaded(p.x() >> 4, p.z() >> 4)) {
+                krummholz.weather(world.getBlockAt(p.x(), p.y(), p.z()), event == SnowRule.Event.ACCUMULATE);
+            }
+        });
     }
 
     /** Worker thread. Pure: reads the snapshot and the clock, and returns the changes to apply. */
