@@ -13,7 +13,6 @@ tfc_refs:
 files_owned:
   - "tools/datagen/src/main/java/dev/tfp/datagen/ModelRefGuard.java"
   - "tools/datagen/src/test/java/dev/tfp/datagen/ModelRefGuardTest.java"
-  - "tools/datagen/src/main/java/dev/tfp/datagen/AssetPipeline.java"
   - "tools/datagen/src/main/java/dev/tfp/datagen/device/DeviceBlockSpec.java"
   - "tools/datagen/src/main/java/dev/tfp/datagen/crop/FruitBlocks.java"
   - "tools/datagen/src/main/java/dev/tfp/datagen/fruittree/FruitTreeBlocks.java"
@@ -25,7 +24,7 @@ plan:
   - "The pack lacked block/wood/{log,wood,stripped_log,stripped_wood,leaves/dense_leaves}/<wood>: AssetPipeline copied block models only as parents of item models, and these items have none. Copy the models the blockstate draws."
   - "609 display items and 36 pool appearances named tfc:block/... (crops, dead and wild crops, berry bushes, fruit trees, banana, fruit blocks, thermometer) while the copies are tfp:. Rename in DeviceBlockSpec.Builder.renderItem and the two pool generators."
   - "ModelRefGuard runs last in Datagen.generate and fails on any model or texture of ours (or tfc:) the pack lacks: CE YAML, visual allocations, model parents and textures, item definitions, fonts and images. minecraft: refs are excluded."
-  - "Done: the drawn wood models are copied, 645 tfc: model names renamed, ModelRefGuard in Datagen.generate (skipped for the small fixture checkouts, which have blockstates without models); ModelRefGuardTest 3; the full generation has no unresolved reference. Pending in-game check. Leaves carrier and tint: PAR-WORLD-71."
+  - "Done: the wood models are copied by PAR-DECO-20 (AssetPipeline.copyWoodBlockModels, landed at the same time), 645 tfc: model names renamed, ModelRefGuard in Datagen.generate (skipped for the small fixture checkouts, which have blockstates without models); ModelRefGuardTest 3; the full generation has no unresolved reference. Pending in-game check. Leaves carrier and tint: PAR-WORLD-71."
 tests:
   - "datagen: ModelRefGuardTest (small trees, both causes fail); every full generation passes the guard"
 done_criteria:

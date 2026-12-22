@@ -293,10 +293,6 @@ public final class AssetPipeline {
             armorLayer("models/armor/" + metal + "_layer_2", "humanoid_leggings", metal);
             armorLayer("entity/horse/armor/horse_armor_" + metal, "horse_body", metal);
         }
-        copyQueuedModels();
-    }
-
-    private void copyQueuedModels() {
         while (!modelQueue.isEmpty()) {
             model(modelQueue.poll());
         }
@@ -987,17 +983,7 @@ public final class AssetPipeline {
             stateSection = leavesStates(stateSection);
         }
         entry.put(stateKey, stateSection);
-        state.appearances().forEach((name, models) -> {
-            demand.add(new VisualDemand(id, name, models));
-            // PAR-WORLD-69: the drawn models themselves; the item model names them only when it has the block as its parent
-            // (the log, wood and leaves items do not)
-            for (CeBlockStates.ModelRef m : models) {
-                if (m.path().startsWith(Json.TO_NS + ":")) {
-                    modelQueue.add(m.path().substring(Json.TO_NS.length() + 1));
-                }
-            }
-        });
-        copyQueuedModels();
+        state.appearances().forEach((name, models) -> demand.add(new VisualDemand(id, name, models)));
         file.blocks.put(Json.TO_NS + ":" + id, entry);
         if (Profile.ORE.matcher(id).matches()) {
             // PAR-INFRA-15: the icon is the host rock plus the overlay cube (minecraft:composite), as TFC's ore model draws it.
