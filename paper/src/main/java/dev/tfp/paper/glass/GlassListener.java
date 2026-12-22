@@ -42,7 +42,8 @@ public final class GlassListener implements Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     public void onInteract(PlayerInteractEvent event) {
         if ((event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)
-            || event.getHand() == null || !work.isGlassBlowpipe(event.getItem())) {
+            || event.getHand() == null || event.useItemInHand() == Event.Result.DENY // poured already (PAR-PROC-17)
+            || !work.isGlassBlowpipe(event.getItem())) {
             return;
         }
         Player player = event.getPlayer();

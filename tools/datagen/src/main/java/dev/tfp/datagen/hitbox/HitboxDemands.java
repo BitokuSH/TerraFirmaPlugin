@@ -293,6 +293,23 @@ public final class HitboxDemands {
     public static final List<String> DRYING_SOILS = List.of("alfisol", "andisol", "aridisol", "entisol", "fluvisol", "mollisol",
         "oxisol", "podzol");
     static final int DRYING_WEIGHT = -110;
+    /** PAR-PROC-17: poured glass per colour ({@code ""}: plain), the hot poured glass and the glass basin. */
+    public static final List<String> GLASS_COLORS = List.of("", "white_", "orange_", "magenta_", "light_blue_", "yellow_",
+        "lime_", "pink_", "gray_", "light_gray_", "cyan_", "purple_", "blue_", "brown_", "green_", "red_", "black_");
+    public static final String HOT_GLASS_ID = "tfp:hot_poured_glass";
+    public static final String GLASS_BASIN_ID = "tfp:glass_basin";
+    public static final String GLASS_APPEARANCE = "base";
+    public static final String HOT_GLASS_BLOB = "blob";
+    public static final String HOT_GLASS_FLAT = "flat";
+    /** TFC: {@code lightLevel(s -> 10)} of both hot blocks. */
+    public static final int HOT_GLASS_LIGHT = 10;
+    /** PAR-PROC-17: served after every other demand, so adding the glass moves no carrier of another block. */
+    static final int GLASS_WEIGHT = -110;
+
+    public static String pouredGlassId(String color) {
+        return "tfp:" + color + "poured_glass";
+    }
+
     public static final String THATCH_ID = "tfp:thatch";
     public static final String THATCH_APPEARANCE = "default";
     public static final String THATCH_ROW = "tfc:thatch";
@@ -841,6 +858,17 @@ public final class HitboxDemands {
                     BELL_WEIGHT));
             }
         }
+        // PAR-PROC-17: poured, hot and basin glass, hitbox-only on TFC's 1 px plate (the blob on its own row). The poured glass is
+        // an item display of TFC's model, the hot glass is the plugin's animated display.
+        for (String c : GLASS_COLORS) {
+            d.add(new Demand(pouredGlassId(c), GLASS_APPEARANCE, "tfc:poured_glass", 0, HitboxAllocation.TRANSPARENT, true, GLASS_WEIGHT));
+        }
+        d.add(new Demand(HOT_GLASS_ID, HOT_GLASS_FLAT, "tfc:poured_glass", HOT_GLASS_LIGHT, HitboxAllocation.TRANSPARENT, true,
+            GLASS_WEIGHT));
+        d.add(new Demand(GLASS_BASIN_ID, GLASS_APPEARANCE, "tfc:poured_glass", HOT_GLASS_LIGHT, HitboxAllocation.TRANSPARENT, true,
+            GLASS_WEIGHT));
+        d.add(new Demand(HOT_GLASS_ID, HOT_GLASS_BLOB, "tfc:hot_poured_glass[flat=false]", HOT_GLASS_LIGHT,
+            HitboxAllocation.TRANSPARENT, true, GLASS_WEIGHT));
         // PAR-POT-09: both bowls draw TFC's 12x3x12 shape (one row, the ceramic bowl's) with their own model.
         d.add(new Demand(CERAMIC_BOWL_ID, BOWL_APPEARANCE, "tfc:ceramic/bowl", 0, CERAMIC_BOWL_MODEL, true, BOWL_WEIGHT));
         d.add(new Demand(WOODEN_BOWL_ID, BOWL_APPEARANCE, "tfc:ceramic/bowl", 0, WOODEN_BOWL_MODEL, true, BOWL_WEIGHT));

@@ -1174,6 +1174,22 @@
       "from": "BowlBlock.java SHAPE / same"
     },
     {
+      "key": "tfc:poured_glass",
+      "class": "poured_glass",
+      "kind": "object",
+      "selection": [[0, 0, 0, 16, 1, 16]],
+      "collision": [[0, 0, 0, 16, 1, 16]],
+      "from": "PouredGlassBlock.java SHAPE / same"
+    },
+    {
+      "key": "tfc:hot_poured_glass[flat=false]",
+      "class": "hot_poured_glass",
+      "kind": "object",
+      "selection": [[4, 0, 4, 12, 8, 12]],
+      "collision": [[4, 0, 4, 12, 8, 12]],
+      "from": "HotPouredGlassBlock.java SHAPE / same"
+    },
+    {
       "key": "tfc:crucible",
       "class": "crucible",
       "kind": "object",

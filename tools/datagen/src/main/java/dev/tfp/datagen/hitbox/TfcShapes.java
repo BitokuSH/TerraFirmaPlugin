@@ -376,6 +376,11 @@ public final class TfcShapes {
             List.of("super(properties, InventoryRemoveBehavior.DROP, SHAPE);"), List.of("getCollisionShape")));
         s.add(Spec.of("tfc:ceramic/bowl", "bowl", Kind.OBJECT, List.of(B + "BowlBlock.java"), "SHAPE", "same",
             List.of("super(properties, InventoryRemoveBehavior.DROP, SHAPE);"), List.of("getCollisionShape")));
+        // PAR-PROC-17: poured glass, which is also flat hot glass and the empty basin (SHAPES[0]); the blob of hot glass.
+        s.add(Spec.of("tfc:poured_glass", "poured_glass", Kind.OBJECT, List.of(B + "PouredGlassBlock.java"), "SHAPE", "same",
+            List.of("return SHAPE;"), List.of("getCollisionShape")));
+        s.add(Spec.of("tfc:hot_poured_glass[flat=false]", "hot_poured_glass", Kind.OBJECT, List.of(B + "HotPouredGlassBlock.java"),
+            "SHAPE", "same", List.of("return state.getValue(FLAT) ? PouredGlassBlock.SHAPE : SHAPE;"), List.of("getCollisionShape")));
         s.add(new Spec("tfc:crucible", "crucible", Kind.OBJECT, List.of(D + "CrucibleBlock.java"), null, null,
             List.of("VoxelShape shape = base;", "return SHAPES[(state.getValue(NORTH) ? 1 << Direction.NORTH.get2DDataValue() : 0) |"),
             List.of("getCollisionShape"), TfcShapes::crucible));
