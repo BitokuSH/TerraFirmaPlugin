@@ -31,4 +31,6 @@ done_criteria:
 
 # PAR-DECO-32: Boats, chest boats and holding minecart entities on Paper (follow-up of PAR-DECO-11)
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. Core rules: `dev.tfp.core.vehicle` (PAR-DECO-11).

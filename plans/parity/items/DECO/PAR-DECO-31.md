@@ -35,4 +35,6 @@ done_criteria:
 
 # PAR-DECO-31: Rope blocks, rope item and rope knot on Paper (follow-up of PAR-DECO-10)
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. Core rules: `dev.tfp.core.rope.RopeRules` (PAR-DECO-10). Rock rope anchors are PAR-DECO-22.
