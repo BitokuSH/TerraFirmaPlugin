@@ -131,6 +131,17 @@ class ThirdPartyEditsTest {
         assertThat(get(p.text(), "namespace")).isEqualTo("minecraft");
     }
 
+    /** PAR-WORLD-70: the shipped descriptor has no {@code enable} key (CraftEngine's default is on) and no final newline. */
+    @Test
+    void demoPackDisabled() throws IOException {
+        String text = fixture("default-assets-pack.yml");
+        assertThat(text).doesNotEndWith("\n");
+        Plan p = applyOne(edit(Target.CRAFTENGINE_DEMO_PACK, "enable"), text, 1);
+        assertThat(get(p.text(), "enable")).isEqualTo(false);
+        assertThat(get(p.text(), "namespace")).isEqualTo("default");
+        assertThat(p.record()).isEqualTo(new Record(null, "false"));
+    }
+
     @Test
     void betterHudTestHudRemovedAndDateHudAdded() throws IOException {
         Plan p = applyOne(edit(Target.BETTERHUD_CONFIG, "default-hud"), fixture("betterhud-config.yml"), 2);
@@ -197,6 +208,7 @@ class ThirdPartyEditsTest {
         // First start on a fresh server: only delay-configuration-load, the demo HUD and the demo compass need changing.
         Map<Target, String> files = Map.of(Target.CRAFTENGINE_CONFIG, fixture("craftengine-config.yml"),
                 Target.CRAFTENGINE_SHULKER_PACK, fixture("remove-shulker-head-pack.yml"),
+                Target.CRAFTENGINE_DEMO_PACK, fixture("default-assets-pack.yml"),
                 Target.BETTERHUD_CONFIG, fixture("betterhud-config.yml"), Target.BETTERMODEL_CONFIG, fixture("bettermodel-config.yml"),
                 Target.BETTERHUD_DEMO_COMPASS, fixture("betterhud-default-compass.yml"));
         List<String> applied = new ArrayList<>();
@@ -209,7 +221,8 @@ class ThirdPartyEditsTest {
             }
         }
         assertThat(applied).containsExactly("CraftEngine/config.yml#misc.delay-configuration-load",
-                "CraftEngine/resources/remove_shulker_head/pack.yml#enable", "BetterHud/config.yml#default-hud",
+                "CraftEngine/resources/remove_shulker_head/pack.yml#enable",
+                "CraftEngine/resources/default_assets/pack.yml#enable", "BetterHud/config.yml#default-hud",
                 "BetterHud/compasses/default_compass.yml#default_compass.default");
     }
 

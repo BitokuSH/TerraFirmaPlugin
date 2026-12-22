@@ -35,6 +35,8 @@ public record ConfigEdit(Target target, String key, Rule rule, Effect effect, bo
     public enum Target {
         CRAFTENGINE_CONFIG("CraftEngine", "CraftEngine/config.yml"),
         CRAFTENGINE_SHULKER_PACK("CraftEngine", "CraftEngine/resources/remove_shulker_head/pack.yml"),
+        /** CraftEngine's demo content (palm wood, pebbles, reeds ...). */
+        CRAFTENGINE_DEMO_PACK("CraftEngine", "CraftEngine/resources/default_assets/pack.yml"),
         BETTERHUD_CONFIG("BetterHud", "BetterHud/config.yml"),
         /** BetterHud's demo compass, written on its first start like its config.yml. */
         BETTERHUD_DEMO_COMPASS("BetterHud", "BetterHud/compasses/default_compass.yml"),

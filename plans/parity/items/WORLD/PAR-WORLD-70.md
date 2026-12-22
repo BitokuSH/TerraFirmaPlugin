@@ -2,7 +2,7 @@
 id: PAR-WORLD-70
 title: "Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states"
 area: WORLD
-status: open
+status: done
 wave: 57
 deps: [PAR-WORLD-44, PAR-WORLD-59]
 size: S
@@ -27,6 +27,7 @@ plan:
   - "The datagen budget is right: twigs, land plants and kelp use 126 tripwire, 15 sugar_cane, 8 sapling and 25 kelp states of 126/15/8/25. CraftEngine's own demo pack resources/default_assets (on by default: its pack.yml has no enable key) takes 7 tripwire, 7 sugar_cane and 1 sapling states (pebble, magma_plant, reed ...), so 20 twigs and 10 plants did not load. Its palm door, trapdoor and gate also bind models to vanilla states ours use: 69 'already bound' errors."
   - "Edit default_assets/pack.yml to enable: false like remove_shulker_head (ThirdPartyEdits). On a server that already ran, CraftEngine keeps the demo entries of cache/visual_block_states.json reserved for good: the run that applies the edit removes them (VisualStateCache)."
   - "Fallen leaves: no defect. All 8 layer states sit on red_mushroom, which has no collision. The test had replaced floor blocks with leaves (y 67, the floor row), and the bot stood at y 67.0 inside that cell, stopped by the next floor block."
+  - "Done: default_assets switched off by the installer, its cached states freed once; ThirdPartyEditsTest.demoPackDisabled and InstallerTest. Pending in-game check."
 tests:
   - "core: ThirdPartyEditsTest.demoPackDisabled on the shipped descriptor"
   - "paper: InstallerTest: the edit on first start; the demo entries leave the cache once, ours and an owner's later ones stay"
@@ -36,7 +37,5 @@ done_criteria:
 ---
 
 # PAR-WORLD-70: Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states
-
-> Claimed: missing-model/visual-pool agent, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.

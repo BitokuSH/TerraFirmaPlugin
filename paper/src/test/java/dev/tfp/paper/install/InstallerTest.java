@@ -82,6 +82,7 @@ class InstallerTest {
         write(content.resolve("betterhud/tfp/huds/tfp.yml"), "tfp_hud: {}\n");
         write(plugins.resolve("CraftEngine/config.yml"), CE_CONFIG);
         write(plugins.resolve("CraftEngine/resources/remove_shulker_head/pack.yml"), "namespace: minecraft\nenable: true\n");
+        write(plugins.resolve("CraftEngine/resources/default_assets/pack.yml"), "namespace: default");
         write(plugins.resolve("BetterHud/config.yml"), BH_CONFIG);
         write(plugins.resolve(DEMO_COMPASS), DEMO_COMPASS_YML);
         write(plugins.resolve("BetterModel/config.yml"), "# BM\npack-type: zip\n");
@@ -170,6 +171,23 @@ class InstallerTest {
                 "1.0", installed, 1353), LOG);
     }
 
+    /** PAR-WORLD-70: a server that ran with the demo pack: its reserved pool states are freed once, ours are kept. */
+    @Test
+    void switchingTheDemoPackOffFreesItsVisualStatesOnce() throws IOException {
+        Path cache = plugins.resolve(VisualStateCache.FILE);
+        write(cache, "{\"default:pebble[appearance=one]\": \"minecraft:tripwire[east=true]\","
+                + " \"sugar_cane[id=default:transparent]\": \"minecraft:sugar_cane[age=4]\","
+                + " \"tripwire[id=tfp:wood/twig]\": \"minecraft:tripwire[east=false]\"}");
+        run(AutoInstall.DEFAULTS, ALL);
+        assertThat(com.google.gson.JsonParser.parseString(Files.readString(cache)).getAsJsonObject().keySet())
+                .containsExactly("tripwire[id=tfp:wood/twig]");
+        // later starts leave the file alone, whatever an owner's own "default" pack reserves
+        String owner = "{\"default:mine\": \"minecraft:sugar_cane[age=1]\"}";
+        write(cache, owner);
+        run(AutoInstall.DEFAULTS, ALL);
+        assertThat(Files.readString(cache)).isEqualTo(owner);
+    }
+
     @Test
     void firstStartInstallsEditsAndAsksForARestartThenRunsNormally() throws IOException {
         Installer.Result first = run(AutoInstall.DEFAULTS, ALL);
@@ -181,6 +199,8 @@ class InstallerTest {
                 .isEqualTo(CE_CONFIG.replace("delay-configuration-load: true", "delay-configuration-load: false"));
         assertThat(Files.readString(plugins.resolve("BetterHud/config.yml"))).contains("default-hud: [tfp_date_hud, tfp_bars_hud]\nmerge-with");
         assertThat(Files.readString(plugins.resolve("CraftEngine/resources/remove_shulker_head/pack.yml"))).contains("enable: false");
+        assertThat(Files.readString(plugins.resolve("CraftEngine/resources/default_assets/pack.yml")))
+                .isEqualTo("namespace: default\nenable: false");
         assertThat(Files.readString(plugins.resolve(DEMO_COMPASS))).contains("  default: false\n");
         assertThat(first.status().restartRequired()).isTrue();
         assertThat(first.status().degraded()).isTrue();

@@ -58,6 +58,9 @@ public final class ThirdPartyEdits {
                         "BetterModel's pack is merged into CraftEngine's"),
                 new ConfigEdit(Target.CRAFTENGINE_SHULKER_PACK, "enable", new Rule.Equals("false"),
                         Effect.PACK_REBUILD, false, "its old-format core shader may break 1.21.6+/26.x clients"),
+                new ConfigEdit(Target.CRAFTENGINE_DEMO_PACK, "enable", new Rule.Equals("false"), Effect.PACK_REBUILD, false,
+                        "CraftEngine's demo blocks take tripwire, sugar cane and sapling states our plants and twigs need, "
+                                + "and bind their models to vanilla door, trapdoor and gate states we use"),
                 new ConfigEdit(Target.BETTERHUD_CONFIG, "default-hud",
                         new Rule.All(List.of(new Rule.ListWithout("test_hud"), new Rule.ListWith("tfp_date_hud"),
                                 new Rule.ListWith("tfp_bars_hud"))),

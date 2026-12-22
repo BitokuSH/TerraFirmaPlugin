@@ -1,0 +1,6 @@
+# TEST FIXTURE (PAR-WORLD-70): CraftEngine 26.9.2's demo pack descriptor (resources/default_assets/pack.yml); it has no
+# enable key and no newline at its end.
+author: XiaoMoMi
+version: 1.0
+description: Default Assets for CraftEngine
+namespace: default

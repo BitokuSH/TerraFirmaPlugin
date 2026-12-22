@@ -82,6 +82,7 @@ Edit with a comment-preserving YAML editor that changes the single key and leave
 | CraftEngine | `resource-pack` `supported-version.min` | ≥ `1.21.4` | Otherwise CE allocates custom-model-data and claims `floats[0]`, which we use for item state visuals | no (pack rebuild) |
 | CraftEngine | `exclude-core-shaders` | `false` | `true` would delete BetterHud's text shader | no (pack rebuild) |
 | CraftEngine | `resources/remove_shulker_head/pack.yml` `enable` | `false` | Its old-format core shader may break 1.21.6+/26.x clients | no (pack rebuild) |
+| CraftEngine | `resources/default_assets/pack.yml` `enable` (absent = on) | `false` | CE's demo blocks take 7 tripwire, 7 sugar cane and 1 sapling pool states our plants need in full, and bind models to vanilla door/trapdoor/gate states we use. The run that applies it also drops the demo entries of `cache/visual_block_states.json`, which would stay reserved | no (pack rebuild) |
 | CraftEngine | `chunk-system.cache-system` | `true` (default) | Populator writes into neighbour chunks must not be lost | yes |
 | CraftEngine | `chunk-system` storage for TFC worlds | not `none`, worlds not blacklisted | Block-entity data would be lost on unload | yes |
 | BetterHud | `default-hud` | remove `test_hud`, add `tfp_date_hud` and `tfp_bars_hud` | Demo HUD otherwise shown to everyone; our HUDs must be listed | no (reload) |

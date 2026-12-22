@@ -159,6 +159,8 @@ public final class Installer {
             failures.add("config edits failed: " + e);
         }
 
+        releaseDemoStates(in.pluginsDir(), edits, log);
+
         if (ce != null) {
             plan = rebuildAfterRestart(in.stateDir(), edits, plan, log);
         }
@@ -208,6 +210,23 @@ public final class Installer {
         String why = "CraftEngine " + SERVERSIDE_BLOCKS_KEY + " was raised at the previous start, so its pack missed the"
                 + " blocks that could not allocate then";
         return new PackBuild.Plan(true, plan.migrateWorldData(), plan.rebuild() ? plan.reason() + "; " + why : why);
+    }
+
+    /** PAR-WORLD-70: the run that switches CraftEngine's demo pack off also frees the visual states it had reserved. */
+    private static void releaseDemoStates(Path pluginsDir, List<EditResult> edits, Logger log) {
+        if (edits.stream().noneMatch(e -> e.outcome() == ConfigEdit.Outcome.APPLIED
+                && e.edit().target() == ConfigEdit.Target.CRAFTENGINE_DEMO_PACK)) {
+            return;
+        }
+        try {
+            int freed = VisualStateCache.dropDemoEntries(pluginsDir);
+            if (freed > 0) {
+                log.info("Freed " + freed + " visual block states of CraftEngine's demo pack");
+            }
+        } catch (IOException | RuntimeException e) {
+            log.log(Level.WARNING, "Cannot free the visual block states of CraftEngine's demo pack; if CraftEngine reports a"
+                    + " full visual state group, run /ce clean-cache visual_block_states and restart", e);
+        }
     }
 
     /** True if every edit of {@code target} in {@code r} is still {@link ConfigEdit.Outcome#FILE_MISSING} (pending). */
