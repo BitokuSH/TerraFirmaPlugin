@@ -84,7 +84,6 @@ public final class BlockCoverage {
             "PAR-FARM-06", "stationary berry bushes"),
         Owner.of("plant/((blackberry|raspberry|blueberry|elderberry)_bush(_cane)?|cranberry_bush|dead_cane)", "PAR-FARM-07",
             "spreading bushes, canes and cranberries"),
-        Owner.of("plant/potted/.+|plant/.+_krummholz", "PAR-DECO-13", "potted plants and saplings, krummholz"),
         Owner.of("plant/.+", "PAR-WORLD-47", "plant blocks of the shapes PAR-WORLD-12 left (water, creeping, epiphytes, columns, cacti, kelp, bamboo)"),
         Owner.of("coral/.+|sea_pickle", "PAR-WORLD-25", "corals, coral fans and sea pickle"),
         // soils and natural blocks
@@ -110,7 +109,7 @@ public final class BlockCoverage {
         Owner.of("wood/(log|stripped_log|wood|stripped_wood|leaves|sapling|potted_sapling|fallen_leaves|twig)/.+",
             "PAR-WORLD-10", "wood blocks: logs, woods, leaves, saplings, fallen leaves, twigs"),
         Owner.of("wood/(horizontal_support|vertical_support)/.+", "PAR-PHYS-04", "support beams"),
-        Owner.of("rope|hanging_rope|steel_rope_anchor", "PAR-DECO-10", "ropes and rope anchors"),
+        Owner.of("rope|hanging_rope|steel_rope_anchor", "PAR-DECO-31", "ropes and rope anchors"),
         // mechanical power
         Owner.of("wood/(axle|encased_axle|gear_box|clutch)/.+|creative_motor", "PAR-MECH-01", "rotation network blocks"),
         Owner.of("wood/water_wheel/.+", "PAR-MECH-18", "water wheels"),
