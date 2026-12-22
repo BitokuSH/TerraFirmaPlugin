@@ -180,3 +180,4 @@ dev.tfp.paper.bed.BedModule
 dev.tfp.paper.krummholz.KrummholzModule
 dev.tfp.paper.misc.LightBlockModule
 dev.tfp.paper.misc.MiscDevicesModule
+dev.tfp.paper.vehicle.VehicleModule

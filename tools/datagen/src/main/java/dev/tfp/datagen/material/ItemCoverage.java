@@ -53,7 +53,6 @@ public final class ItemCoverage {
         Owner.of("torch|dead_torch", "PAR-HEAT-10", "torches (standing and wall block items)"),
         Owner.of("wood/lumber/.+", "PAR-DECO-01", "lumber (TFC paints its texture with the wood paletted_permutations atlas)"),
         Owner.of("wood/support/.+", "PAR-PHYS-04", "support beams"),
-        Owner.of("wood/(boat|chest_minecart)/.+", "PAR-DECO-11", "boats and chest minecarts"),
         Owner.of("wood/(sign|hanging_sign)/.+", "PAR-DECO-03", "signs and hanging signs"),
         Owner.of("firestarter|flint_and_pyrite", "PAR-HEAT-05", "fire starting tools"),
         Owner.of("rope", "PAR-DECO-10", "rope"),

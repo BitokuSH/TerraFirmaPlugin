@@ -111,6 +111,9 @@ public final class Datagen {
         if (dev.tfp.datagen.aquatic.MobBucketItems.available(tfc)) { // PAR-FAUNA-25: the 20 mob buckets; before the coverage gate
             dev.tfp.datagen.aquatic.MobBucketItems.run(tfc, out);
         }
+        if (dev.tfp.datagen.vehicle.VehicleItems.available(tfc)) { // PAR-DECO-32: boat and chest minecart items; before the coverage gate; fixtures have none
+            dev.tfp.datagen.vehicle.VehicleItems.run(tfc, out);
+        }
         if (dev.tfp.datagen.basket.BasketItem.available(tfc)) { // PAR-PROC-22: tfp:basket (TFC bundle item); before the coverage gate
             dev.tfp.datagen.basket.BasketItem.run(tfc, out);
         }
