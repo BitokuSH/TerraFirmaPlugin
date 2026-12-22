@@ -2,7 +2,7 @@
 id: PAR-MECH-14
 title: "Pump in game: a crankshaft powers a pump that moves water 10 pipes up (PAR-MECH-09 in-game check and crankshaft wiring)"
 area: MECH
-status: open
+status: done
 wave: 52
 deps: [PAR-MECH-09, PAR-MECH-05]
 size: S
@@ -24,6 +24,7 @@ plan:
   - "Code done 0d7140e: ShaftSource provider (already CrankshaftModule.shaftSource, PAR-MECH-05; nothing to add), test; pending in-game check"
   - "Run the in-game steps on Paper 1.21.11 and keep the evidence in docs/verification/PAR-MECH-14/ (the PAR-MECH-09 divergence 'full-cube outline' is expected)."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
+  - "Done: in-game check run 2026-12-22 with xdotool (all steps pass), no code change, verification docs/verification/PAR-MECH-14/verdict.md."
 tests:
   - "MockBukkit: a ShaftSource provided by the crankshaft module powers the pump"
 done_criteria:
@@ -33,6 +34,5 @@ done_criteria:
 
 # PAR-MECH-14: Pump in game: a crankshaft powers a pump that moves water 10 pipes up
 
-> Claimed: claude MECH A session 011osUp9, 2026-12-22 (took over the stale claim)
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
