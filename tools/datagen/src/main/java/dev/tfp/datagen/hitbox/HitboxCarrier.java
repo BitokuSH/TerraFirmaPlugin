@@ -293,7 +293,9 @@ public final class HitboxCarrier {
             return null;
         }
         String ban = v.hardBan(block);
-        if (ban != null) {
+        // PAR-DECO-29: vanilla cake is banned because the client predicts a bite; for its own twin tfp:cake that
+        // prediction is the next state.
+        if (ban != null && !"minecraft:cake".equals(tfc.twin())) {
             return "banned: " + ban;
         }
         BlockPolicy p = v.policy(block);

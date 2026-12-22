@@ -179,3 +179,4 @@ dev.tfp.paper.glassblock.GlassBlockModule
 dev.tfp.paper.bed.BedModule
 dev.tfp.paper.krummholz.KrummholzModule
 dev.tfp.paper.misc.LightBlockModule
+dev.tfp.paper.misc.MiscDevicesModule

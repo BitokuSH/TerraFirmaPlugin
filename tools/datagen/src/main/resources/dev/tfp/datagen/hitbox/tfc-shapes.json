@@ -779,6 +779,70 @@
       "from": "KrummholzBlock.java (ported)"
     },
     {
+      "key": "tfc:buoy",
+      "class": "buoy",
+      "kind": "object",
+      "selection": [[6, 0, 6, 10, 10, 10]],
+      "collision": [[6, 0, 6, 10, 10, 10]],
+      "from": "BuoyBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=0]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[1, 0, 1, 15, 8, 15]],
+      "collision": [[1, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=1]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[3, 0, 1, 15, 8, 15]],
+      "collision": [[3, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=2]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[5, 0, 1, 15, 8, 15]],
+      "collision": [[5, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=3]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[7, 0, 1, 15, 8, 15]],
+      "collision": [[7, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=4]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[9, 0, 1, 15, 8, 15]],
+      "collision": [[9, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=5]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[11, 0, 1, 15, 8, 15]],
+      "collision": [[11, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:cake[bites=6]",
+      "class": "cake",
+      "kind": "object",
+      "selection": [[13, 0, 1, 15, 8, 15]],
+      "collision": [[13, 0, 1, 15, 8, 15]],
+      "from": "TFCCakeBlock.java (ported)"
+    },
+    {
       "key": "tfc:rock/spike[part=base]",
       "class": "spike",
       "kind": "object",

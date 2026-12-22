@@ -103,6 +103,11 @@ public final class MiscCubes {
             Map<String, Object> specBlocks = (Map<String, Object>) yaml.get("blocks");
             @SuppressWarnings("unchecked")
             Map<String, Object> specItems = (Map<String, Object>) yaml.get("items");
+            if (crate) { // PAR-DECO-29: the crate's storage
+                @SuppressWarnings("unchecked")
+                Map<String, Object> block = (Map<String, Object>) specBlocks.get(id);
+                block.put("behavior", Map.of("type", "tfp:device"));
+            }
             blocks.putAll(specBlocks);
             specItems.forEach((k, v) -> (k.startsWith(Json.TO_NS + ":render/") ? renderItems : items).put(k, v));
         }

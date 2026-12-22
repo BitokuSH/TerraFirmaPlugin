@@ -2,7 +2,7 @@
 id: PAR-DECO-29
 title: "Crate device, buoys and cake blocks wired in Paper (follow-up of PAR-DECO-24)"
 area: DECO
-status: open
+status: done
 wave: 50
 deps: [PAR-DECO-24]
 size: M
@@ -35,7 +35,8 @@ done_criteria:
 
 # PAR-DECO-29: Crate device, buoys and cake blocks (follow-up of PAR-DECO-24)
 
-> Claimed: DECO B session, 2026-12-22
-
 
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-24 shipped `core/misc` CrateRules and CakeRules; PAR-DECO-12 shipped the crates and the palm mosaic as renderer cubes (`dev.tfp.datagen.misc.MiscCubes`, `configuration/misc/cubes.yml`); `BlockCoverage` names this item as owner of what is left.
+
+Done: crate storage (`misc/CrateDevice`, `behavior: tfp:device` on the crate cubes), cake (`tfp:cake` on vanilla cake states, `misc/CakeListener`, also the candle cake's slice), 16 buoys with lobster trap lines (`misc/{BuoyListener, BuoyStore}`, datagen `misc/BuoyAndCake`). Tests: `MiscDevicesMockBukkitTest`, `BuoyAndCakeTest`.
+Pending in-game check (container cannot run client).

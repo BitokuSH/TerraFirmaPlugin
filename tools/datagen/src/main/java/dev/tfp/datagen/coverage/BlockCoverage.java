@@ -102,7 +102,6 @@ public final class BlockCoverage {
         Owner.of("thatch", "PAR-POT-08", "thatch block (slows movement)"),
         Owner.of("wood/planks/palm_mosaic_(stairs|slab)|tree_roots|light", "PAR-DECO-30",
             "palm mosaic stairs and slabs, tree roots, light block (the golden bamboo block is PAR-DECO-23, emitted; the crates and the palm mosaic cube are PAR-DECO-12, emitted)"),
-        Owner.of("cake|buoy/.+", "PAR-DECO-29", "cake and buoys (the crates are PAR-DECO-12 cubes; their storage is PAR-DECO-29)"),
         Owner.of("wood/workbench/.+", "PAR-DECO-17", "wood workbenches"),
         Owner.of("wood/planks/.+", "PAR-DECO-01", "wood planks (the stairs and slabs are in families/wood.yml)"),
         Owner.of("wood/(log|stripped_log|wood|stripped_wood|leaves|sapling|potted_sapling|fallen_leaves|twig)/.+",

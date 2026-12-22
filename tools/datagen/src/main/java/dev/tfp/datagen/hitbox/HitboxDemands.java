@@ -764,6 +764,11 @@ public final class HitboxDemands {
                     HitboxAllocation.VANILLA_LOOK, true, CANDLE_WEIGHT));
             }
         }
+        // PAR-DECO-29: TFC's cake draws vanilla's cake models, so each bite count takes vanilla's state.
+        for (int bites = 0; bites <= CAKE_BITES; bites++) {
+            d.add(new Demand(CAKE_ID, "bites=" + bites, "tfc:cake[bites=" + bites + "]", 0, HitboxAllocation.VANILLA_LOOK,
+                true, CANDLE_WEIGHT));
+        }
         for (String f : FACINGS) {
             d.add(new Demand(JACK_O_LANTERN_ID, f, "tfc:jack_o_lantern[facing=" + f + "]", JACK_O_LANTERN_LIGHT,
                 HitboxAllocation.VANILLA_LOOK, true, CANDLE_WEIGHT));
@@ -1169,6 +1174,9 @@ public final class HitboxDemands {
         // display); shared by all the blocks of the group.
         d.add(new Demand(POTTED_DEMAND_ID, POTTED_APPEARANCE, TfcShapes.POTTED_PLANT_KEY, 0, HitboxAllocation.TRANSPARENT,
             true, POTTED_WEIGHT));
+        // PAR-DECO-29: the outline of every dyed buoy, hitbox-only (the look is the item display).
+        d.add(new Demand(BUOY_DEMAND_ID, POTTED_APPEARANCE, TfcShapes.BUOY_KEY, 0, HitboxAllocation.TRANSPARENT, true,
+            BUOY_WEIGHT));
         for (boolean tip : new boolean[] {false, true}) {
             for (boolean snow : new boolean[] {false, true}) {
                 d.add(new Demand(KRUMMHOLZ_DEMAND_ID, krummholzAppearance(tip, snow), TfcShapes.krummholzKey(tip, snow), 0,
@@ -1728,6 +1736,9 @@ public final class HitboxDemands {
         if (blockId.equals(JACK_O_LANTERN_ID)) {
             return "minecraft:jack_o_lantern";
         }
+        if (blockId.equals(CAKE_ID)) {
+            return "minecraft:cake"; // PAR-DECO-29
+        }
         if (blockId.equals(SEA_PICKLE_ID)) {
             return "minecraft:sea_pickle"; // PAR-WORLD-50
         }
@@ -1964,6 +1975,11 @@ public final class HitboxDemands {
     public static final String POTTED_DEMAND_ID = "tfp:plant/potted";
     public static final String KRUMMHOLZ_DEMAND_ID = "tfp:plant/krummholz";
     public static final String POTTED_APPEARANCE = "base";
+    /** PAR-DECO-29: buoys and cake. */
+    public static final String BUOY_DEMAND_ID = "tfp:buoy";
+    static final int BUOY_WEIGHT = -121;
+    public static final String CAKE_ID = "tfp:cake";
+    public static final int CAKE_BITES = 6;
 
     /** The demand appearance of a krummholz outline. */
     public static String krummholzAppearance(boolean tip, boolean snow) {

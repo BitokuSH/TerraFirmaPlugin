@@ -282,6 +282,7 @@ public final class TfcShapes {
             List.of()));
         addGrowingPlantShapes(s);
         addPottedAndKrummholzShapes(s);
+        addBuoyAndCakeShapes(s);
         String spike = B + "rock/RockSpikeBlock.java";
         for (String part : List.of("base", "middle", "tip")) {
             s.add(Spec.of("tfc:rock/spike[part=" + part + "]", "spike", Kind.OBJECT, List.of(spike),
@@ -1325,6 +1326,31 @@ public final class TfcShapes {
     /** PAR-DECO-33: the krummholz row of one outline; {@code snow} is TFC's {@code bottom && snowy}. */
     public static String krummholzKey(boolean tip, boolean snow) {
         return "tfc:plant/krummholz[tip=" + tip + ",snow=" + snow + "]";
+    }
+
+    /** PAR-DECO-29: the row of every buoy. */
+    public static final String BUOY_KEY = "tfc:buoy";
+
+    private static void addBuoyAndCakeShapes(List<Spec> s) {
+        String buoy = B + "BuoyBlock.java";
+        String box = "private static final VoxelShape SHAPE = box(6, 0, 6, 10, 10, 10);";
+        s.add(new Spec(BUOY_KEY, "buoy", Kind.OBJECT, List.of(buoy), null, null, List.of(box), List.of("getCollisionShape"),
+            x -> {
+                require(x.source(buoy), box, "BuoyBlock.java");
+                Shape shape = Shape.box(6, 0, 6, 10, 10, 10);
+                return new Shape[] {shape, shape};
+            }));
+        String cake = B + "TFCCakeBlock.java";
+        String parent = "public class TFCCakeBlock extends CakeBlock";
+        for (int bites = 0; bites <= 6; bites++) {
+            int from = 1 + 2 * bites;
+            s.add(new Spec("tfc:cake[bites=" + bites + "]", "cake", Kind.OBJECT, List.of(cake), null, null, List.of(parent),
+                List.of("getShape(", "getCollisionShape"), x -> {
+                    require(x.source(cake), parent, "TFCCakeBlock.java");
+                    Shape shape = Shape.box(from, 0, 1, 15, 8, 15);
+                    return new Shape[] {shape, shape};
+                }));
+        }
     }
 
     private static void addPottedAndKrummholzShapes(List<Spec> s) {
