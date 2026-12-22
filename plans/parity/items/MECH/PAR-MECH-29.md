@@ -38,6 +38,6 @@ done_criteria:
 
 # PAR-MECH-29: Water wheel and windmill spin
 
-> Claimed: claude MECH session 011osUp7, 2026-12-22 (took over the stale 2026-11-25 claim)
+> Claimed: claude MECH B session 011osUp893, 2026-12-22 (took over the idle 011osUp7 claim)
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
