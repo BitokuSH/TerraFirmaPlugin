@@ -23,6 +23,7 @@ plan:
   - "Follow-up note: integration/craftengine/rotation/SpinVisualService and SpinSink (PAR-MECH-02) are unused since PAR-MECH-12 (the paper module cannot reach the integration module); remove them in an item that owns those files."
   - "Partial in-game run 2026-11-25 (docs/verification/PAR-MECH-19/verdict.md): the shaft turns (8 frames at different angles); rate, hands, step 0, relog and 26.x not measured. Pending in-game check."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
+  - "Pending in-game check (container cannot run client): 2026-12-22 retry, no xdotool available (apt cannot locate it), so no block can be placed by the headless bot. No code left in this item."
 tests:
   - "none new unless a fix needs one (paper: SpinShaftsTest)"
 done_criteria:
