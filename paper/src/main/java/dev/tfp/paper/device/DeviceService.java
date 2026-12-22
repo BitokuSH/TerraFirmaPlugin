@@ -259,12 +259,13 @@ public final class DeviceService implements DeviceRouter {
         Block block = world.getBlockAt(x, y, z);
         DeviceContext<S> ctx = new DeviceContext<>(kind, block, state, null, null, ItemStack.empty(), record, now, stacks);
         kind.handler().removed(ctx);
-        if (kind.removal() == DeviceKind.RemoveBehaviour.SAVE) {
+        DeviceKind.RemoveBehaviour removal = kind.removal(record);
+        if (removal == DeviceKind.RemoveBehaviour.SAVE) {
             long t = nanos.getAsLong();
             pendingSaves.values().removeIf(p -> t - p.expiresNanos() > 0);
             pendingSaves.put(new SaveKey(world.getUID(), x, y, z),
                     new PendingSave(state.id(), kind.codec().toBytes(record), t + SAVE_WINDOW_NANOS));
-        } else if (kind.removal() == DeviceKind.RemoveBehaviour.DROP) {
+        } else if (removal == DeviceKind.RemoveBehaviour.DROP) {
             // TFC Helpers.spawnItem(level, pos, stack): new ItemEntity at the block centre, vanilla's random motion,
             // pickup delay 0. CraftWorld.dropItem sets pickupDelay = 10 before the consumer runs, so reset it there.
             Location centre = new Location(world, x + 0.5, y + 0.5, z + 0.5);
@@ -308,7 +309,7 @@ public final class DeviceService implements DeviceRouter {
     }
 
     /** Saves still waiting for their dropped item (tests). */
-    int pendingSaves() {
+    public int pendingSaves() {
         return pendingSaves.size();
     }
 

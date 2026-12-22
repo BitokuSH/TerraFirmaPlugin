@@ -15,6 +15,7 @@ files_owned:
 ui: false
 in_game_steps: []
 plan:
+  - "STILL BLOCKED 2026-12-22: name Cairnlands chosen (docs/release/product-name.md); waits on PAR-REL-08 (open) and descriptor/jar rename outside files_owned."
   - "Progress 2026-11-19: name chosen (Cairnlands, docs/release/product-name.md) and README.md added. Still to do after PAR-REL-08: NOTICE review, EUPL vs GPL dependency review, server-owner docs, listings, rename descriptor/jar (outside files_owned), 1.0.0. Status stays blocked on the REL-08 dep."
   - "BLOCKED on the final product name/namespace (PRD open question). Then: NOTICE review, EUPL vs GPL dependency review, server-owner docs, listings, 1.0.0."
 tests:

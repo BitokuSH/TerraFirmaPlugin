@@ -67,6 +67,7 @@ class BarrelWiringMockBukkitTest extends MockServerTest {
     private final AtomicLong clock = new AtomicLong(10_000);
     private final AtomicBoolean raining = new AtomicBoolean();
     private final List<FluidAmount> surfaces = new ArrayList<>();
+    private final List<FluidAmount> spills = new ArrayList<>();
     private final List<ItemStack> spawned = new ArrayList<>();
     private BarrelTestWorld data;
     private DeviceService service;
@@ -101,6 +102,7 @@ class BarrelWiringMockBukkitTest extends MockServerTest {
 
         @Override
         public void spilled(Block block, FluidAmount fluid) {
+            spills.add(fluid);
         }
 
         @Override
@@ -321,5 +323,24 @@ class BarrelWiringMockBukkitTest extends MockServerTest {
         service.removed(barrel.getWorld(), 0, 64, 0, OAK, last);
         assertThat(surfaces).last().isEqualTo(FluidAmount.EMPTY);
         assertThat(session.closed() || screens.viewer(BarrelScreenLink.Key.of(barrel)).isEmpty()).isTrue();
+    }
+
+    /** PAR-PROC-41: TFC ejects only an unsealed barrel; a sealed one is saved onto its item with fluid and contents. */
+    @Test
+    void anUnsealedBarrelSpillsAndDropsButASealedOneIsSavedForItsItem() {
+        click(player, woodenBrine());
+        BarrelScreenLink link = new BarrelScreenLink(env, barrel, OAK);
+        assertThat(link.commit(List.of(ItemStack.empty(), ItemStack.empty(), meat(2)))).isPresent();
+        DataMap unsealed = store.read(barrel).orElseThrow();
+        service.removed(barrel.getWorld(), 0, 64, 0, OAK, unsealed);
+        assertThat(spills).as("unsealed: the fluid splashes").hasSize(1);
+        assertThat(service.pendingSaves()).as("unsealed: nothing saved for an item").isZero();
+
+        spills.clear();
+        assertThat(link.toggleSeal(player)).isPresent();
+        DataMap sealed = store.read(barrel).orElseThrow();
+        service.removed(barrel.getWorld(), 0, 64, 0, OAK, sealed);
+        assertThat(spills).as("sealed: the fluid stays in the barrel item").isEmpty();
+        assertThat(service.pendingSaves()).as("sealed: the record waits for the dropped barrel item").isEqualTo(1);
     }
 }

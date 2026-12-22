@@ -14,6 +14,7 @@ import dev.tfp.core.device.DeviceRecord;
 import dev.tfp.core.device.DeviceRecordCodec;
 import dev.tfp.core.persist.VersionedCodec;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.regex.Pattern;
 import org.bukkit.inventory.ItemStack;
@@ -65,7 +66,7 @@ public final class DeviceKind<S> {
     private final SlotFilter filter;
     private final CatchUp.Advance<S> advance;
     private final DeviceHandler<S> handler;
-    private final RemoveBehaviour removal;
+    private final Function<DeviceRecord<S>, RemoveBehaviour> removal;
     private final VersionedCodec<DeviceRecord<S>> codec;
 
     private DeviceKind(Builder<S> b) {
@@ -132,8 +133,14 @@ public final class DeviceKind<S> {
         return handler;
     }
 
+    /** The removal behaviour of a device in this state (PAR-PROC-41: a sealed barrel saves, an unsealed one drops). */
+    public RemoveBehaviour removal(DeviceRecord<S> record) {
+        return removal.apply(record);
+    }
+
+    /** The removal behaviour of a device in its initial state (the constant one for most kinds). */
     public RemoveBehaviour removal() {
-        return removal;
+        return removal.apply(fresh());
     }
 
     /** A device that was never stored: the initial state, empty slots, never updated. */
@@ -157,7 +164,7 @@ public final class DeviceKind<S> {
         private CatchUp.Advance<S> advance = CatchUp.Advance.none();
         private DeviceHandler<S> handler = new DeviceHandler<>() {
         };
-        private RemoveBehaviour removal = RemoveBehaviour.DROP;
+        private Function<DeviceRecord<S>, RemoveBehaviour> removal = r -> RemoveBehaviour.DROP;
 
         private Builder(String id, VersionedCodec<S> stateCodec, S initial) {
             if (id == null || !ID.matcher(id).matches() || id.endsWith("/")) {
@@ -211,6 +218,13 @@ public final class DeviceKind<S> {
         }
 
         public Builder<S> removal(RemoveBehaviour removal) {
+            Objects.requireNonNull(removal, "removal");
+            this.removal = r -> removal;
+            return this;
+        }
+
+        /** The removal behaviour decided per caught-up record at removal time (PAR-PROC-41). */
+        public Builder<S> removal(Function<DeviceRecord<S>, RemoveBehaviour> removal) {
             this.removal = Objects.requireNonNull(removal, "removal");
             return this;
         }

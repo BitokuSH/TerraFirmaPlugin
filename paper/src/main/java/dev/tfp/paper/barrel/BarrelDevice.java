@@ -159,7 +159,9 @@ public final class BarrelDevice {
             .slots(SLOTS)
             .filter((slot, stack) -> slot != SLOT_ITEM || services.fits().test(stack))
             .advance((record, from, to) -> advance(record, from, to, services, stacks))
-            .removal(DeviceKind.RemoveBehaviour.DROP)
+            // PAR-PROC-41, TFC SealableDeviceBlock.beforeRemove: only an unsealed barrel ejects; a sealed one keeps its
+            // slots, fluid and seal on its dropped item (BarrelComponent), restored when it is placed
+            .removal(record -> record.state().sealed() ? DeviceKind.RemoveBehaviour.SAVE : DeviceKind.RemoveBehaviour.DROP)
             .handler(new Handler(services))
             .build();
     }
@@ -499,13 +501,13 @@ public final class BarrelDevice {
         }
 
         /**
-         * TFC {@code SealableDeviceBlock.beforeRemove} ejects only an unsealed barrel; here every barrel, sealed or not,
-         * drops its slots and splashes its fluid (the item never carries contents; see the ledger's DROP divergence).
+         * TFC {@code SealableDeviceBlock.beforeRemove} ejects only an unsealed barrel: that one drops its slots (the
+         * device service's DROP) and splashes its fluid; a sealed barrel is saved onto its item with everything in it.
          */
         @Override
         public void removed(DeviceContext<BarrelData> ctx) {
             BarrelData data = ctx.deviceState();
-            if (!data.fluid().isEmpty()) {
+            if (!data.sealed() && !data.fluid().isEmpty()) {
                 services.effects().spilled(ctx.block(), data.fluid());
             }
             services.effects().surface(ctx.block(), FluidAmount.EMPTY, services.book().capacity());
