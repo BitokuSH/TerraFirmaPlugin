@@ -2,7 +2,7 @@
 id: PAR-WORLD-67
 title: "Surface flood-fill lakes (tfc:flood_fill_lake): the rule, its golden and the generation wiring"
 area: WORLD
-status: open
+status: done
 wave: 53
 deps: [PAR-WORLD-64]
 size: M
@@ -38,8 +38,9 @@ done_criteria:
 
 # PAR-WORLD-67: Surface flood-fill lakes
 
-> Claimed: session_011osUp9CuLKpT6NwVmGgF2S, 2026-12-22 (took over the stale 2026-11-25 claim)
 
 > see_not_parity: NP-WORLD-01 (plans/parity/NOT-PARITY.md): build the listed substitute for those parts, not TFC's exact behaviour.
+
+Done: SurfaceLakeStep wired into TfcTerrain.decorate after the volcanic features (core rule + oracle golden from the wip commit; SurfaceLakeStepTest). Pending in-game check (container cannot run client).
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

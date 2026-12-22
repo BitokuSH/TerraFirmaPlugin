@@ -174,6 +174,8 @@ final class TfcTerrain {
     private final Volcanoes volcanoes;
     /** PAR-WORLD-27: every volcanic feature of this world (the cinder cones of {@link #volcanoes} among them). */
     private final VolcanicFeatures volcanicFeatures;
+    /** PAR-WORLD-67: the surface flood-fill lakes, the last of the large features. */
+    private final SurfaceLakeStep surfaceLakes;
     /** PAR-WORLD-64: the underground lakes, cave decorations and cave vegetation of this world. */
     private final CaveDecorationStep caveStep;
     /** PAR-WORLD-66: the bamboo, guano, sea stacks, forest floor and tide pools of this world. */
@@ -238,6 +240,7 @@ final class TfcTerrain {
         this.plants = new Plants(seed, PlantResources.fromJar(TfcTerrain.class.getClassLoader()), settings.grassDensity());
         this.volcanoes = new Volcanoes(seed);
         this.volcanicFeatures = new VolcanicFeatures(seed, volcanoes);
+        this.surfaceLakes = new SurfaceLakeStep(seed);
         this.caveStep = new CaveDecorationStep(seed);
         this.surfaceStep = new SurfaceDecorationStep(seed);
         this.surfaceHeights = new SurfaceHeights(seed, regions, layers, RiverBlendType.createSamplers(seed), volcanoes.cones());
@@ -703,6 +706,18 @@ final class TfcTerrain {
         final List<VolcanicBlock> volcanic = new ArrayList<>();
         volcanicFeatures.place(chunkX, chunkZ, view, volcanic::add);
         VolcanicFeatureBlocks.write(volcanic, chunkX, chunkZ, minY, maxY, new VolcanicFeatureBlocks.Target() {
+            @Override
+            public Material type(int localX, int y, int localZ) {
+                return data.getType(localX, y, localZ);
+            }
+
+            @Override
+            public void place(int localX, int y, int localZ, VolcanicBlock block) {
+                data.setBlock(localX, y, localZ, volcanicData(block, palette));
+            }
+        });
+        // PAR-WORLD-67: the surface flood-fill lakes, the last of the large features (water over the natural depression)
+        SurfaceLakeStep.write(surfaceLakes.decide(chunkX, chunkZ, view), chunkX, chunkZ, minY, maxY, new VolcanicFeatureBlocks.Target() {
             @Override
             public Material type(int localX, int y, int localZ) {
                 return data.getType(localX, y, localZ);
