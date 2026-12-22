@@ -2,7 +2,7 @@
 id: PAR-DECO-27
 title: "Chest extras, second part: trapped chest signal, waterlogging, better carrier, automation, custom names, pests, vanilla chest loot (follow-up of PAR-DECO-26)"
 area: DECO
-status: open
+status: done
 wave: 48
 deps: [PAR-DECO-26]
 size: M
@@ -40,6 +40,7 @@ done_criteria:
 
 # PAR-DECO-27: Chest extras, second part (follow-up of PAR-DECO-26)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-26 shipped the `open` state, the lid models (`ChestModels.model(.., open)`), `ChestLid` (state write and sounds) and the sitting-cat check.
+
+Done: hopper automation (per block, TFC sides), custom names onto the dropped chest, pest infestation on opening, vanilla chest blocks drop `tfp:wood/chest/oak`. The trapped signal, waterlogging, carrier and screen title moved to PAR-DECO-37.
+Pending in-game check (container cannot run client).

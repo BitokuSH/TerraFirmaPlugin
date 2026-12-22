@@ -333,6 +333,7 @@ Status values: `not started` → `rules` (core logic + tests) → `playable` (wo
 
 | TFC behaviour | Our behaviour | Reason | Revisit? |
 |---|---|---|---|
+| A hopper sees a double chest as one 36 slot container | PAR-DECO-27: a hopper sees the 18 slots of the half it touches | Device automation is per block | Yes: PAR-DECO-37 |
 | The crate accepts food that differs only in creation date as the same item, and hoppers only insert items matching the first slot | PAR-DECO-29: only stacks similar to the first filled slot go in by hand; hoppers may mix items | The device filter does not see the other slots, and the food merge is not applied | Yes |
 | Looking at a crate draws its contents on the block (CrateOverlays) | PAR-DECO-29: count and name in the action bar while sneaking | No client renderer | No |
 | A buoy breaks when its water goes, and bobs in the wind | PAR-DECO-29: it breaks only when the water below is scooped with a bucket; it does not animate | Block neighbour updates of CraftEngine blocks are not hooked; no client ticker | Yes |

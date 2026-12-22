@@ -11,9 +11,19 @@ import dev.tfp.core.persist.VersionedCodec;
  * PAR-DECO-04: the device state of a chest. TFC's {@code TFCChestBlockEntity} keeps only its 18 slots (vanilla also keeps
  * the lid and a custom name, which our chests do not have), so the state is empty; the slots live in the device record.
  */
-public record ChestState() {
-    public static final ChestState INSTANCE = new ChestState();
+public record ChestState(String name) {
+    /** An unnamed chest. */
+    public static final ChestState INSTANCE = new ChestState("");
 
+    public ChestState {
+        name = name == null ? "" : name;
+    }
+
+    /** {@code name}: the custom name as a text component in JSON, empty when unnamed (PAR-DECO-27). */
     public static final VersionedCodec<ChestState> CODEC = VersionedCodec.<ChestState>builder("chest", 1)
-        .build((s, out) -> { }, in -> INSTANCE);
+        .build((s, out) -> {
+            if (!s.name().isEmpty()) {
+                out.putString("name", s.name());
+            }
+        }, in -> new ChestState(in.getString("name", "")));
 }

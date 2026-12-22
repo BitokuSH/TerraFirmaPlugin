@@ -44,12 +44,12 @@ public final class ChestDevice {
 
     /** The kind of one chest block family ({@link ChestBlocks#CHEST} or {@link ChestBlocks#TRAPPED_CHEST}). */
     public static DeviceKind<ChestState> kind(String id, Predicate<ItemStack> fits, BiConsumer<Player, Block> open,
-            ChestPlacement placement) {
+            ChestPlacement placement, ChestNames names) {
         return DeviceKind.builder(id, ChestState.CODEC, ChestState.INSTANCE)
             .slots(SLOTS)
             .filter((slot, stack) -> fits.test(stack))
             .removal(DeviceKind.RemoveBehaviour.DROP)
-            .handler(new Handler(open, placement))
+            .handler(new Handler(open, placement, names))
             .build();
     }
 
@@ -74,7 +74,15 @@ public final class ChestDevice {
         return false;
     }
 
-    private record Handler(BiConsumer<Player, Block> open, ChestPlacement placement) implements DeviceHandler<ChestState> {
+    private record Handler(BiConsumer<Player, Block> open, ChestPlacement placement, ChestNames names)
+            implements DeviceHandler<ChestState> {
+        @Override
+        public DeviceResult<ChestState> placed(DeviceContext<ChestState> ctx) {
+            String name = names.of(ctx.item());
+            return name.isEmpty() ? DeviceResult.pass()
+                : DeviceResult.update(ctx.record().withState(new ChestState(name)));
+        }
+
         @Override
         public DeviceResult<ChestState> useWithItem(DeviceContext<ChestState> ctx) {
             Player player = ctx.player();
@@ -93,6 +101,7 @@ public final class ChestDevice {
         @Override
         public void removed(DeviceContext<ChestState> ctx) {
             placement.removed(ctx.block());
+            names.removed(ctx.block(), ctx.state().id(), ctx.deviceState().name());
         }
     }
 }

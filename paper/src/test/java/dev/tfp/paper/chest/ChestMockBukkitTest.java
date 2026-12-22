@@ -132,7 +132,8 @@ class ChestMockBukkitTest extends MockServerTest {
             Logger.getLogger("test"));
         placement = new ChestPlacement(blocks, scheduler, (b, s) -> blocks.place(b, s, false));
         for (String id : List.of(ChestBlocks.CHEST, ChestBlocks.TRAPPED_CHEST)) {
-            service.register(ChestDevice.kind(id, sizes::fitsChest, (p, b) -> opened.add(b), placement));
+            service.register(ChestDevice.kind(id, sizes::fitsChest, (p, b) -> opened.add(b), placement,
+                new ChestNames(blocks, new FakeCustomItems(), (b, task) -> { })));
         }
         player = server.addPlayer();
         player.teleport(new Location(world, 5.5, 64, 5.5));
@@ -374,5 +375,26 @@ class ChestMockBukkitTest extends MockServerTest {
         assertThat(c.getX()).isEqualTo(1.0);
         assertThat(c.getY()).isEqualTo(64.5);
         assertThat(c.getZ()).isEqualTo(0.5);
+    }
+
+    @Test
+    void aNamedChestsDropTakesTheName() {
+        FakeCustomItems items = new FakeCustomItems().define(OAK, n -> new ItemStack(Material.CHEST, n));
+        ChestNames names = new ChestNames(blocks, items, (b, task) -> { });
+        ItemStack named = new ItemStack(Material.CHEST);
+        named.editMeta(meta -> meta.customName(net.kyori.adventure.text.Component.text("Grain")));
+        org.bukkit.World world = server.addSimpleWorld("names");
+        Block block = world.getBlockAt(1, 70, 1);
+        names.removed(block, OAK, names.of(named));
+
+        ItemStack drop = items.create(OAK, 1).orElseThrow();
+        org.bukkit.entity.Item entity = world.dropItem(block.getLocation().add(0.5, 0.5, 0.5), drop);
+        ItemStack held = entity.getItemStack();
+        FakeCustomItems known = items;
+        known.define(OAK, n -> held);
+        known.create(OAK, 1); // remembers the entity's copy by identity
+        names.onSpawn(new org.bukkit.event.entity.ItemSpawnEvent(entity));
+
+        assertThat(entity.getItemStack().getItemMeta().customName()).isEqualTo(net.kyori.adventure.text.Component.text("Grain"));
     }
 }

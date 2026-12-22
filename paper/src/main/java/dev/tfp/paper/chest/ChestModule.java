@@ -20,6 +20,13 @@ import dev.tfp.paper.itemsize.ItemSizes;
 import dev.tfp.paper.module.FeatureModule;
 import dev.tfp.paper.module.ModuleContext;
 import dev.tfp.paper.scheduler.Scheduler;
+import dev.tfp.core.critter.PestInfestation;
+import dev.tfp.core.device.automation.Face;
+import dev.tfp.core.device.automation.PartialSlots;
+import dev.tfp.core.device.automation.SideTable;
+import dev.tfp.paper.critter.CritterModule;
+import dev.tfp.paper.device.automation.DeviceAutomation;
+import dev.tfp.paper.tags.Tags;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -39,6 +46,7 @@ public final class ChestModule implements FeatureModule {
     public static final String ID = "chest";
 
     private volatile List<AutoCloseable> hooks = List.of();
+    private final List<AutoCloseable> automation = new java.util.ArrayList<>();
 
     @Override
     public String id() {
@@ -53,6 +61,8 @@ public final class ChestModule implements FeatureModule {
         CustomBlocks blocks = context.integrations().customBlocks();
         Scheduler scheduler = context.scheduler();
         Predicate<ItemStack> fits = sizes::fitsChest;
+        var items = context.integrations().customItems();
+        Optional<Tags> tags = context.services().get(Tags.class);
 
         BiConsumer<Block, dev.tfp.paper.integration.BlockStateRef> writer = (block, next) -> {
             BlockVisuals visuals = context.integrations().blockVisuals();
@@ -69,12 +79,24 @@ public final class ChestModule implements FeatureModule {
                 if (!player.isOnline()) {
                     return;
                 }
-                ChestLink.resolve(devices, blocks, scheduler, block, fits).ifPresent(link -> screens.open(player, link));
+                ChestLink.resolve(devices, blocks, scheduler, block, fits).ifPresent(link -> {
+                    if (screens.open(player, link).isPresent()) {
+                        link.snapshot().ifPresent(chest -> pests(context, tags, player, block, chest.slots()));
+                    }
+                });
             }, () -> { });
         };
+        ChestNames names = new ChestNames(blocks, items, (block, task) -> scheduler.regionDelayed(block.getWorld(),
+            block.getX() >> 4, block.getZ() >> 4, 2, task));
+        context.listen(names);
         List<DeviceKind<ChestState>> kinds = List.of(
-            devices.register(ChestDevice.kind(ChestBlocks.CHEST, fits, open, placement)),
-            devices.register(ChestDevice.kind(ChestBlocks.TRAPPED_CHEST, fits, open, placement)));
+            devices.register(ChestDevice.kind(ChestBlocks.CHEST, fits, open, placement, names)),
+            devices.register(ChestDevice.kind(ChestBlocks.TRAPPED_CHEST, fits, open, placement, names)));
+        // PAR-DECO-27: TFC's chest item handler: hoppers insert from any side but below and extract from below.
+        context.services().get(DeviceAutomation.class).ifPresent(a -> kinds.forEach(k -> automation.add(a.register(
+            DeviceAutomation.Spec.of(k.id(), state -> SideTable.NONE
+                .on(PartialSlots.of(ChestDevice.SLOTS).insertAll(), face -> face != Face.DOWN)
+                .on(PartialSlots.of(ChestDevice.SLOTS).extractAll(), Face.DOWN))))));
         context.listen(placement);
         if (screens != null) {
             context.listen(screens);
@@ -84,7 +106,9 @@ public final class ChestModule implements FeatureModule {
 
     @Override
     public void disable() {
-        List<AutoCloseable> h = hooks;
+        List<AutoCloseable> h = new java.util.ArrayList<>(hooks);
+        h.addAll(automation);
+        automation.clear();
         hooks = List.of();
         for (AutoCloseable c : h) {
             try {
@@ -93,6 +117,19 @@ public final class ChestModule implements FeatureModule {
                 java.util.logging.Logger.getLogger("tfp").log(Level.FINE, "chest: close failed", e);
             }
         }
+    }
+
+    /** TFC's {@code PestContainer}: opening one of our chests rolls an infestation with the food stacks in it. */
+    private static void pests(ModuleContext context, Optional<Tags> tags, Player player, Block block,
+            List<ItemStack> slots) {
+        context.services().get(CritterModule.class).ifPresent(critters -> {
+            boolean[] food = new boolean[slots.size()];
+            for (int i = 0; i < food.length; i++) {
+                ItemStack stack = slots.get(i);
+                food[i] = stack != null && !stack.isEmpty() && tags.map(t -> t.is(stack, "c:foods")).orElse(false);
+            }
+            critters.infest(block.getLocation(), PestInfestation.clickLevel(PestInfestation.countFood(food)), player);
+        });
     }
 
     /** Keeps an open screen in step with the other writers of a chest (a neighbour update, a removal). */
