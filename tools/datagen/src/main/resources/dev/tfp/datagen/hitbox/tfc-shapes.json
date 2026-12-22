@@ -6323,6 +6323,262 @@
       "selection": [[6, 6, 0, 10, 10, 16]],
       "collision": [[6, 6, 0, 10, 10, 16]],
       "from": "AbstractShaftAxleBlock.java SHAPE_Z / same"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=false,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=true,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=false,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=true,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [11, 10, 5, 16, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=false,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=true,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=false,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=true,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=false,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=true,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=false,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=true,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=false,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=false,north=true,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=false,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/vertical_support[east=true,north=true,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 0, 5, 11, 16, 11], [5, 10, 0, 11, 16, 5], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "VerticalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=false,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 5, 11, 16, 11]],
+      "collision": [[5, 10, 5, 11, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=true,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=false,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 5, 16, 16, 11]],
+      "collision": [[5, 10, 5, 16, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=true,south=false,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=false,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 5, 11, 16, 16]],
+      "collision": [[5, 10, 5, 11, 16, 16]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=true,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 16]],
+      "collision": [[5, 10, 0, 11, 16, 16]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=false,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[5, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=true,south=true,west=false]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 16], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 16], [11, 10, 5, 16, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=false,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[0, 10, 5, 11, 16, 11]],
+      "collision": [[0, 10, 5, 11, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=true,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 11], [0, 10, 5, 5, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 11], [0, 10, 5, 5, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=false,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[0, 10, 5, 16, 16, 11]],
+      "collision": [[0, 10, 5, 16, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=true,south=false,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 11], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 11], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=false,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[0, 10, 5, 11, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[0, 10, 5, 11, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=false,north=true,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 16], [0, 10, 5, 5, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 16], [0, 10, 5, 5, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=false,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[0, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "collision": [[0, 10, 5, 16, 16, 11], [5, 10, 11, 11, 16, 16]],
+      "from": "HorizontalSupportBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/horizontal_support[east=true,north=true,south=true,west=true]",
+      "class": "beam",
+      "kind": "object",
+      "selection": [[5, 10, 0, 11, 16, 16], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "collision": [[5, 10, 0, 11, 16, 16], [0, 10, 5, 5, 16, 11], [11, 10, 5, 16, 16, 11]],
+      "from": "HorizontalSupportBlock.java (ported)"
     }
   ]
 }

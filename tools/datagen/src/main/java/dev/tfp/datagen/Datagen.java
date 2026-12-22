@@ -175,6 +175,9 @@ public final class Datagen {
         if (dev.tfp.datagen.rope.RopeBlocks.available(tfc)) { // PAR-DECO-31: tfp:rope, hanging_rope, steel_rope_anchor and the rope item; before the coverage gate; fixtures have none
             dev.tfp.datagen.rope.RopeBlocks.run(tfc, out);
         }
+        if (dev.tfp.datagen.beam.BeamBlocks.available(tfc)) { // PAR-PHYS-04: tfp:wood/{vertical,horizontal}_support/<wood> and tfp:wood/support/<wood>; before the coverage gate; fixtures have none
+            dev.tfp.datagen.beam.BeamBlocks.run(tfc, out);
+        }
         if (dev.tfp.datagen.material.MaterialItems.available(tfc)) { // PAR-PROC-19: plain TFC material items + TFCItems coverage gate; fixtures have no TFCItems
             dev.tfp.datagen.material.MaterialItems.run(tfc, out);
             dev.tfp.datagen.material.ItemCoverage.run(tfc, out);

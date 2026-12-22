@@ -52,7 +52,6 @@ public final class ItemCoverage {
         Owner.of("coral/.+", "PAR-WORLD-13", "coral fans (standing and wall block items)"),
         Owner.of("torch|dead_torch", "PAR-HEAT-10", "torches (standing and wall block items)"),
         Owner.of("wood/lumber/.+", "PAR-DECO-01", "lumber (TFC paints its texture with the wood paletted_permutations atlas)"),
-        Owner.of("wood/support/.+", "PAR-PHYS-04", "support beams"),
         Owner.of("wood/(sign|hanging_sign)/.+", "PAR-DECO-03", "signs and hanging signs"),
         Owner.of("firestarter|flint_and_pyrite", "PAR-HEAT-05", "fire starting tools"),
         Owner.of("basket", "PAR-PROC-22", "basket (TFC bundle)"),

@@ -20,6 +20,7 @@
  *       @ c3b4d9536 (vanilla SnowLayerBlock and IceBlock outlines; TIP_SHAPE and PILLAR_SHAPE),
  *       src/main/java/net/dries007/tfc/common/blocks/crop/{CropBlock,Crop}.java @ c3b4d9536 (QUARTER/HALF/FULL_SHAPE, noCollission),
  *       src/main/java/net/dries007/tfc/common/blocks/rotation/AbstractShaftAxleBlock.java @ c3b4d9536 (SHAPE_X/Y/Z by AXIS),
+ *       src/main/java/net/dries007/tfc/common/blocks/wood/{VerticalSupportBlock,HorizontalSupportBlock}.java @ c3b4d9536 (makeShapes),
  *       the getShape / getCollisionShape choices of the block classes named in SPECS @ c3b4d9536
  */
 package dev.tfp.datagen.hitbox;
@@ -773,7 +774,44 @@ public final class TfcShapes {
                     "public abstract class AbstractShaftAxleBlock extends ExtendedRotatedPillarBlock"),
                 List.of("getCollisionShape")));
         }
+        // PAR-PHYS-04: the support beams (makeShapes: the post or beam plus one arm per connected side; no getCollisionShape,
+        // so the collision is the outline). One row per connection pattern, shared by every wood.
+        String pole = B + "wood/VerticalSupportBlock.java";
+        for (boolean vertical : List.of(true, false)) {
+            List<String> files = vertical ? List.of(pole) : List.of(B + "wood/HorizontalSupportBlock.java", pole);
+            List<String> needles = new ArrayList<>(BEAM_ARM_SOURCE);
+            needles.add("cachedShapes = makeShapes(box(5.0D, " + (vertical ? "0.0D" : "10.0D") + ", 5.0D, 11.0D, 16.0D, 11.0D)");
+            for (int mask = 0; mask < 16; mask++) {
+                final Shape outline = beamShape(vertical, mask);
+                s.add(new Spec(beamKey(vertical, mask), "beam", Kind.OBJECT, files, null, null, needles,
+                    List.of("getCollisionShape"), x -> new Shape[] {outline, outline}));
+            }
+        }
         return s;
+    }
+
+    /** PAR-PHYS-04: the arms of {@code VerticalSupportBlock.makeShapes}, as TFC's source writes them. */
+    static final List<String> BEAM_ARM_SOURCE = List.of("case NORTH -> box(5.0D, 10.0D, 0.0D, 11.0D, 16.0D, 10.0D);",
+        "case SOUTH -> box(5.0D, 10.0D, 11.0D, 11.0D, 16.0D, 16.0D);", "case EAST -> box(11.0D, 10.0D, 5.0D, 16.0D, 16.0D, 11.0D);",
+        "case WEST -> box(0.0D, 10.0D, 5.0D, 5.0D, 16.0D, 11.0D);");
+
+    /** PAR-PHYS-04: the row of a support beam state ({@code mask}: bit i set = side {@link #FENCE_SIDES}[i] connected). */
+    public static String beamKey(boolean vertical, int mask) {
+        return "tfc:wood/" + (vertical ? "vertical" : "horizontal") + "_support[east=" + bit(mask, 1) + ",north=" + bit(mask, 0)
+            + ",south=" + bit(mask, 2) + ",west=" + bit(mask, 3) + "]";
+    }
+
+    /** PAR-PHYS-04: TFC {@code makeShapes}: the pole (or the beam under the top face) joined with its arms. */
+    static Shape beamShape(boolean vertical, int mask) {
+        Shape out = Shape.box(5, vertical ? 0 : 10, 5, 11, 16, 11);
+        List<Shape> arms = List.of(Shape.box(5, 10, 0, 11, 16, 10), Shape.box(11, 10, 5, 16, 16, 11),
+            Shape.box(5, 10, 11, 11, 16, 16), Shape.box(0, 10, 5, 5, 16, 11)); // north, east, south, west
+        for (int i = 0; i < 4; i++) {
+            if (bit(mask, i)) {
+                out = out.union(arms.get(i));
+            }
+        }
+        return out;
     }
 
     static final List<Boolean> BOOLS = List.of(false, true);

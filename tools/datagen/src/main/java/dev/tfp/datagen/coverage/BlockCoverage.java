@@ -128,7 +128,6 @@ public final class BlockCoverage {
         Owner.of("wood/planks/.+", "PAR-DECO-01", "wood planks (the stairs and slabs are in families/wood.yml)"),
         Owner.of("wood/(log|stripped_log|wood|stripped_wood|leaves|sapling|potted_sapling|fallen_leaves|twig)/.+",
             "PAR-WORLD-10", "wood blocks: logs, woods, leaves, saplings, fallen leaves, twigs"),
-        Owner.of("wood/(horizontal_support|vertical_support)/.+", "PAR-PHYS-04", "support beams"),
         // mechanical power
         Owner.of("wood/(axle|encased_axle|gear_box|clutch)/.+|creative_motor", "PAR-MECH-01", "rotation network blocks"),
         Owner.of("wood/water_wheel/.+", "PAR-MECH-18", "water wheels"),

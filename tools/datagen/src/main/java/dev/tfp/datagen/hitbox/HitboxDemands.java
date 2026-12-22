@@ -1238,7 +1238,31 @@ public final class HitboxDemands {
                 d.add(new Demand(CRANKSHAFT_ID, part + f, key, 0, HitboxAllocation.TRANSPARENT, true, CRANKSHAFT_WEIGHT));
             }
         }
+        // PAR-PHYS-04: the vertical and horizontal support beams per connection pattern (every wood shares the carriers of one
+        // outline), hitbox-only; the look is item displays of TFC's multipart models (BeamBlocks).
+        for (String w : BARREL_WOODS) {
+            for (boolean vertical : List.of(true, false)) {
+                for (int mask = 0; mask < 16; mask++) {
+                    d.add(new Demand(beamId(vertical, w), beamAppearance(mask), TfcShapes.beamKey(vertical, mask), 0,
+                        HitboxAllocation.TRANSPARENT, true, BEAM_WEIGHT));
+                }
+            }
+        }
         return d;
+    }
+
+    /** PAR-PHYS-04: served after every other demand (adding the beams moves no carrier of another block). */
+    static final int BEAM_WEIGHT = -120;
+
+    /** PAR-PHYS-04: the block id of a support beam ({@code tfp:wood/vertical_support/<wood>}, {@code horizontal_support}). */
+    public static String beamId(boolean vertical, String wood) {
+        return "tfp:wood/" + (vertical ? "vertical" : "horizontal") + "_support/" + wood;
+    }
+
+    /** PAR-PHYS-04: the appearance of a beam state, its full CE variant key ({@code mask} as {@link TfcShapes#beamKey}). */
+    public static String beamAppearance(int mask) {
+        String key = TfcShapes.beamKey(true, mask);
+        return key.substring(key.indexOf('[') + 1, key.length() - 1);
     }
 
     /** PAR-MECH-15: the demand block of the axles ({@code tfp:wood/axle/<wood>} share it); appearances are the axes. */

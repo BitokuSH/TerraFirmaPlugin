@@ -171,6 +171,7 @@ class GeneratedCarrierTest {
             + 144 // PAR-METAL-13: the channel (128 states) and the mold table (16)
             + 14 // PAR-METAL-16: the ingot pile's 8 and the double ingot pile's 6 layer appearances (100 server states)
             + 10 // PAR-POT-14: the pit kiln's stages 0..9 (10..16 are leaves pool appearances)
+            + 20 * 2 * 16 // PAR-PHYS-04: per wood the vertical and horizontal support, one per connection pattern
             + 1); // PAR-POT-13: the placed item block's one appearance
         // PAR-CLIM-04: the ice pile and sea ice (one leaves pool appearance each).
         // PAR-WORLD-44: the 20 twigs on their one shared tripwire state.
@@ -280,6 +281,9 @@ class GeneratedCarrierTest {
             if (d.blockId().startsWith("tfp:grass_path/") && !agreedOrOld(d).pool()) {
                 expected.add(d.blockId());
             }
+        }
+        for (String w : HitboxDemands.BARREL_WOODS) { // PAR-PHYS-04: the support beams (hitbox-only)
+            expected.addAll(List.of(HitboxDemands.beamId(true, w), HitboxDemands.beamId(false, w)));
         }
         java.util.SortedSet<String> grass = new java.util.TreeSet<>();
         for (String soil : List.of("entisol", "aridisol", "oxisol", "fluvisol", "andisol", "podzol", "alfisol", "mollisol")) {
