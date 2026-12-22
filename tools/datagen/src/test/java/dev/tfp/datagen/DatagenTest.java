@@ -308,7 +308,10 @@ class DatagenTest {
         assertThat(text(files, AssetPipeline.CONFIG + "drops.yml"))
             .contains("tfp:ore/normal_hematite:", "item_lang_key: item.tfp.ore.normal_hematite",
                 "tfp:rock/loose/granite:", "item_lang_key: block.tfp.rock.loose.granite");
-        assertThat(r.report().emittedCount()).isEqualTo(7);
+        // the seven rock, ore and soil blocks, plus the fixture's two mud bricks
+        assertThat(text(files, AssetPipeline.CONFIG + "natural/mud_bricks.yml"))
+            .contains("tfp:mud_bricks/alfisol:", "tfp:mud_bricks/podzol:");
+        assertThat(r.report().emittedCount()).isEqualTo(9);
         JsonObject summary = JsonParser.parseString(text(files, "reports/datagen-summary.json")).getAsJsonObject();
         // The rock family blocks (M6-DECO-02 data) are not CE blocks yet, so they are skipped too.
         Set<String> skipped = summary.getAsJsonObject("ce_blocks_skipped").keySet();

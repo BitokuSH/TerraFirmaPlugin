@@ -32,6 +32,10 @@ public final class AnimalSounds {
     private AnimalSounds() {
     }
 
+    public static boolean available(TfcCheckout tfc) {
+        return tfc.exists(SOUNDS);
+    }
+
     /** @return {events written, ogg files copied} */
     public static int[] run(TfcCheckout tfc, OutputTree out) {
         JsonObject all = Json.parse(tfc.readString(SOUNDS), SOUNDS).getAsJsonObject();

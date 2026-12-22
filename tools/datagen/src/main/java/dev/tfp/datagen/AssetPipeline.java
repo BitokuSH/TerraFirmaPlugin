@@ -1125,7 +1125,8 @@ public final class AssetPipeline {
             String dir = TfcCheckout.ASSETS + "blockstates/" + fam + "/";
             for (String f : tfc.list(dir)) {
                 String id = f.substring((TfcCheckout.ASSETS + "blockstates/").length(), f.length() - 5);
-                if (!emitted.contains(id) && !dropItems.containsKey(id) && !GROUNDCOVER_IDS.matcher(id).matches()) {
+                if (!emitted.contains(id) && !dropItems.containsKey(id)
+                    && !(GROUNDCOVER_IDS.matcher(id).matches() && dev.tfp.datagen.groundcover.GroundcoverCeBlocks.available(tfc))) {
                     report.skipped(id, skipReason(id, tfc.readString(f)));
                 }
             }

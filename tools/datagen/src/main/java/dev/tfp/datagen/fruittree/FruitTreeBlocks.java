@@ -97,7 +97,8 @@ public final class FruitTreeBlocks {
 
     /** True when the checkout has the fruit trees (the small test fixtures do not). */
     public static boolean available(TfcCheckout tfc) {
-        return tfc.exists(FRUIT_BLOCKS) && tfc.exists(BLOCKSTATES + "cherry_leaves.json");
+        return tfc.exists(FRUIT_BLOCKS)
+            && HitboxDemands.FRUIT_TREES.stream().allMatch(t -> tfc.exists(BLOCKSTATES + t + "_leaves.json"));
     }
 
     /** TFC's {@code FruitBlocks.Tree} constants, in order, lower case. */
