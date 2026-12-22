@@ -361,7 +361,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-FAUNA-02 | Entity models for Java-only TFC models via the rig generator | FAUNA | 39 | done |
 | PAR-FAUNA-21 | Animal framework completion: species behaviour SPI, goal replacement, model re-apply checks | FAUNA | 39 | done |
 | PAR-DECO-01 | Wood families loaded in CraftEngine: planks, stairs, slabs, fences, walls with our block_state templates | DECO | 40 | done |
-| PAR-DECO-10 | Ropes, rope anchors and rope knots | DECO | 40 | open |
+| PAR-DECO-10 | Ropes, rope anchors and rope knots | DECO | 40 | done |
 | PAR-FAUNA-03 | Entity texture variants, gendered and aged textures, render review | FAUNA | 40 | done |
 | PAR-FAUNA-04 | Spawning by climate on Paper | FAUNA | 40 | done |
 | PAR-DECO-17 | Wood workbenches: the 20 tfc:wood/workbench blocks as CE blocks that open the 3x3 crafting grid | DECO | 41 | open |
@@ -544,6 +544,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-22 | Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06) | DECO | 49 | open |
 | PAR-DECO-23 | Golden bamboo block, palm mosaic stairs and slabs, tree roots, light block (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-30 | Palm mosaic stairs and slabs, tree roots, light block, golden bamboo stripping (follow-up of PAR-DECO-23) | DECO | 50 | open |
+| PAR-DECO-31 | Rope blocks, rope item and rope knot on Paper (follow-up of PAR-DECO-10) | DECO | 50 | open |
 | PAR-DECO-24 | Crate storage, buoys and cakes (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-29 | Crate device, buoys and cake blocks wired in Paper (follow-up of PAR-DECO-24) | DECO | 50 | open |
 | PAR-DECO-25 | Sign runtime: placement rotation, text editing, text display, sign carriers (follow-up of PAR-DECO-03) | DECO | 47 | done |

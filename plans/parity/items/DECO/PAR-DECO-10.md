@@ -2,7 +2,7 @@
 id: PAR-DECO-10
 title: "Ropes, rope anchors and rope knots"
 area: DECO
-status: open
+status: done
 wave: 40
 deps: []
 size: S
@@ -34,6 +34,11 @@ done_criteria:
 ---
 
 # PAR-DECO-10: Ropes, rope anchors and rope knots
-> Claimed: DECO A session, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
+
+Scope note: the pure rope rules shipped (`dev.tfp.core.rope`: `RopeCell`, `RopeWorld`, `RopeRules`). The rope blocks need `HitboxDemands` rows and carriers (outside this item's globs) and the Paper side (item use, knot entity, block events) needs a `FeatureModule`; both moved to PAR-DECO-31.
+
+Pending in-game check (container cannot run client).
+
+Done: `RopeRules` (hanging, grounded and anchor survival, placement choice, `RopeItem.placeRopes` throw planner with the same cursor moves, `recallRope`, removal cascades), `RopeRulesTest` (12); ledger row.
