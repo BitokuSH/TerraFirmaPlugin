@@ -34,6 +34,8 @@ done_criteria:
 
 # PAR-MECH-28: Crankshaft outlines as TFC
 
+> Claimed: claude MECH B session 011osUP6, 2026-12-22
+
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
 
