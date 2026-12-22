@@ -28,14 +28,13 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * Takes thrown soil into a sluice (PAR-PROC-13). TFC's sluice pulls item entities out of its gathering box once a second
- * while it works; here the item entity looks for a sluice itself: after a second on the ground (and again each second
- * while a sluice is under it that does not work yet, up to {@link #TRIES}) it is offered to the sluice whose box holds it.
+ * while it works; here the item entity looks for a sluice itself: every {@link #DELAY} ticks (up to {@link #TRIES} times, 60 s) it is offered to the sluice whose box holds it.
  * Only soil items are watched, so no entity is scanned otherwise ("decide async, apply sync": the event only enqueues; the
  * check and the insert run on the item's region).
  */
 final class SluiceIntake implements Listener {
-    static final long DELAY = 20;
-    static final int TRIES = 60;
+    static final long DELAY = 4;
+    static final int TRIES = 300;
 
     private final DeviceService devices;
     private final DeviceKind<SluiceState> kind;
@@ -69,7 +68,8 @@ final class SluiceIntake implements Listener {
             return;
         }
         Optional<Block> sluice = find(item.getLocation());
-        // not in a box yet (still sliding down the ramp): look again, like TFC's once-a-second gather
+        // not in a box yet, or swept along by the input water: look again shortly (a deposit passes the box in under a second,
+        // TFC's solid ramp would hold it; divergence in the ledger)
         if ((sluice.isEmpty() || !take(sluice.get(), item)) && tries > 1) {
             arm(item, tries - 1);
         }
