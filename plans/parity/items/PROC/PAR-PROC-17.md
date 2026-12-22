@@ -36,6 +36,8 @@ done_criteria:
 
 # PAR-PROC-17
 
+> Claimed: parity worker (session_011osUp5), 2026-12-22
+
 > Claimed: session_011osUp8dX9hZ4v1aWqVAzS2, 2026-11-25
 
 
