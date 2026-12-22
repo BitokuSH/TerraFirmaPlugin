@@ -24,5 +24,6 @@ done_criteria:
 ---
 
 # PAR-DECO-13: Potted plants and krummholz
+> Claimed: DECO A session, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
