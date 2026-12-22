@@ -176,3 +176,4 @@ dev.tfp.paper.piglin.PiglinModule
 dev.tfp.paper.stove.StoveModule
 dev.tfp.paper.chisel.ChiselModule
 dev.tfp.paper.glassblock.GlassBlockModule
+dev.tfp.paper.bed.BedModule

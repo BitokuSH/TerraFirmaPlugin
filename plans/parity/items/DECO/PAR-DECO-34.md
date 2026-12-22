@@ -2,7 +2,7 @@
 id: PAR-DECO-34
 title: "Thatch bed block, block entity and Paper runtime (follow-up of PAR-DECO-14)"
 area: DECO
-status: open
+status: done
 wave: 50
 deps: [PAR-DECO-14]
 size: M
@@ -32,6 +32,8 @@ done_criteria:
 
 # PAR-DECO-34: Thatch bed block, block entity and Paper runtime (follow-up of PAR-DECO-14)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. Core rules: `dev.tfp.core.bed.ThatchBedRules` (PAR-DECO-14).
+
+Pending in-game check (container cannot run client).
+
+Done: `paper/bed` (`BedModule`, listener, chunk store, displays, settings), datagen `bed/ThatchBedRender`, `thatch_bed` classed `vanilla:minecraft:white_bed` in `BlockCoverage`; the server block is a marked vanilla bed, not a CE block (ledger). Tests: `BedMockBukkitTest` (7), `ThatchBedRenderTest` (1).
