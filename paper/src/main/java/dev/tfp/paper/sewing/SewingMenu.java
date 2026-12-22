@@ -12,7 +12,6 @@ package dev.tfp.paper.sewing;
 
 import dev.tfp.core.craft.SewingRecipe;
 import dev.tfp.core.craft.SewingRules;
-import dev.tfp.core.gui.GuiLayers;
 import dev.tfp.core.recipe.output.ItemStackTemplate;
 import dev.tfp.core.sewing.SewingScreen;
 import dev.tfp.core.sewing.SewingSession;
@@ -123,7 +122,7 @@ public final class SewingMenu {
     }
 
     private TfpGui build() {
-        TfpGui.Builder b = TfpGui.builder(SewingScreen.CHEST, new GuiLayers(null, List.of()))
+        TfpGui.Builder b = TfpGui.builder(SewingScreen.CHEST, SewingScreen.LAYERS)
             .label(p -> services.messages().get(p, "gui.sewing.title"))
             .input(SewingScreen.SLOT_YARN, (s, slot, st) -> services.kinds().apply(st) == ItemKind.STRING)
             .input(SewingScreen.SLOT_TOOL, (s, slot, st) -> services.kinds().apply(st) == ItemKind.NEEDLE)
@@ -194,7 +193,7 @@ public final class SewingMenu {
             return switch (rules.board().squares().charAt(square)) {
                 case 'B' -> named(Material.BROWN_WOOL, "gui.sewing.burlap_square", false);
                 case 'W' -> named(Material.WHITE_WOOL, "gui.sewing.wool_square", false);
-                default -> blank(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+                default -> blank(Material.LIGHT_GRAY_STAINED_GLASS_PANE); // blank model: TFC's canvas shows through
             };
         }
         int stitch = SewingScreen.stitchAt(slot);
@@ -208,7 +207,7 @@ public final class SewingMenu {
     private ItemStack blank(Material material) {
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();
-        GuiButtons.style(meta, false, " ");
+        GuiButtons.style(meta, true, " ");
         meta.setHideTooltip(true);
         stack.setItemMeta(meta);
         return stack;

@@ -292,6 +292,9 @@ public final class Datagen {
         if (dev.tfp.datagen.firebox.FireboxScreenArt.available(tfc)) { // PAR-HEAT-12: firebox screen art; fixtures have no firebox screen
             dev.tfp.datagen.firebox.FireboxScreenArt.run(tfc, out);
         }
+        if (dev.tfp.datagen.sewinggui.SewingScreenArt.available(tfc)) { // PAR-PROC-57: sewing screen art; fixtures have none
+            dev.tfp.datagen.sewinggui.SewingScreenArt.run(tfc, out);
+        }
         if (dev.tfp.datagen.salad.SaladArt.available(tfc)) { // PAR-PROC-36: salad screen art; fixtures have no salad screen
             dev.tfp.datagen.salad.SaladArt.run(tfc, out);
         }

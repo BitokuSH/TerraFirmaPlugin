@@ -13,6 +13,9 @@ package dev.tfp.core.sewing;
 
 import dev.tfp.core.craft.SewingRecipe;
 import dev.tfp.core.gui.ChestGeometry;
+import dev.tfp.core.gui.GuiImage;
+import dev.tfp.core.gui.GuiLayers;
+import java.util.List;
 
 /**
  * PAR-PROC-07: the sewing table in a 6-row chest. TFC draws one free canvas of 8 x 4 cloth squares and 9 x 5 stitch
@@ -40,6 +43,22 @@ public final class SewingScreen {
     public static final int BUTTON_WOOL = 51;
     public static final int BUTTON_REMOVE = 52;
     public static final int BUTTON_NEEDLE = 53;
+
+    /**
+     * PAR-PROC-57: TFC's {@code textures/gui/sewing.png} (176 x 196) re-laid on the chest window by the datagen
+     * ({@code dev.tfp.datagen.sewinggui.SewingScreenArt}): its canvas frame is redrawn around the 9 x 5 grid slots, the
+     * five item slot frames (with their yarn and needle ghosts) and four button frames sit under chest row 5, the player
+     * inventory moves down {@link #DY_PLAYER}.
+     */
+    public static final GuiImage BACKGROUND = GuiImage.of("tfp:gui/sewing", 0, 0, ChestGeometry.WIDTH, CHEST.height());
+    public static final GuiLayers LAYERS = new GuiLayers(BACKGROUND, List.of());
+
+    /** TFC's screen height ({@code 166 + 30}), item slot positions ({@code SewingTableContainer}) and inventory y. */
+    public static final int TFC_HEIGHT = 196;
+    public static final int TFC_SLOT_Y = 83;
+    public static final int[] TFC_SLOT_X = {8, 26, 62, 80, 152};
+    public static final int TFC_PLAYER_Y = 114;
+    public static final int DY_PLAYER = CHEST.playerRowY(0) - TFC_PLAYER_Y;
 
     private SewingScreen() {}
 

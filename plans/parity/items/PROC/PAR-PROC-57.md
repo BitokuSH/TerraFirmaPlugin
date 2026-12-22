@@ -23,6 +23,7 @@ in_game_steps:
   - "Open the sewing table at GUI scale 2 and 3: TFC's sewing.png is drawn behind the six-row grid; the squares and stitches sit on its frames; sew the globe banner pattern again"
 plan:
   - "PAR-PROC-51 verified the sewing behaviour in game on the vanilla chest background with item icons (docs/verification/PAR-PROC-51/; grid slot centres: x 496 + 36c, y 190 + 36r at GUI scale 2). Draw TFC's sewing.png behind the grid (datagen `sewinggui/SewingScreenArt`, one `run` line in Datagen.java, the same chest re-layout technique as the knapping and salad screens, art derived from the TFC texture only), and swap the item icons for the blank button model where the art shows the state (overlay frames for placed squares and stitches)."
+  - "2026-12-22: art built (datagen sewinggui/SewingScreenArt, SewingScreen.BACKGROUND/LAYERS, empty cells use the blank model); datagen test 5, sewing tests pass. In-game check: see the verdict line at the end."
 tests:
   - "datagen: the screen art matches SewingScreen (image ids, sizes, ascents)"
   - "Screenshots + verdict.md in docs/verification/PAR-PROC-57/"
