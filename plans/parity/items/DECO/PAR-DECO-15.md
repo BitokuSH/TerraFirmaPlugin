@@ -24,6 +24,7 @@ done_criteria:
 ---
 
 # PAR-DECO-15: Visual budget re-check after all block families
+> Claimed: DECO A session, 2026-12-22
 
 > see_not_parity: NP-VIS-01 (plans/parity/NOT-PARITY.md): build the listed substitute for those parts, not TFC's exact behaviour.
 
