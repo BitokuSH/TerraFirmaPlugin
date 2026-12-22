@@ -8,6 +8,8 @@
  */
 package dev.tfp.core.chisel;
 
+import java.util.Optional;
+
 /**
  * The chisel modes. TFC orders them by priority (lowest first), and cycling moves to the next mode, wrapping from the last to the
  * first. The constants are declared in that priority order, so {@link #ordinal()} is the cycle position. The priorities match TFC's
@@ -59,5 +61,24 @@ public enum ChiselMode {
             }
         }
         throw new IllegalArgumentException("unknown chisel mode: " + id);
+    }
+
+    /**
+     * The mode whose id has the path of {@code id}, whatever its namespace ({@code tfc:slab}, {@code tfp:slab} and {@code slab}
+     * are the same mode: our data renames TFC's namespace), or empty when there is none.
+     */
+    public static Optional<ChiselMode> byPath(String id) {
+        String path = id.substring(id.indexOf(':') + 1);
+        for (ChiselMode mode : values()) {
+            if (mode.path().equals(path)) {
+                return Optional.of(mode);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The id without its namespace, such as {@code smooth}. */
+    public String path() {
+        return id.substring(id.indexOf(':') + 1);
     }
 }

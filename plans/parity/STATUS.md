@@ -402,7 +402,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-07 | Mud bricks, alabaster, aggregate, fire bricks, wattle and daub, thatch | DECO | 47 | done |
 | PAR-DECO-08 | Sand, sandstone families, hardened clay, halite, coal, calcite, misc natural blocks | DECO | 47 | done |
 | PAR-DECO-09 | Metal decoration blocks: metal blocks (and weathered), bars, chains, grates, trapdoors | DECO | 47 | done |
-| PAR-TOOL-09 | Chisel: smoothing, slabs and stairs with mode cycling | TOOL | 47 | open |
+| PAR-TOOL-09 | Chisel: smoothing, slabs and stairs with mode cycling | TOOL | 47 | done |
 | PAR-INFRA-53 | Hitbox carrier in-game verification of the classes added by family items: piles, rocks, ores, groundcover, placed items, containers, seals, heavy_core | INFRA | 47 | blocked |
 | PAR-DECO-11 | Boats, chest boats and minecarts | DECO | 48 | done |
 | PAR-DECO-12 | Misc blocks: crates, buoys, cakes, golden bamboo, palm mosaic, tree roots, light block | DECO | 48 | done |
@@ -554,6 +554,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-28 | Sign runtime, second part: editor, text display, wax and dye, carriers, wall hanging survival (follow-up of PAR-DECO-25) | DECO | 48 | open |
 | PAR-DECO-26 | Chest extras: lid animation, trapped chest signal, waterlogging, better carrier, automation, custom names (follow-up of PAR-DECO-04) | DECO | 47 | done |
 | PAR-DECO-27 | Chest extras, second part: trapped chest signal, waterlogging, better carrier, automation, custom names, pests, vanilla chest loot (follow-up of PAR-DECO-26) | DECO | 48 | open |
+| PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |
 | PAR-METAL-29 | Vessels take molten metal from the charcoal forge's extra slots and the crucible's output slot (follow-up of PAR-METAL-22, -23, -25) | METAL | 34 | done |

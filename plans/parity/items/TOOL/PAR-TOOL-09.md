@@ -2,7 +2,7 @@
 id: PAR-TOOL-09
 title: "Chisel: smoothing, slabs and stairs with mode cycling"
 area: TOOL
-status: open
+status: done
 wave: 47
 deps: [PAR-TOOL-06, PAR-DECO-06]
 size: M
@@ -24,6 +24,7 @@ in_game_steps:
   - "sneak+F to cycle; right-click raw granite; screenshot"
 plan:
   - "Mode cycle via sneak + swap-hand (PlayerSwapHandItemsEvent cancelled) shown on the actionbar; right-click with hammer in offhand applies ChiselRules; collapse trigger check (enableChiselsStartCollapses) through PAR-PHYS-01."
+  - "Done: core/chisel ChiselPlacement (slab half, stair facing and corner shape), paper/chisel (ChiselModule, ChiselListener, PaperChiselServices, ChiselRelight). Tests: ChiselPlacementTest 9, ChiselMockBukkitTest 9, ChiselContentDataTest 1 (all 513 recipes). In-game check passed: docs/verification/PAR-TOOL-09/verdict.md. Follow-ups: PAR-TOOL-12 (a real collapse aborts the use), PAR-DATA-24 (maps the published story/smooth_stone event)."
 tests:
   - "paper: MockBukkit mode cycle and conversion"
 done_criteria:
@@ -31,8 +32,6 @@ done_criteria:
 ---
 
 # PAR-TOOL-09: Chisel: smoothing, slabs and stairs with mode cycling
-
-> Claimed: agent-a2108f978e2cdfc24, 2026-12-22
 
 > see_not_parity: NP-UI-01, NP-CLIENT-01 (plans/parity/NOT-PARITY.md): build the listed substitute for those parts, not TFC's exact behaviour.
 
