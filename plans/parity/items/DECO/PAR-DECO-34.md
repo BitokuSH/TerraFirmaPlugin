@@ -32,4 +32,6 @@ done_criteria:
 
 # PAR-DECO-34: Thatch bed block, block entity and Paper runtime (follow-up of PAR-DECO-14)
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. Core rules: `dev.tfp.core.bed.ThatchBedRules` (PAR-DECO-14).
