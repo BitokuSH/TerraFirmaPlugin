@@ -2,7 +2,7 @@
 id: PAR-DECO-11
 title: "Boats, chest boats and minecarts"
 area: DECO
-status: open
+status: done
 wave: 48
 deps: [PAR-WORLD-10]
 size: M
@@ -32,6 +32,11 @@ done_criteria:
 ---
 
 # PAR-DECO-11: Boats, chest boats and minecarts
-> Claimed: DECO A session, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
+
+Scope note: the pure rules shipped (`dev.tfp.core.vehicle`: `BoatRules`, `HoldingMinecartRules`). The per-wood boat and chest boat entities (vanilla boat carriers, BetterModel skins, chest boat menu, item use), the holding minecart entity and the explosion need a Paper module and BetterModel models; they moved to PAR-DECO-32.
+
+Pending in-game check (container cannot run client).
+
+Done: `BoatRules` (boat item use result, chest conversion, 18 slots), `HoldingMinecartRules` (80 tick fuse, explosion triggers, drops, pick-up, sealed and lit display), `VehicleRulesTest` (6); ledger row.

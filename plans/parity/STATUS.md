@@ -404,7 +404,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-09 | Metal decoration blocks: metal blocks (and weathered), bars, chains, grates, trapdoors | DECO | 47 | done |
 | PAR-TOOL-09 | Chisel: smoothing, slabs and stairs with mode cycling | TOOL | 47 | open |
 | PAR-INFRA-53 | Hitbox carrier in-game verification of the classes added by family items: piles, rocks, ores, groundcover, placed items, containers, seals, heavy_core | INFRA | 47 | open |
-| PAR-DECO-11 | Boats, chest boats and minecarts | DECO | 48 | open |
+| PAR-DECO-11 | Boats, chest boats and minecarts | DECO | 48 | done |
 | PAR-DECO-12 | Misc blocks: crates, buoys, cakes, golden bamboo, palm mosaic, tree roots, light block | DECO | 48 | done |
 | PAR-METAL-17 | Metal weathering of copper-family blocks | METAL | 48 | done |
 | PAR-METAL-19 | Metal lamps: fuel, light, lit state | METAL | 48 | done |
@@ -544,6 +544,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-22 | Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06) | DECO | 49 | open |
 | PAR-DECO-23 | Golden bamboo block, palm mosaic stairs and slabs, tree roots, light block (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-30 | Palm mosaic stairs and slabs, tree roots, light block, golden bamboo stripping (follow-up of PAR-DECO-23) | DECO | 50 | open |
+| PAR-DECO-32 | Boats, chest boats and holding minecart entities on Paper (follow-up of PAR-DECO-11) | DECO | 50 | open |
 | PAR-DECO-31 | Rope blocks, rope item and rope knot on Paper (follow-up of PAR-DECO-10) | DECO | 50 | open |
 | PAR-DECO-24 | Crate storage, buoys and cakes (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-29 | Crate device, buoys and cake blocks wired in Paper (follow-up of PAR-DECO-24) | DECO | 50 | open |
