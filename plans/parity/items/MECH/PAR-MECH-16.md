@@ -34,6 +34,8 @@ done_criteria:
 
 # PAR-MECH-16: Rotation in game: PAR-MECH-01 in-game steps and the rotation.stress itest
 
+> Claimed: claude MECH session 011osUp7, 2026-12-22
+
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
 
 > 2026-11-25 itest note: `:itest:runSelfTest` on Paper and Folia 1.21.11 skips `rotation.stress` ("generated pack was not installed this run"): CraftEngine reports ~18,9xx "Cannot allocate enough real block states" because the harness does not raise `serverside-blocks` (the headless recipe primes the server first; itest does not). Needs the itest harness to prime or set `serverside-blocks: 99000` (not in this item's files). Also on Folia: `IllegalStateException: Cannot modify server settings off of the global region` from `TfcWorldRules.apply` (WorldSettingsModule WorldLoadEvent): a real Folia bug outside MECH.
