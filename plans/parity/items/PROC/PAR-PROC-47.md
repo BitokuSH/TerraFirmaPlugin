@@ -29,4 +29,6 @@ done_criteria:
 
 # PAR-PROC-47: Sluice in-game verification
 
+> Claimed: parity worker session_011osUp5, 2026-12-22
+
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
