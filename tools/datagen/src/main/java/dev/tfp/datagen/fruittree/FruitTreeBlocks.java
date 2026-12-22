@@ -156,7 +156,8 @@ public final class FruitTreeBlocks {
                 if (parts.size() != 1) {
                     throw new DatagenException(id + "#" + l.name() + " is a pool block with several models");
                 }
-                apps.put(l.name(), DeviceAppearance.modelled(l.name(), DeviceAppearance.Carrier.pool(pool), parts.getFirst().model()));
+                apps.put(l.name(), DeviceAppearance.modelled(l.name(), DeviceAppearance.Carrier.pool(pool),
+                    Json.renameId(parts.getFirst().model())));
                 continue;
             }
             HitboxAllocation.Assignment a = HitboxAllocation.agreed(demandOwner(id, l.pattern()), l.pattern());

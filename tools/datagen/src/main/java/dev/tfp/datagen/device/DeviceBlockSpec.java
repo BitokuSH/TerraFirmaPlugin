@@ -302,8 +302,9 @@ public record DeviceBlockSpec(String id, List<DeviceProperty> properties, List<D
             return this;
         }
 
+        /** {@code model} may be TFC's id: the entry names our copy of it (the pack ships no {@code tfc:} model). */
         public Builder renderItem(String item, String model) {
-            if (renderItems.put(item, model) != null) {
+            if (renderItems.put(item, Json.renameId(model)) != null) {
                 throw new DatagenException(id + ": render item " + item + " twice");
             }
             return this;

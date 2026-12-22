@@ -73,7 +73,7 @@ public final class FruitBlocks {
         }
         DeviceBlockSpec.Builder b = DeviceBlockSpec.builder(block)
             .appearance(DeviceAppearance.modelled("base", DeviceAppearance.Carrier.pool(HitboxDemands.charcoalPitPool(block, "base")),
-                part.model()))
+                Json.renameId(part.model())))
             .everyState(s -> "base", null)
             .settings(DeviceBlockSpec.Settings.of(STRENGTH, STRENGTH, DeviceSound.STONE, "axe"));
         b.deviceBehaviour();
@@ -115,7 +115,9 @@ public final class FruitBlocks {
             for (String name : List.of(f, "rotten_" + f)) {
                 DeviceBlockSpec spec = spec(tfc, name, !name.startsWith("rotten_"));
                 states += (int) spec.stateCount();
-                models.add(spec.appearances().getFirst().model());
+                // the entry names our copy; copyModel takes TFC's id
+                String model = spec.appearances().getFirst().model();
+                models.add(Json.FROM_NS + model.substring(model.indexOf(':')));
                 Map<String, Object> root = yaml(spec);
                 blocks.putAll((Map<String, Object>) root.get("blocks"));
                 if (root.get("items") != null) {
