@@ -35,4 +35,6 @@ done_criteria:
 
 # PAR-DATA-15: TFC's ten creative tabs as CraftEngine item browser categories
 
+> Claimed: parity-worker PAR-DATA-15, 2026-12-22
+
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
