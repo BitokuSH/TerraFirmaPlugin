@@ -33,6 +33,7 @@ import java.util.function.Predicate;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -123,6 +124,11 @@ public final class WindmillDevices {
             }
             ItemStack held = player.getInventory().getItem(hand);
             boolean empty = StackCodec.isEmpty(held);
+            if (empty && hand == EquipmentSlot.OFF_HAND) {
+                // The vanilla client predicts no result for a click on a CraftEngine block and sends the off hand too;
+                // an empty off hand would take back the blade the main hand just put in. TFC extracts with the main hand.
+                return DeviceResult.pass();
+            }
             int count = WindmillBlocks.count(ctx.state());
             WindmillBlades.Click click = WindmillBlades.click(count, empty, !empty && blades.test(held));
             DeviceInventory<WindmillSample> inventory = ctx.inventory();
@@ -231,9 +237,15 @@ public final class WindmillDevices {
 
     /** The blade item's right click on an axle. */
     public final class BladeUse implements Listener {
-        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = false)
         public void onInteract(PlayerInteractEvent event) {
-            if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null || event.getHand() == null) {
+            // Not ignoreCancelled: CraftEngine cancels clicks on its own blocks before this runs.
+            if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null || event.getHand() == null
+                    || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) {
+                return;
+            }
+            GameMode mode = event.getPlayer().getGameMode();
+            if (mode == GameMode.ADVENTURE || mode == GameMode.SPECTATOR) {
                 return;
             }
             if (useBladeOn(event.getClickedBlock(), event.getPlayer(), event.getHand())) {

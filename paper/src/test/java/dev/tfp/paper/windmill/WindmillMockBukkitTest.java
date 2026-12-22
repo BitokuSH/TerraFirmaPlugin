@@ -233,6 +233,20 @@ class WindmillMockBukkitTest extends MockServerTest {
             player.getInventory().getItemInMainHand().clone(), record, 0L, codec);
     }
 
+    /** The off-hand use the vanilla client sends after the main hand must not take the inserted blade back. */
+    @Test
+    void anEmptyOffHandTakesNothing() {
+        DeviceKind<WindmillSample> kind = devices.kind();
+        PlayerMock player = server.addPlayer();
+        Block b = windmill(1, "x");
+        DeviceRecord<WindmillSample> record = kind.fresh().withSlot(0, codec.encode(new ItemStack(Material.PAPER)));
+        DeviceContext<WindmillSample> offHand = new DeviceContext<>(kind, b, blocks.stateAt(b).orElseThrow(), player,
+            EquipmentSlot.OFF_HAND, ItemStack.empty(), record, 0L, codec);
+
+        assertThat(kind.handler().useWithItem(offHand).consumed()).isFalse();
+        assertThat(blocks.stateAt(b).orElseThrow().properties().get("count")).isEqualTo("1");
+    }
+
     /** TFC useItemOn: blades go in one at a time up to five; at five, or with an empty hand, the last one comes out. */
     @Test
     void bladesGoInAndOut() {

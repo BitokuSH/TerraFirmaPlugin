@@ -2,7 +2,7 @@
 id: PAR-MECH-18
 title: "Water wheel and windmill in game: CE blocks, wheel and blade items, spinning models, in-game checks of PAR-MECH-03 and PAR-MECH-04"
 area: MECH
-status: open
+status: done
 wave: 54
 deps: [PAR-MECH-17, PAR-MECH-15]
 size: M
@@ -38,6 +38,7 @@ plan:
   - "Visuals (NP-VIS-02): the wheel and the 1-5 blades of each kind as item displays of models converted from TFC's Java entity models (model-authoring), spun by the PAR-MECH-02/12 spin service at the source's speed; the blade colour from the inserted blade item."
   - "Then run both in-game steps and store the evidence."
   - "Code done (the `PAR-MECH-18: Water wheel and windmill CE blocks and blade items` commit): datagen `power/PowerBlocks` (configuration/power/{water_wheel,windmill,windmill_blade}.yml: 20 wheels on the barrier cube with item, 20 windmills on the axle carrier, axis as CraftEngine axis type, count 1..5, TFC loot/strength/sounds, 18 blade items, painted wheel icons, tfp_power lang) and `power/EntityModelBaker` (TFC WaterWheelModel, WindmillBladeModel, lattice baked into item models, checked by a headless Blockbench render); static displays: the wheel, the windmill shaft and count white blades at rest. Spinning, per-slot blade kinds/colours and the rustic model: PAR-MECH-29. Tests: PowerBlocksTest 8, WaterWheelContentTest 1, WindmillContentTest 2. Pending in-game check."
+  - "Done: in-game checks pass 2026-12-22 (docs/verification/PAR-MECH-03, PAR-MECH-04); fixed: the empty off-hand use took the blade back out (WindmillDevices, 1 test)."
 tests:
   - "datagen: the two block families, states and items"
   - "paper: a water wheel placed through CraftEngine starts its service; a blade on a CE axle makes a CE windmill"
@@ -48,7 +49,6 @@ done_criteria:
 
 # PAR-MECH-18: Water wheel and windmill in game
 
-> Claimed: claude MECH A session 011osUp9, 2026-12-22 (took over the stale claim)
 
 > Created by PAR-MECH-03/PAR-MECH-04, which built the rules and the Paper services (`paper/waterwheel`, `paper/windmill`) without blocks, items or models. Holds their moved in-game checks.
 
