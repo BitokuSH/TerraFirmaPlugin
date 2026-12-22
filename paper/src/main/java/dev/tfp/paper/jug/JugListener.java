@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -101,6 +102,8 @@ public final class JugListener implements Listener {
     /** The player's tick of the last action: one click fires one event per hand and acts once. */
     private final Map<UUID, Integer> lastUse = new ConcurrentHashMap<>();
     private final ThreadLocal<Boolean> firing = ThreadLocal.withInitial(() -> false);
+    /** Told the player and the fluid id after every drink (TFC {@code onDrink}'s intoxication part). */
+    private BiConsumer<Player, String> drunk = (player, fluid) -> { };
 
     /**
      * @param itemId     the item id of a stack (CraftEngine id, else the material key)
@@ -132,6 +135,12 @@ public final class JugListener implements Listener {
         this.drinkables = drinkables;
         this.changed = changed;
         this.targeter = targeter;
+    }
+
+    /** Sets who is told about a drink, on the player's thread, after its thirst part. */
+    JugListener onDrunk(BiConsumer<Player, String> drunk) {
+        this.drunk = drunk;
+        return this;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -249,6 +258,7 @@ public final class JugListener implements Listener {
         for (Drinkable.Effect effect : result[0].effects()) {
             dev.tfp.paper.player.ThirstEffects.apply(player, effect);
         }
+        drunk.accept(player, content.fluid());
         ItemStack after = one;
         if (plan.breaks()) {
             player.getWorld().playSound(player.getLocation(), Sound.BLOCK_DECORATED_POT_SHATTER, SoundCategory.PLAYERS,

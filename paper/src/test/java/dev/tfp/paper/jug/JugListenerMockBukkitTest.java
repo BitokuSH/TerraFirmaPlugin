@@ -138,6 +138,17 @@ class JugListenerMockBukkitTest extends MockServerTest {
     }
 
     @Test
+    void aDrinkTellsTheIntoxicationHookTheFluid() {
+        java.util.List<String> drunk = new java.util.ArrayList<>();
+        listener.onDrunk((who, fluid) -> drunk.add(fluid));
+        setThirst(50f);
+        use(hold(Material.FLOWER_POT, "minecraft:water", 100), FluidContainerKind.JUG);
+        setThirst(100f);
+        use(hold(Material.FLOWER_POT, "minecraft:water", 100), FluidContainerKind.JUG); // refused: full
+        assertThat(drunk).containsExactly("minecraft:water");
+    }
+
+    @Test
     void aFullPlayerDoesNotDrinkAndKeepsTheFluid() {
         setThirst(100f);
         ItemStack held = hold(Material.FLOWER_POT, "minecraft:water", 100);

@@ -7,16 +7,19 @@ package dev.tfp.paper.jug;
 
 import dev.tfp.core.bucket.WorldFluid;
 import dev.tfp.core.tag.TagType;
+import dev.tfp.paper.intox.IntoxicationService;
 import dev.tfp.paper.module.FeatureModule;
 import dev.tfp.paper.module.ModuleContext;
 import dev.tfp.paper.player.ThirstModule;
 import dev.tfp.paper.tags.Tags;
 import dev.tfp.paper.worldwater.WorldWaterService;
 import dev.tfp.paper.worldwater.hot.SpringWater;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 
 /**
  * PAR-POT-07: the jug and glass bottle interactions ({@link JugListener}). Listed after {@code tags}, {@code worldwater}
@@ -38,10 +41,12 @@ public final class JugModule implements FeatureModule {
             .orElse(JugModule::biomeWaterFluid);
         Predicate<Block> spring = block -> context.services().get(SpringWater.class)
             .map(s -> s.isSpringWater(block)).orElse(false);
+        BiConsumer<Player, String> drunk = (player, fluid) -> context.services().get(IntoxicationService.class)
+            .ifPresent(intox -> intox.drink(player.getUniqueId(), fluid));
         context.listen(new JugListener(tags::itemId,
             (kind, fluid) -> kind.usableTag().map(tag -> tags.is(TagType.FLUID, fluid, tag)).orElse(true),
             water, spring, context.playerData(), () -> context.clock().get().playerTicks(), context.hudCache(),
-            ThirstModule::drinkables, player -> { }));
+            ThirstModule::drinkables, player -> { }).onDrunk(drunk));
     }
 
     /** The fallback water rule without the worldwater module: salt water in a vanilla ocean biome. */
