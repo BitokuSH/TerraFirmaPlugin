@@ -48,7 +48,7 @@ done_criteria:
 
 # PAR-MECH-18: Water wheel and windmill in game
 
-> Claimed: claude MECH session 011osUpA, 2026-11-25
+> Claimed: claude MECH A session 011osUp9, 2026-12-22 (took over the stale claim)
 
 > Created by PAR-MECH-03/PAR-MECH-04, which built the rules and the Paper services (`paper/waterwheel`, `paper/windmill`) without blocks, items or models. Holds their moved in-game checks.
 
