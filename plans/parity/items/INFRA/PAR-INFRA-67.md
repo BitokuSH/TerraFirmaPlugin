@@ -24,5 +24,6 @@ done_criteria:
 ---
 
 # PAR-INFRA-67: Off-hand use on devices
+> Claimed: agent-a000fa533c2ce4c24, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
