@@ -2,7 +2,7 @@
 id: PAR-WORLD-55
 title: "In-game verification of PAR-WORLD-11 and PAR-WORLD-44: dead forests and mangroves in their biomes; sapling, potted sapling, fallen leaves and twig blocks"
 area: WORLD
-status: open
+status: blocked
 wave: 24
 deps: [PAR-WORLD-11, PAR-WORLD-44]
 size: S
@@ -18,6 +18,7 @@ in_game_steps:
   - "Place tfp:wood/sapling/oak, tfp:wood/potted_sapling/oak, tfp:wood/fallen_leaves/oak[layers=1..8] and tfp:wood/twig/oak; screenshot each; walk through the sapling, fallen leaves and twig (no collision); tfp debug block on each"
   - "Break oak leaves until LeafDecay drops fallen leaves and a twig; screenshot"
 plan:
+  - "BLOCKED (2026-12-22): Pending in-game check (container cannot run client usefully): the 2026-12-22 headless run reached lowlands 2144 67 2736 and salt marsh 1440 67 -2160 but captured no terrain, and tfp:wood/potted_sapling/oak is not a CE item id; no verdict."
   - "Run the headless Paper 1.21.11 server + client (docs/testing/headless.md) with a fresh datagen + shadowJar, run the steps, store crops and verdict.md under docs/verification/PAR-WORLD-55/."
 tests:
   - "none (in-game check)"

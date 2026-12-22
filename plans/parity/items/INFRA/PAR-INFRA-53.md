@@ -2,7 +2,7 @@
 id: PAR-INFRA-53
 title: "Hitbox carrier in-game verification of the classes added by family items: piles, rocks, ores, groundcover, placed items, containers, seals, heavy_core"
 area: INFRA
-status: open
+status: blocked
 wave: 47
 deps: [PAR-HEAT-08, PAR-HEAT-09, PAR-PROC-18, PAR-PROC-37, PAR-PROC-38, PAR-WORLD-09, PAR-GATHER-01, PAR-POT-01, PAR-POT-06, PAR-POT-09, PAR-METAL-12, PAR-FAUNA-07, PAR-DECO-05]
 size: M
@@ -31,6 +31,7 @@ in_game_steps:
   - "Sealed/open checks: toggle the seal of a barrel (barrel screen, PAR-PROC-35), a powderkeg and a large vessel while Bot looks at it; the outline changes only where the carrier table says it does (barrels and powderkegs keep the cactus box, the large vessel keeps the heavy_core box) and no ghost block flashes on the client (record 2 s at 20 fps)"
   - "Large vessel heavy_core check (plain and red glazed, open and sealed, facing north and east): look (outline 8x8x8 centred), stand on it (Bot y = floor + 0.5), walk against it, place stone next to it and break it again (no visual change), right-click to open the GUI, break it (fired-clay break particles, TFC ceramic break sound, vessel drops with contents). heavy_core is UNUSABLE, and the fallback is taken automatically, if any of: the vanilla heavy_core texture/model or its vanilla sounds appear, a client-predicted change shows, water renders, the outline is not the 8x8x8 box, a version family lacks it, or the budget report shows a conflict; then add the unusable.json row, rerun datagen (the wall post is chosen), repeat this step with the wall post (outline 8x16x8, collision 24 px tall; place and break stone on each side: an arm may flash for at most one tick and is corrected by the resend) and add the ledger row"
 plan:
+  - "BLOCKED (2026-12-22): Pending in-game check (container cannot run client usefully): the headless run of 2026-12-22 joined with the pack applied but /tfp debug place|block|showcase refuse console/RCON ('Only a player can use this command'), so the steps need Bot to type chat commands (xdotool input); no verdict. Also see the CE state allocation note: block.serverside-blocks 107000 gave 'Cannot allocate enough real block states', 120000 did not."
   - "Moved from PAR-INFRA-23 (2026-11-14): that item verified every class whose CE block was loaded (charcoal forge, bellows, firepit, quern base and handstone, upright barrel sealed and unsealed, composter stage 0) on 1.21.11 and 26.3 and listed the rest with their items. The steps above are the rest; run them per class as each family item loads its block, and record failed carriers in hitbox/unusable.json (then the selector falls back and the ledger needs the fallback row)."
   - "Not here: the held-snow and tool-use prediction checks (PAR-INFRA-51) and the grill and pot block sounds (PAR-INFRA-52)."
 tests:

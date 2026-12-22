@@ -2,7 +2,7 @@
 id: PAR-WORLD-57
 title: "In-game verification of PAR-WORLD-31, PAR-WORLD-32 and PAR-WORLD-42: groundcover, boulders and cave rocks in a fresh world; the remaining soil blocks"
 area: WORLD
-status: open
+status: blocked
 wave: 24
 deps: [PAR-WORLD-31, PAR-WORLD-32]
 size: S
@@ -19,6 +19,7 @@ in_game_steps:
   - "Find a cave with an air floor below y 60: loose rocks lie on its floor (screenshot)"
   - "PAR-WORLD-42 (once done): give Bot tfp:duff/alfisol, tfp:clay_duff/alfisol, tfp:grass_path/alfisol, tfp:muddy_roots/alfisol; place them in a row (muddy roots on all three axes); screenshot at GUI scale 2; walk onto the grass path (1/16 lower)"
 plan:
+  - "BLOCKED (2026-12-22): Pending in-game check (container cannot run client usefully): /tfp debug showcase and block need a player; no loose-rock or cave screenshots; no verdict."
   - "Run the headless Paper 1.21.11 server + client (docs/testing/headless.md) with a fresh datagen + shadowJar, run the steps, store crops and verdict.md under docs/verification/PAR-WORLD-57/. Check also that the groundcover models on button, petal and leaf-litter carriers show TFC's models (no vanilla button), and that the hitbox-only loose rocks and small ores show their item display."
 tests:
   - "none (in-game check)"
