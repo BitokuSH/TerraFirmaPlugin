@@ -32,6 +32,19 @@ public final class Yaml {
         return sb.toString();
     }
 
+    /**
+     * The entries of a map in a reproducible order: insertion order, except for {@code Map.of} maps (the JDK's immutable maps),
+     * whose iteration order is salted per JVM and so would make two datagen runs differ; those are sorted by key.
+     */
+    private static java.util.Collection<? extends Map.Entry<?, ?>> entries(Map<?, ?> m) {
+        if (m.getClass().getName().startsWith("java.util.ImmutableCollections$Map") && m.size() > 1) {
+            List<Map.Entry<?, ?>> sorted = new java.util.ArrayList<>(m.entrySet());
+            sorted.sort(java.util.Comparator.comparing(e -> String.valueOf(e.getKey())));
+            return sorted;
+        }
+        return m.entrySet();
+    }
+
     private static void map(StringBuilder sb, Map<?, ?> m, int indent) {
         for (Map.Entry<?, ?> e : entries(m)) {
             pad(sb, indent).append(scalar(String.valueOf(e.getKey()))).append(':');

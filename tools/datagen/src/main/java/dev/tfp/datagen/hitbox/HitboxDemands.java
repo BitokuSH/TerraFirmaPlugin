@@ -1048,6 +1048,31 @@ public final class HitboxDemands {
                     ROCK_FAMILY_WEIGHT));
             }
         }
+        // PAR-DECO-30: the palm mosaic stairs and slab on the shared stone brick twins of the rock and metal ones, and the light
+        // block (16 levels, wet or dry) on the no-collision groundcover carrier of the potted sapling, drawn empty.
+        for (String facing : TfcShapes.STAIRS_FACINGS) {
+            for (String half : TfcShapes.STAIRS_HALVES) {
+                for (String shape : TfcShapes.STAIRS_SHAPES) {
+                    for (boolean wet : new boolean[] {false, true}) {
+                        d.add(new Demand(PALM_MOSAIC_STAIRS_ID, woodStairsAppearance(facing, half, shape, wet),
+                            TfcShapes.stairsKey(facing, half, shape, wet), 0, HitboxAllocation.TRANSPARENT, false,
+                            ROCK_FAMILY_WEIGHT));
+                    }
+                }
+            }
+        }
+        for (String type : WOOD_SLAB_CARRIED_TYPES) {
+            for (boolean wet : new boolean[] {false, true}) {
+                d.add(new Demand(PALM_MOSAIC_SLAB_ID, woodSlabAppearance(type, wet), TfcShapes.slabKey(type, wet), 0,
+                    HitboxAllocation.TRANSPARENT, false, ROCK_FAMILY_WEIGHT));
+            }
+        }
+        for (int level = 0; level <= 15; level++) {
+            for (boolean wet : new boolean[] {false, true}) {
+                d.add(new Demand(LIGHT_ID, lightAppearance(level, wet), POTTED_SAPLING_ROW, 0, HitboxAllocation.TRANSPARENT, true,
+                    WOOD_PLANT_WEIGHT));
+            }
+        }
         // PAR-WORLD-44 (PAR-WORLD-53 option a): the sapling, the potted sapling and the fallen leaves of every wood,
         // hitbox-only on the no-collision plant outlines (the look is TFC's model as an item display, WoodPlantBlocks);
         // the twigs share one tripwire pool state (POOLS), no demand.
@@ -1324,6 +1349,24 @@ public final class HitboxDemands {
             out.add(new String[] {key.substring(key.indexOf('[') + 1, key.length() - 1), key});
         }
         return out;
+    }
+
+    /** PAR-DECO-30: the palm mosaic stairs and slab (TFCBlocks PALM_MOSAIC_STAIRS, PALM_MOSAIC_SLAB) and the light block. */
+    public static final String PALM_MOSAIC_STAIRS_ID = "tfp:wood/planks/palm_mosaic_stairs";
+    public static final String PALM_MOSAIC_SLAB_ID = "tfp:wood/planks/palm_mosaic_slab";
+    public static final String LIGHT_ID = "tfp:light";
+
+    /** PAR-DECO-30: the appearance of a light state ({@code level=15,waterlogged=false}). */
+    public static String lightAppearance(int level, boolean waterlogged) {
+        return "level=" + level + ",waterlogged=" + waterlogged;
+    }
+
+    /** PAR-DECO-30: the vanilla twin of the palm mosaic stairs and slab (the stone brick twins of the rock ones), or null. */
+    public static String miscTwin(String blockId) {
+        if (blockId.equals(PALM_MOSAIC_STAIRS_ID)) {
+            return METAL_STAIRS_TWIN;
+        }
+        return blockId.equals(PALM_MOSAIC_SLAB_ID) ? METAL_SLAB_TWIN : null;
     }
 
     /** PAR-DECO-06: served after the wood and metal families (the twins are reserved by only_class, so nothing else moves). */
@@ -1663,6 +1706,10 @@ public final class HitboxDemands {
         String metal = metalTwin(blockId);
         if (metal != null) {
             return metal; // PAR-DECO-09: the metal stairs, slabs and trapdoors, drawn empty on a shared twin
+        }
+        String misc = miscTwin(blockId);
+        if (misc != null) {
+            return misc; // PAR-DECO-30: the palm mosaic stairs and slab, drawn empty on the shared stone brick twins
         }
         String rock = rockTwin(blockId);
         if (rock != null) {

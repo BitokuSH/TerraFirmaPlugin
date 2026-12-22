@@ -2,7 +2,7 @@
 id: PAR-DECO-30
 title: "Palm mosaic stairs and slabs, tree roots, light block, golden bamboo stripping (follow-up of PAR-DECO-23)"
 area: DECO
-status: open
+status: done
 wave: 50
 deps: [PAR-DECO-23]
 size: M
@@ -22,6 +22,7 @@ ui: true
 in_game_steps:
   - "place tfp:golden_bamboo_block on all three axes, tfp:wood/planks/palm_mosaic_stairs and _slab, tfp:tree_roots in and out of water and tfp:light at levels 0 and 15; screenshot"
 plan:
+  - "Done: palm mosaic stairs and slab (stairs_block / slab_block, hitbox-only on the shared stone brick twins, 80 and 6 states), tree roots (barrier carrier, mangrove roots model as one display, waterloggable) and the light block (32 states on the no-collision groundcover carrier, luminance = level, replaceable, unbreakable) as CE blocks in configuration/misc/shaped.yml (MiscShapedHitbox, HitboxDemands rows); Yaml.write now sorts Map.of maps so verifyContent is reproducible; tests MiscShapedTest (4). Stripping and the light block's right click and random removal are PAR-DECO-35. Pending in-game check (container cannot run client)."
   - "golden bamboo block: stripping with an axe like BambooBlock (a paper behaviour or CE item event)."
   - "palm_mosaic_stairs and palm_mosaic_slab: hitbox-only on shared vanilla twins like the wood stairs and slabs (PAR-DECO-01), BAMBOO_MOSAIC strength and sounds."
   - "tree_roots: waterloggable, 0.7 strength, MANGROVE_ROOTS sounds (add to RenderedSound), random-tick; light: level 0-15 (light emission = level, waterloggable, replaceable, 1/20 random tick removes it); both need a carrier in HitboxDemands."
@@ -32,8 +33,6 @@ done_criteria:
 ---
 
 # PAR-DECO-30: Palm mosaic stairs and slabs, tree roots, light block (follow-up of PAR-DECO-23)
-
-> Claimed: DECO B session, 2026-12-22
 
 
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-12 shipped the crates and the palm mosaic as renderer cubes (`dev.tfp.datagen.misc.MiscCubes`, `configuration/misc/cubes.yml`); `BlockCoverage` names this item as owner of what is left.
