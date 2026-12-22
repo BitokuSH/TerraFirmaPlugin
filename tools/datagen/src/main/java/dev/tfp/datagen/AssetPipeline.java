@@ -121,11 +121,30 @@ public final class AssetPipeline {
         copyModelsAndTextures();
         writeTemplates();
         writeBlocks();
+        copyWoodBlockModels();
         writeLang();
         out.put(PACK + "pack.yml", Yaml.write(HEADER, packYml()));
     }
 
     // ---- textures and models ------------------------------------------------------------------------------
+
+    /** PAR-DECO-20: the block models the wood logs, woods, planks and leaves draw (their appearances name them). */
+    private void copyWoodBlockModels() {
+        String prefix = Json.TO_NS + ":";
+        for (VisualDemand d : demand) {
+            if (!d.blockId().startsWith("wood/")) {
+                continue;
+            }
+            for (CeBlockStates.ModelRef ref : d.models()) {
+                if (ref.path().startsWith(prefix)) {
+                    modelQueue.add(ref.path().substring(prefix.length()));
+                }
+            }
+        }
+        while (!modelQueue.isEmpty()) {
+            model(modelQueue.poll());
+        }
+    }
 
     private void copyModelsAndTextures() {
         for (String fam : FAMILIES) {

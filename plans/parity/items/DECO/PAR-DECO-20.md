@@ -2,7 +2,7 @@
 id: PAR-DECO-20
 title: "Wood log, stripped log, wood and leaves block models missing from the pack: the blocks draw as missing-texture cubes in game"
 area: DECO
-status: open
+status: done
 wave: 21
 deps: []
 size: S
@@ -27,6 +27,7 @@ done_criteria:
 
 # PAR-DECO-20: Wood log and leaves block models missing from the pack
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`). Follow `plans/parity/PROTOCOL.md`.
+
+Done: `AssetPipeline.copyWoodBlockModels` copies every model the wood blocks' appearances name. Test: `AssetPipelineTest`.
+Pending in-game check (container cannot run client).
