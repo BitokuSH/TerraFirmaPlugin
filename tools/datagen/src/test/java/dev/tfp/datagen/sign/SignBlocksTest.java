@@ -11,6 +11,7 @@ import com.google.gson.JsonObject;
 import dev.tfp.datagen.Json;
 import dev.tfp.datagen.OutputTree;
 import dev.tfp.datagen.TfcCheckout;
+import dev.tfp.datagen.hitbox.HitboxDemands;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -77,7 +78,7 @@ class SignBlocksTest {
         assertThat(apps).hasSize(16);
         assertThat(variants).hasSize(32).containsKeys("rotation=0,waterlogged=false", "rotation=15,waterlogged=true");
         Map<String, Object> r4 = (Map<String, Object>) apps.get("r4");
-        assertThat(r4.get("state")).isEqualTo(SignBlocks.CARRIER_FLOOR);
+        assertThat(r4.get("state")).isEqualTo(SignBlocks.carrier(HitboxDemands.SIGN_STANDING));
         assertThat(r4.get("transparent")).isEqualTo(true);
         Map<String, Object> renderer = ((List<Map<String, Object>>) r4.get("entity_renderer")).getFirst();
         assertThat(renderer.get("item")).isEqualTo("tfp:render/sign/standing/oak");
@@ -188,6 +189,21 @@ class SignBlocksTest {
         assertThat(en).contains("\"block.tfp.wood.sign.oak\": \"Oak Sign\"",
             "\"block.tfp.wood.wall_hanging_sign.copper.acacia\": \"Copper Acacia Wall Hanging Sign\"");
         assertThat(en.lines().filter(l -> l.contains("block.tfp.")).count()).isEqualTo(400);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void carriersComeFromTheAllocation() {
+        assertThat(SignBlocks.carrier(HitboxDemands.SIGN_STANDING)).startsWith("minecraft:cactus[");
+        assertThat(SignBlocks.carrier(HitboxDemands.signHanging("x"))).isEqualTo("minecraft:red_mushroom");
+        Map<String, Object> blocks = (Map<String, Object>) yaml("oak").get("blocks");
+        for (String kind : List.of("hanging_sign", "wall_hanging_sign")) {
+            Map<String, Object> block = (Map<String, Object>) blocks.get("tfp:wood/" + kind + "/copper/oak");
+            ((Map<String, Map<String, Object>>) ((Map<String, Object>) block.get("states")).get("appearances")).forEach(
+                (name, app) -> assertThat(app.get("state")).as(kind + " " + name).isEqualTo("minecraft:red_mushroom"));
+            assertThat((Map<String, Object>) block.get("settings")).containsEntry("push_reaction", "block");
+            assertThat((List<Object>) block.get("behavior")).as("the sign module checks the support").isEmpty();
+        }
     }
 
     @Test

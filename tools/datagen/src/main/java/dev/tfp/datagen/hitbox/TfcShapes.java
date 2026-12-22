@@ -284,6 +284,7 @@ public final class TfcShapes {
         addPottedAndKrummholzShapes(s);
         addBuoyAndCakeShapes(s);
         addRopeShapes(s);
+        addSignShapes(s);
         String spike = B + "rock/RockSpikeBlock.java";
         for (String part : List.of("base", "middle", "tip")) {
             s.add(Spec.of("tfc:rock/spike[part=" + part + "]", "spike", Kind.OBJECT, List.of(spike),
@@ -1327,6 +1328,31 @@ public final class TfcShapes {
     /** PAR-DECO-33: the krummholz row of one outline; {@code snow} is TFC's {@code bottom && snowy}. */
     public static String krummholzKey(boolean tip, boolean snow) {
         return "tfc:plant/krummholz[tip=" + tip + ",snow=" + snow + "]";
+    }
+
+    /** PAR-DECO-28: the outline rows of the standing and the hanging signs (every wood and metal shares them). */
+    public static final String SIGN_KEY = "tfc:wood/sign";
+
+    /** {@code board}: the axis the board of a ceiling hanging sign lies along, "x" (rotation 0, 8) or "z" (4, 12). */
+    public static String hangingSignKey(String board) {
+        return "tfc:wood/hanging_sign[board=" + board + "]";
+    }
+
+    /** Vanilla's outlines, which TFC's classes inherit; neither sign collides. */
+    private static void addSignShapes(List<Spec> s) {
+        addSign(s, SIGN_KEY, "sign", "TFCStandingSignBlock extends StandingSignBlock", Shape.box(4, 0, 4, 12, 16, 12));
+        String hanging = "TFCCeilingHangingSignBlock extends CeilingHangingSignBlock";
+        addSign(s, hangingSignKey("x"), "hanging_sign", hanging, Shape.box(1, 0, 7, 15, 10, 9));
+        addSign(s, hangingSignKey("z"), "hanging_sign", hanging, Shape.box(7, 0, 1, 9, 10, 15));
+    }
+
+    private static void addSign(List<Spec> s, String key, String shapeClass, String declaration, Shape selection) {
+        String file = B + "wood/" + declaration.substring(0, declaration.indexOf(' ')) + ".java";
+        s.add(new Spec(key, shapeClass, Kind.OBJECT, List.of(file), null, null, List.of(declaration),
+            List.of("getShape(", "getCollisionShape"), x -> {
+                require(x.source(file), declaration, file);
+                return new Shape[] {selection, Shape.EMPTY};
+            }));
     }
 
     /** PAR-DECO-29: the row of every buoy. */

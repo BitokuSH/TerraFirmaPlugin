@@ -2,7 +2,7 @@
 id: PAR-DECO-28
 title: "Sign runtime, second part: editor, text display, wax and dye, carriers, wall hanging survival (follow-up of PAR-DECO-25)"
 area: DECO
-status: open
+status: done
 wave: 48
 deps: [PAR-DECO-25]
 size: L
@@ -43,6 +43,8 @@ done_criteria:
 
 # PAR-DECO-28: Sign runtime, second part (follow-up of PAR-DECO-25)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`. PAR-DECO-25 shipped `SignPlacement` and `SignPlacementListener`.
+
+Done: core `SignKind`, `SignUse`, `SignColors`, `SignFont`, `SignPlacement.wallHangingFacing`; paper `sign` module: `SignUseListener`, `SignEditor`, `SignTexts` and `SignTextStore` (chunk PDC `sign/texts`), `SignPacketWire` and `SignPacketHandler` (PacketEvents), `SignSupport`; datagen: sign shape rows and demands, `SignBlocks` on the allocated carriers, support out of CraftEngine's behaviours. Tests: `SignUseTest` (8), `SignRuntimeMockBukkitTest` (10), `SignPacketWireTest` (3), `SignPlacementMockBukkitTest` (4), `SignBlocksTest`. Ledger rows updated. Differences from the plan above: vanilla's wall hanging sign checks its hold only when placed and never falls, so ours does too; vanilla has no axe un-waxing of signs; the client opens the editor only on a sign block entity of its own, so it is sent a vanilla sign for as long as the editor is open.
+
+Pending in-game check (container cannot run client).

@@ -6,7 +6,8 @@
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
  * file: src/main/java/net/dries007/tfc/common/blocks/wood/TFCStandingSignBlock.java @ c3b4d9536,
  *       src/main/java/net/dries007/tfc/common/blocks/wood/TFCCeilingHangingSignBlock.java @ c3b4d9536
- *       (both inherit vanilla StandingSignBlock / CeilingHangingSignBlock getStateForPlacement unchanged)
+ *       src/main/java/net/dries007/tfc/common/blocks/wood/TFCWallHangingSignBlock.java @ c3b4d9536
+ *       (all inherit vanilla's getStateForPlacement unchanged)
  */
 package dev.tfp.core.sign;
 
@@ -76,6 +77,23 @@ public final class SignPlacement {
             case "east" -> "west";
             default -> throw new IllegalArgumentException(horizontal);
         };
+    }
+
+    /**
+     * {@code WallHangingSignBlock.getStateForPlacement}: the facing of a wall hanging sign whose beam lies along
+     * {@code beamAxis} (the clicked face's axis): opposite the way the placer looks across the beam.
+     */
+    public static String wallHangingFacing(float placerYaw, String beamAxis) {
+        double rad = Math.toRadians(placerYaw);
+        return beamAxis.equals("x") ? (Math.cos(rad) > 0 ? "north" : "south") : (Math.sin(rad) < 0 ? "west" : "east");
+    }
+
+    /**
+     * {@code WallHangingSignBlock.canAttachTo} for one end of the beam: a full face, or another wall hanging sign whose beam
+     * lies on the same axis.
+     */
+    public static boolean attaches(boolean fullFace, String neighbourFacing, String facing) {
+        return neighbourFacing == null ? fullFace : axis(neighbourFacing).equals(axis(facing));
     }
 
     /** "x" for east and west, "z" for north and south. */

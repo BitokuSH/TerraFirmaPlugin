@@ -10,7 +10,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.FakeCustomBlocks;
 import dev.tfp.paper.testing.MockServerTest;
-import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -26,13 +25,15 @@ class SignPlacementMockBukkitTest extends MockServerTest {
     private final FakeCustomBlocks blocks = new FakeCustomBlocks().known(STANDING, HANGING, WALL_HANGING);
     private World world;
     private SignPlacementListener listener;
+    private String beam;
 
     @BeforeEach
     void setUp() {
         world = server.addSimpleWorld("signs");
         world.getChunkAt(0, 0).load();
         listener = new SignPlacementListener(blocks, new SignScheduler(), (b, s) -> blocks.place(b, s, false),
-            b -> b.getType() == Material.STONE);
+            b -> b.getType() == Material.STONE,
+            (placed, against, yaw) -> beam, (player, b) -> { });
     }
 
     private Block put(int x, int y, String state) {
@@ -44,10 +45,10 @@ class SignPlacementMockBukkitTest extends MockServerTest {
     @Test
     void aStandingSignTakesTheFacingOfThePlacerAndKeepsItsWater() {
         Block b = put(0, 64, STANDING + "[rotation=0,waterlogged=true]");
-        listener.placed(b, 0f, false);
+        listener.placed(b, b.getRelative(0, -1, 0), 0f, false);
         BlockStateRef s = blocks.stateAt(b).orElseThrow();
         assertThat(s.properties()).containsEntry("rotation", "8").containsEntry("waterlogged", "true");
-        listener.placed(b, 90f, false);
+        listener.placed(b, b.getRelative(0, -1, 0), 90f, false);
         assertThat(blocks.stateAt(b).orElseThrow().properties()).containsEntry("rotation", "12");
     }
 
@@ -55,10 +56,10 @@ class SignPlacementMockBukkitTest extends MockServerTest {
     void aCeilingSignHangsPlainBelowASolidBlockAndInAVWithNothingAbove() {
         Block b = put(0, 64, HANGING + "[rotation=0,attached=false,waterlogged=false]");
         b.getRelative(0, 1, 0).setType(Material.STONE);
-        listener.placed(b, 0f, false);
+        listener.placed(b, b.getRelative(0, -1, 0), 0f, false);
         assertThat(blocks.stateAt(b).orElseThrow().properties()).containsEntry("rotation", "8").containsEntry("attached", "false");
         b.getRelative(0, 1, 0).setType(Material.AIR);
-        listener.placed(b, 0f, false);
+        listener.placed(b, b.getRelative(0, -1, 0), 0f, false);
         assertThat(blocks.stateAt(b).orElseThrow().properties()).containsEntry("attached", "true");
     }
 
@@ -66,19 +67,21 @@ class SignPlacementMockBukkitTest extends MockServerTest {
     void belowAHangingSignOnTheSameAxisItHangsPlain() {
         Block above = put(3, 65, WALL_HANGING + "[facing=north,waterlogged=false]");
         Block b = put(3, 64, HANGING + "[rotation=0,attached=false,waterlogged=false]");
-        listener.placed(b, 0f, false);
+        listener.placed(b, b.getRelative(0, -1, 0), 0f, false);
         assertThat(above.getY()).isEqualTo(65);
         assertThat(blocks.stateAt(b).orElseThrow().properties()).containsEntry("attached", "false").containsEntry("rotation", "8");
-        listener.placed(b, 90f, false);
+        listener.placed(b, b.getRelative(0, -1, 0), 90f, false);
         assertThat(blocks.stateAt(b).orElseThrow().properties()).as("across the sign above").containsEntry("attached", "true");
     }
 
     @Test
-    void otherBlocksAreLeftAlone() {
-        Block b = put(0, 64, WALL_HANGING + "[facing=east,waterlogged=false]");
+    void aWallHangingSignTurnsAcrossItsBeam() {
+        Block b = put(0, 64, WALL_HANGING + "[facing=east,waterlogged=true]");
         BlockStateRef before = blocks.stateAt(b).orElseThrow();
-        listener.placed(b, 33f, false);
-        assertThat(blocks.stateAt(b).orElseThrow()).isEqualTo(before);
-        assertThat(List.of(SignPlacementListener.STANDING, SignPlacementListener.HANGING)).hasSize(2);
+        listener.placed(b, b.getRelative(0, -1, 0), 33f, false);
+        assertThat(blocks.stateAt(b).orElseThrow()).as("no hold").isEqualTo(before);
+        beam = "x";
+        listener.placed(b, b.getRelative(0, -1, 0), 33f, false);
+        assertThat(blocks.stateAt(b).orElseThrow().properties()).containsEntry("facing", "north").containsEntry("waterlogged", "true");
     }
 }

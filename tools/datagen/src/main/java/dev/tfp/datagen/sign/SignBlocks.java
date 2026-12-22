@@ -21,6 +21,8 @@ import dev.tfp.datagen.Json;
 import dev.tfp.datagen.OutputTree;
 import dev.tfp.datagen.TfcCheckout;
 import dev.tfp.datagen.Yaml;
+import dev.tfp.datagen.hitbox.HitboxAllocation;
+import dev.tfp.datagen.hitbox.HitboxDemands;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -38,25 +40,34 @@ import java.util.regex.Pattern;
  *
  * <ul>
  *   <li>TFC draws a sign with vanilla's block entity renderer, which a vanilla client cannot do for a custom block (and the
- *       carrier selector bans every sign state for that reason). Each block is hitbox-only on a shared vanilla button state
- *       ({@link #CARRIER_FLOOR} etc., the twins {@code PAR-DECO-02} already draws empty) and shows its board as one item
+ *       carrier selector bans every sign state for that reason). Each block is hitbox-only on a shared vanilla state
+ *       ({@link #carrier}, {@link #CARRIER_WALL}) and shows its board as one item
  *       display of the models of {@link SignModels}, turned by the sign's rotation or facing.</li>
  *   <li>TFC's strength (1.0), wooden sounds, tags (axe, the sign tags), the plain self drop (a wall sign drops its standing
  *       sign, {@code dropsLike}) and names; the items place the wall block on a side face (TFC {@code SignItem},
  *       {@code HangingSignItem}).</li>
- *   <li>Behaviours: the standing sign needs a solid block below ({@code sturdy_base_block}), the wall sign a sturdy block
- *       behind ({@code directional_attached_block}), the ceiling hanging sign a sturdy block above. Placing a standing or a
- *       ceiling hanging sign in the player's facing (rotation 0..15), the wall hanging sign's side beams, the editor and the
- *       text are the sign runtime, PAR-DECO-25.</li>
+ *   <li>Behaviours: the wall sign needs a sturdy block behind ({@code directional_attached_block}). The support of the
+ *       other three, the placement states, the editor and the text are the sign runtime (paper {@code sign} module,
+ *       PAR-DECO-25 and PAR-DECO-28).</li>
  * </ul>
  */
 public final class SignBlocks {
     public static final List<String> KINDS = List.of("sign", "wall_sign", "hanging_sign", "wall_hanging_sign");
-    /** Hitbox-only carriers (vanilla buttons, drawn empty by the wood logic blocks of PAR-DECO-02): floor, ceiling, wall. */
-    public static final String CARRIER_FLOOR = "minecraft:jungle_button[face=floor,facing=north,powered=false]";
-    public static final String CARRIER_CEILING = "minecraft:jungle_button[face=ceiling,facing=%s,powered=false]";
+    /**
+     * The hitbox-only carrier of a wall sign (a vanilla button at the board's centre, drawn empty by the wood logic blocks of
+     * PAR-DECO-02). The free states the selector would take instead are thinner; the other signs use {@link #carrier}.
+     */
     public static final String CARRIER_WALL = "minecraft:jungle_button[face=wall,facing=%s,powered=false]";
     public static final List<String> FACINGS = List.of("north", "east", "south", "west");
+
+    /** PAR-DECO-28: the selector's carrier of a sign outline ({@code HitboxDemands.SIGN_DEMAND_ID}). */
+    static String carrier(String appearance) {
+        HitboxAllocation.Assignment a = HitboxAllocation.agreed(HitboxDemands.SIGN_DEMAND_ID, appearance);
+        if (a.mode() != HitboxAllocation.Mode.HITBOX_ONLY || a.hideTarget() != null) {
+            throw new DatagenException("the sign carrier " + a.state() + " of " + appearance + " is not a plain hitbox-only state");
+        }
+        return a.state();
+    }
 
     static final String PACK = "craftengine/tfp/";
     static final String CONFIG = PACK + "configuration/sign/";
@@ -274,6 +285,7 @@ public final class SignBlocks {
         m.put("hardness", strength);
         m.put("resistance", strength);
         m.put("tags", t);
+        m.put("push_reaction", "block"); // vanilla: a piston cannot move a block with a block entity (the sign's text)
         if (item != null) {
             m.put("item", item);
         }
@@ -371,14 +383,6 @@ public final class SignBlocks {
         return b;
     }
 
-    private static Map<String, Object> sturdy(String direction) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("type", "sturdy_base_block");
-        m.put("direction", direction);
-        m.put("support_types", List.of("full"));
-        return m;
-    }
-
     /** TFC's {@code SIGN}: {@code StandingSignBlock}, 16 rotations, waterloggable, a solid block (or a sign) below. */
     static Map<String, Object> standing(BigDecimal strength, Map<String, List<String>> tags, String path, String wood) {
         Map<String, Object> props = new LinkedHashMap<>();
@@ -387,12 +391,13 @@ public final class SignBlocks {
         Map<String, Object> apps = new LinkedHashMap<>();
         Map<String, Object> vars = new LinkedHashMap<>();
         for (int r = 0; r < 16; r++) {
-            apps.put("r" + r, appearance(CARRIER_FLOOR, renderId("sign/standing/" + wood), rotation(standingYaw(r))));
+            apps.put("r" + r, appearance(carrier(HitboxDemands.SIGN_STANDING), renderId("sign/standing/" + wood),
+                rotation(standingYaw(r))));
             for (boolean wet : new boolean[] {false, true}) {
                 vars.put("rotation=" + r + ",waterlogged=" + wet, variant("r" + r, wet));
             }
         }
-        return block(settings(strength, tags, path, null), List.of(sturdy("down")), selfLoot(id(path)), props, apps, vars);
+        return block(settings(strength, tags, path, null), List.of(), selfLoot(id(path)), props, apps, vars);
     }
 
     /** TFC's {@code WALL_SIGN}: four facings, waterloggable, drops the standing sign. */
@@ -425,14 +430,15 @@ public final class SignBlocks {
             for (boolean attached : new boolean[] {false, true}) {
                 String name = "r" + r + (attached ? "_attached" : "");
                 String shape = attached ? "hanging_v" : "hanging";
-                apps.put(name, appearance(CARRIER_CEILING.formatted("north"), renderId("sign/" + shape + "/" + metal + "/" + wood),
-                    rotation(standingYaw(r))));
+                // off the axes vanilla's outline is a wide column: the x board's carrier stands in for it
+                apps.put(name, appearance(carrier(HitboxDemands.signHanging(r % 8 == 4 ? "z" : "x")),
+                    renderId("sign/" + shape + "/" + metal + "/" + wood), rotation(standingYaw(r))));
                 for (boolean wet : new boolean[] {false, true}) {
                     vars.put("rotation=" + r + ",attached=" + attached + ",waterlogged=" + wet, variant(name, wet));
                 }
             }
         }
-        return block(settings(strength, tags, path, null), List.of(sturdy("up")), selfLoot(self), props, apps, vars);
+        return block(settings(strength, tags, path, null), List.of(), selfLoot(self), props, apps, vars);
     }
 
     /** TFC's wall hanging sign: four facings, waterloggable, drops the hanging sign item. */
@@ -444,8 +450,8 @@ public final class SignBlocks {
         Map<String, Object> apps = new LinkedHashMap<>();
         Map<String, Object> vars = new LinkedHashMap<>();
         for (String f : FACINGS) {
-            apps.put(f, appearance(CARRIER_CEILING.formatted(f), renderId("sign/wall_hanging/" + metal + "/" + wood),
-                rotation(facingYaw(f))));
+            apps.put(f, appearance(carrier(HitboxDemands.signHanging(f.equals("north") || f.equals("south") ? "x" : "z")),
+                renderId("sign/wall_hanging/" + metal + "/" + wood), rotation(facingYaw(f))));
             for (boolean wet : new boolean[] {false, true}) {
                 vars.put("facing=" + f + ",waterlogged=" + wet, variant(f, wet));
             }

@@ -891,6 +891,30 @@
       "from": "AbstractRopeBlock.java (ported)"
     },
     {
+      "key": "tfc:wood/sign",
+      "class": "sign",
+      "kind": "object",
+      "selection": [[4, 0, 4, 12, 16, 12]],
+      "collision": [],
+      "from": "TFCStandingSignBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/hanging_sign[board=x]",
+      "class": "hanging_sign",
+      "kind": "object",
+      "selection": [[1, 0, 7, 15, 10, 9]],
+      "collision": [],
+      "from": "TFCCeilingHangingSignBlock.java (ported)"
+    },
+    {
+      "key": "tfc:wood/hanging_sign[board=z]",
+      "class": "hanging_sign",
+      "kind": "object",
+      "selection": [[7, 0, 1, 9, 10, 15]],
+      "collision": [],
+      "from": "TFCCeilingHangingSignBlock.java (ported)"
+    },
+    {
       "key": "tfc:rock/spike[part=base]",
       "class": "spike",
       "kind": "object",

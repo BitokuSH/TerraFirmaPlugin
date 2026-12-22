@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
 
 /**
  * PAR-DECO-03: the text of a sign (TFC's signs are vanilla {@code SignBlockEntity}s, so this is vanilla's {@code SignText}):
@@ -24,6 +25,8 @@ public final class SignText {
     /** The dye colours (vanilla {@code DyeColor} names); black is the default. */
     public static final List<String> COLORS = Colors.LIST;
     public static final String DEFAULT_COLOR = "black";
+    /** Vanilla {@code ChatFormatting.stripFormatting}. */
+    private static final Pattern FORMATTING = Pattern.compile("(?i)\u00A7[0-9A-FK-OR]");
 
     /** Holder so {@link Side} does not initialise {@code SignText} (whose {@code EMPTY} needs {@code Side.EMPTY}) while it initialises. */
     private static final class Colors {
@@ -105,13 +108,18 @@ public final class SignText {
      * {@link #MAX_LINE_WIDTH} font pixels (whole characters) by {@code width}; missing lines are empty, extra lines dropped.
      */
     public static List<String> sanitize(List<String> raw, ToIntFunction<String> width) {
+        return sanitize(raw, width, MAX_LINE_WIDTH);
+    }
+
+    /** As {@link #sanitize(List, ToIntFunction)} with the sign's own line width; section sign codes are stripped as vanilla does. */
+    public static List<String> sanitize(List<String> raw, ToIntFunction<String> width, int maxWidth) {
         List<String> out = new ArrayList<>(LINES);
         for (int i = 0; i < LINES; i++) {
-            String s = i < raw.size() && raw.get(i) != null ? raw.get(i) : "";
+            String s = i < raw.size() && raw.get(i) != null ? FORMATTING.matcher(raw.get(i)).replaceAll("") : "";
             StringBuilder b = new StringBuilder();
             s.codePoints().filter(c -> c >= 32 && c != 127 && !(c >= 0x80 && c < 0xA0)).forEach(b::appendCodePoint);
             String line = b.toString();
-            while (!line.isEmpty() && width.applyAsInt(line) > MAX_LINE_WIDTH) {
+            while (!line.isEmpty() && width.applyAsInt(line) > maxWidth) {
                 line = line.substring(0, line.offsetByCodePoints(line.length(), -1));
             }
             out.add(line);

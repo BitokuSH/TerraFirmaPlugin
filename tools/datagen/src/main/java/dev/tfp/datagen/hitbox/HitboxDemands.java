@@ -1185,6 +1185,12 @@ public final class HitboxDemands {
         // PAR-DECO-29: the outline of every dyed buoy, hitbox-only (the look is the item display).
         d.add(new Demand(BUOY_DEMAND_ID, POTTED_APPEARANCE, TfcShapes.BUOY_KEY, 0, HitboxAllocation.TRANSPARENT, true,
             BUOY_WEIGHT));
+        // PAR-DECO-28: the sign outlines, hitbox-only (the look is the board's item display); shared by every wood and metal.
+        d.add(new Demand(SIGN_DEMAND_ID, SIGN_STANDING, TfcShapes.SIGN_KEY, 0, HitboxAllocation.TRANSPARENT, true, SIGN_WEIGHT));
+        for (String board : List.of("x", "z")) {
+            d.add(new Demand(SIGN_DEMAND_ID, signHanging(board), TfcShapes.hangingSignKey(board), 0,
+                HitboxAllocation.TRANSPARENT, true, SIGN_WEIGHT));
+        }
         for (boolean tip : new boolean[] {false, true}) {
             for (boolean snow : new boolean[] {false, true}) {
                 d.add(new Demand(KRUMMHOLZ_DEMAND_ID, krummholzAppearance(tip, snow), TfcShapes.krummholzKey(tip, snow), 0,
@@ -2012,6 +2018,17 @@ public final class HitboxDemands {
     static final int BUOY_WEIGHT = -121;
     public static final String CAKE_ID = "tfp:cake";
     public static final int CAKE_BITES = 6;
+
+    /** PAR-DECO-28: the signs, served after every other demand so that no earlier carrier moves. */
+    public static final String SIGN_DEMAND_ID = "tfp:wood/sign";
+    static final int SIGN_WEIGHT = -130;
+
+    public static final String SIGN_STANDING = "standing";
+
+    /** The demand appearance of a hanging sign whose board lies along {@code board} ("x" or "z"). */
+    public static String signHanging(String board) {
+        return "hanging_" + board;
+    }
 
     /** The demand appearance of a krummholz outline. */
     public static String krummholzAppearance(boolean tip, boolean snow) {
