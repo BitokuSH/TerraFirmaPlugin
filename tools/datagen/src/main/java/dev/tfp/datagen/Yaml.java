@@ -33,7 +33,7 @@ public final class Yaml {
     }
 
     private static void map(StringBuilder sb, Map<?, ?> m, int indent) {
-        for (Map.Entry<?, ?> e : m.entrySet()) {
+        for (Map.Entry<?, ?> e : entries(m)) {
             pad(sb, indent).append(scalar(String.valueOf(e.getKey()))).append(':');
             value(sb, e.getValue(), indent);
         }
@@ -64,7 +64,7 @@ public final class Yaml {
             pad(sb, indent).append('-');
             if (item instanceof Map<?, ?> m && !m.isEmpty()) {
                 boolean first = true;
-                for (Map.Entry<?, ?> e : m.entrySet()) {
+                for (Map.Entry<?, ?> e : entries(m)) {
                     if (first) {
                         sb.append(' ');
                         first = false;
@@ -81,6 +81,17 @@ public final class Yaml {
                 value(sb, item, indent);
             }
         }
+    }
+
+    /** {@code Map.of} and {@code HashMap} iterate in an order that can change between runs: sort those by key. */
+    private static Iterable<? extends Map.Entry<?, ?>> entries(Map<?, ?> m) {
+        boolean unordered = m.getClass() == java.util.HashMap.class
+            || m.getClass().getName().startsWith("java.util.ImmutableCollections$");
+        if (!unordered) {
+            return m.entrySet();
+        }
+        return m.entrySet().stream()
+            .sorted(java.util.Comparator.comparing((Map.Entry<?, ?> e) -> String.valueOf(e.getKey()))).toList();
     }
 
     static String scalar(Object v) {
