@@ -124,6 +124,8 @@ public class FireboxCrucibleCase implements SelfTestCase {
                 return null;
             });
             Site site = new Site(tfp, devices, firebox, blocks, world, cx, cz);
+            // the self-test server is empty, which stops the calendar (enableTimeStopWhenServerEmpty): nothing would burn
+            boolean ranWhenEmpty = tfp.calendar().setRunWhenEmpty(true);
             try {
                 site.on(() -> {
                     List<String> log = new ArrayList<>();
@@ -135,6 +137,7 @@ public class FireboxCrucibleCase implements SelfTestCase {
                 });
                 return script(site);
             } finally {
+                tfp.calendar().setRunWhenEmpty(ranWhenEmpty);
                 site.restore();
                 OnThread.global(tfp.scheduler(), STEP, () -> {
                     world.setChunkForceLoaded(cx, cz, false);
@@ -340,8 +343,8 @@ public class FireboxCrucibleCase implements SelfTestCase {
         float[] heat = {0f};
         check(OnThread.poll(STEP, () -> FIRED.equals(held(site, vessel, heat))), needed + " ticks later the slot holds "
             + held(site, vessel, heat) + " at " + heat[0] + " C");
-        check(heat[0] >= 1399f, "the vessel is at " + heat[0] + " C");
-        log.add("+" + needed + " + 1500 ticks: " + FIRED + " at " + heat[0] + " C");
+        // the heating recipe needs 1399 C, so firing proves the heat; the fired vessel itself has no TFC item heat and is cold
+        log.add("+" + needed + " + 1500 ticks: " + FIRED);
         return String.join("; ", log);
     }
 

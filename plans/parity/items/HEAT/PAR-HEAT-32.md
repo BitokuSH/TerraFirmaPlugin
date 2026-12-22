@@ -36,7 +36,6 @@ files_owned:
   - "paper/src/test/java/dev/tfp/paper/firepit/world/FirepitWorldRulesMockBukkitTest.java"
 ui: true
 in_game_steps:
-  - "Run the self-tests firebox.crucible and firebox.kiln (:itest:runSelfTest) on Paper and Folia; both must pass"
   - "Bot runs /tfp debug place tfp:firebox[lit=false], then places a tfp:crucible on top; right-click 4 coal into the firebox and light it with a firestarter; /tfp debug crucible Bot info while looking at the crucible, twice 10 s apart: the temperature climbs; /tfp time add ticks 1500: about 1415 C; screenshot the firebox screen and the crucible screen (/tfp debug crucible Bot open)"
   - "Build a closed 3 x 3 x 3 chamber (inside) of tfp:fire_bricks over a firebox, with tfp:ceramic/unfired_vessel placed inside (hold right-click for 1 s); 8 coal, light it, close the chamber; within 200 ticks the firebox screen's status reads 'Heating 27 blocks in ...'; /tfp time add ticks <the time shown in ticks + 1500>; within 200 ticks the vessels are fired (tfp:ceramic/vessel); open a wall and screenshot"
   - "Bot steps onto a lit firebox in survival and adventure: 1 hot-floor damage per hurt cooldown; creative and spectator: none"
@@ -53,9 +52,11 @@ plan:
   - "files_owned widened as area owner for the wiring: the kiln runs in core/firebox, the comparator in paper/device and the CraftEngine device behaviour, the run hand-over (HeatConsumers, charcoal forge, crucible), the hot floor in paper/firepit/world, the service line, the self-test list and its test."
   - "Finding: TFC's CrucibleBlockEntity.setTemperature at the pinned commit does set the temperature (and the stability window) when the new one is not lower; CrucibleTemperature.setTemperature already matches, so the re-check asked for above needs no change."
   - "Finding (by reading the code): the crucible caught itself up to now on the first of several heat runs, so later runs of one catch-up (after a calendar jump) were lost; HeatConsumers.Consumer now takes all runs of a catch-up in one call."
-  - "Finding: the kiln's interior test read Block.getType().isOccluding(), and CraftEngine reports an occluding stand-in material for its blocks, so placed items would have closed the chamber; it now reads the block data. Not yet confirmed on a server."
+  - "Finding: the kiln's interior test read Block.getType().isOccluding(), and CraftEngine reports an occluding stand-in material for its blocks, so placed items would have closed the chamber; it now reads the block data. Confirmed by firebox.kiln: 27 blocks with a placed item inside."
   - "Pending in-game check (container cannot run client)"
-  - "Done: kiln heating, crucible hookup, hot floor, comparator and hoppers, lazily; tests core KilnItemHeatTest 9, paper FireboxKilnMockBukkitTest 7 + DeviceComparatorTest 1 + a firebox case in FirepitWorldRulesMockBukkitTest; itest FireboxCrucibleCase (firebox.crucible, firebox.kiln) is written and compiled, NOT run on a server; divergences in the ledger; no verification evidence yet."
+  - "Done: kiln heating, crucible hookup, hot floor, comparator and hoppers, lazily; tests core KilnItemHeatTest 9, paper FireboxKilnMockBukkitTest 7 + DeviceComparatorTest 1 + a firebox case in FirepitWorldRulesMockBukkitTest; itest FireboxCrucibleCase (firebox.crucible, firebox.kiln) passes on Paper and Folia 1.21.11 (2026-12-22); divergences in the ledger; no screenshots yet."
+  - "Self-test fix: the first server run failed in the test, not the runtime: an empty server stops the calendar (enableTimeStopWhenServerEmpty), so nothing burned; the case now sets CalendarService.setRunWhenEmpty and restores it. It also expected a hot fired vessel, but TFC gives ceramic/vessel no item heat."
+  - "A fresh run directory needs runSelfTest twice: the first start only raises CraftEngine's block.serverside-blocks, and tfp:firebox loads after the restart."
 tests:
   - "itest: FireboxCrucibleCase; paper: kiln heating of placed items (MockBukkit)"
 ---
