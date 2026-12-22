@@ -405,7 +405,7 @@ class ConfigCodecTest {
     @Test
     void placedItemsIsAKnownTopLevelKey() {
         ConfigCodec.Parsed p = ConfigCodec.parse(Map.of("placed-items", Map.of("enabled", true, "gesture", "both"),
-                "pit-kiln", Map.of("ticks", 7200)));
+                "pit-kiln", Map.of("ticks", 7200), "torch", Map.of("torch-ticks", -1)));
         assertThat(p.warnings()).noneMatch(w -> w.contains("unknown key"));
         assertThat(p.config()).isEqualTo(TfpConfig.DEFAULTS);
         assertThat(ConfigCodec.parse(Map.of("placed-itemz", Map.of())).warnings())

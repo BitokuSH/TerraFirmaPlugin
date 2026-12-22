@@ -158,6 +158,12 @@ pit-kiln:
   ticks: 7200
   temperature: 1400
 
+# Torches (TFC server config torchTicks; PAR-HEAT-22). Restart to apply.
+# torch-ticks: how many ticks a lit torch burns before it goes out (TFC default 86400, 72 minutes; -1 never burns out).
+#   Torches run on the calendar, so time while their chunk is unloaded counts.
+torch:
+  torch-ticks: 86400
+
 # Placed items (TFC server config enablePlacingItems; PAR-POT-01). Vanilla clients have no placing key binding, so the
 # gesture replaces TFC's V key. Apply changes with /tfp reload config.
 # enabled: false turns placing items on the ground off (existing placed items stay and can be taken back).

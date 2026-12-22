@@ -25,6 +25,8 @@ import dev.tfp.paper.module.ModuleContext;
 import dev.tfp.paper.pipeline.CommitBudget;
 import dev.tfp.paper.scheduler.Scheduler;
 import dev.tfp.paper.tags.Tags;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +35,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntSupplier;
+import java.util.logging.Logger;
 import org.bukkit.Chunk;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Item;
 import org.bukkit.inventory.ItemStack;
 
@@ -53,8 +58,26 @@ public final class TorchModule implements FeatureModule {
     public static final String ID = "torch";
     /** TFC {@code TFCTags.Items.CAN_BE_LIT_ON_TORCH} ({@code #c:rods/wooden}). */
     public static final String CAN_BE_LIT_ON_TORCH = "tfc:can_be_lit_on_torch";
-    /** TFC {@code torchTicks} default (not configurable yet: the config key is blocked, see PAR-HEAT-22 and the ledger). */
+    /** TFC {@code torchTicks} default; the config key {@value #TORCH_TICKS_KEY} overrides it. */
     public static final int TORCH_TICKS = LightSourceRules.DEFAULT_TORCH_TICKS;
+    /** Config key (TFC ServerConfig {@code torchTicks}): {@code -1} never burns out, otherwise 0 or more ticks. */
+    public static final String TORCH_TICKS_KEY = "torch.torch-ticks";
+
+    /** The configured burn time: TFC's range is {@code -1..Integer.MAX_VALUE}; anything else warns and uses the default. */
+    static int torchTicks(YamlConfiguration yaml, Logger logger) {
+        long value = yaml.getLong(TORCH_TICKS_KEY, TORCH_TICKS);
+        if (value < -1 || value > Integer.MAX_VALUE) {
+            logger.warning(TORCH_TICKS_KEY + ": " + value + " is outside -1.." + Integer.MAX_VALUE + "; using "
+                + TORCH_TICKS);
+            return TORCH_TICKS;
+        }
+        return (int) value;
+    }
+
+    static YamlConfiguration yaml(Path file) {
+        return file == null || !Files.isRegularFile(file) ? new YamlConfiguration()
+            : YamlConfiguration.loadConfiguration(file.toFile());
+    }
 
     private volatile Scheduler.TaskHandle skipTask;
 
@@ -68,15 +91,17 @@ public final class TorchModule implements FeatureModule {
         DeviceService devices = context.services().require(DeviceService.class);
         Tags tags = context.services().require(Tags.class);
         CustomBlocks blocks = context.integrations().customBlocks();
+        int configured = torchTicks(yaml(context.config().file()), context.logger());
+        IntSupplier torchTicks = () -> configured;
         AtomicReference<TorchService> ref = new AtomicReference<>();
         PaperTorchEffects effects = new PaperTorchEffects(context.scheduler(), ref::get);
-        TorchDevice device = new TorchDevice(new TorchDevice.Services(() -> TORCH_TICKS,
+        TorchDevice device = new TorchDevice(new TorchDevice.Services(torchTicks,
             stack -> tags.is(stack, CAN_BE_LIT_ON_TORCH),
             () -> context.integrations().customItems().create(TorchListener.TORCH_ITEM, 1).orElse(ItemStack.empty()),
             effects));
         device.kinds().forEach(devices::register);
         TorchService service = new TorchService(blocks, devices, device, () -> context.clock().get().playerTicks(),
-            () -> TORCH_TICKS, context::regions, context.scheduler().cpuExecutor(),
+            torchTicks, context::regions, context.scheduler().cpuExecutor(),
             new CommitBudget(TorchService.BUDGET_NANOS, System::nanoTime));
         ref.set(service);
         context.services().provide(TorchService.class, service);
