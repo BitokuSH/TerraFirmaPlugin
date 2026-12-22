@@ -100,7 +100,7 @@ public final class BlockCoverage {
         Owner.of("(alabaster/(raw|bricks|polished)(/[a-z_]+)?|mud_bricks/[a-z]+)_(slab|stairs|wall)|wattle(/.+)?", "PAR-DECO-19",
             "stairs, slabs and walls of alabaster and mud bricks, wattle and daub (the cubes, fire bricks and aggregate are PAR-DECO-07, emitted)"),
         Owner.of("thatch", "PAR-POT-08", "thatch block (slows movement)"),
-        Owner.of("thatch_bed", "PAR-DECO-14", "thatch bed"),
+        Owner.of("thatch_bed", "PAR-DECO-34", "thatch bed"),
         Owner.of("wood/planks/palm_mosaic_(stairs|slab)|tree_roots|light", "PAR-DECO-30",
             "palm mosaic stairs and slabs, tree roots, light block (the golden bamboo block is PAR-DECO-23, emitted; the crates and the palm mosaic cube are PAR-DECO-12, emitted)"),
         Owner.of("cake|buoy/.+", "PAR-DECO-29", "cake and buoys (the crates are PAR-DECO-12 cubes; their storage is PAR-DECO-29)"),

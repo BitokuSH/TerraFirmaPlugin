@@ -2,7 +2,7 @@
 id: PAR-DECO-14
 title: "Thatch bed: sleeping and spawn setting"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-POT-08]
 size: S
@@ -31,6 +31,11 @@ done_criteria:
 ---
 
 # PAR-DECO-14: Thatch bed: sleeping and spawn setting
-> Claimed: DECO A session, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
+
+Scope note: the pure rules shipped (`dev.tfp.core.bed.ThatchBedRules`: the right click decision tree, the after-sleep spawn handling, the hide interaction's head direction order). The bed block (two parts, vanilla bed carrier with TFC's look), its block entity and the Paper listeners moved to PAR-DECO-34.
+
+Pending in-game check (container cannot run client).
+
+Done: `ThatchBedRules` (+ `Config` with TFC's three `thatchBed` defaults), `ThatchBedRulesTest` (6); ledger row; BlockCoverage owner moved to PAR-DECO-34.
