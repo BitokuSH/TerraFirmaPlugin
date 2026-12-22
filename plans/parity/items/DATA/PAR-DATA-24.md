@@ -33,4 +33,6 @@ done_criteria:
 
 # PAR-DATA-24: Advancement triggers left from PAR-DATA-23
 
+> Claimed: session_011osUp8QofwXcmMzcSPjmks (parity worker), 2026-12-22
+
 Follow-up created by PAR-DATA-23. Follow `plans/parity/PROTOCOL.md`.
