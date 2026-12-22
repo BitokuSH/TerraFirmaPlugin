@@ -38,7 +38,7 @@ done_criteria:
 
 # PAR-WORLD-67: Surface flood-fill lakes
 
-> Claimed: session_011osUp5nmwNAYj7g53gEDAm, 2026-11-25
+> Claimed: session_011osUp9CuLKpT6NwVmGgF2S, 2026-12-22 (took over the stale 2026-11-25 claim)
 
 > see_not_parity: NP-WORLD-01 (plans/parity/NOT-PARITY.md): build the listed substitute for those parts, not TFC's exact behaviour.
 
