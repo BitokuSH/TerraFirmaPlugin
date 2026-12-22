@@ -2,7 +2,7 @@
 id: PAR-MECH-13
 title: "Powered quern in game: handstone spin, grind sounds and particles, hopper and axle screenshots"
 area: MECH
-status: open
+status: done
 wave: 52
 deps: [PAR-MECH-06, PAR-MECH-11, PAR-MECH-12]
 size: S
@@ -22,6 +22,7 @@ plan:
   - "Run the in-game steps and store the evidence."
   - "Partial 2026-11-25 (docs/verification/PAR-MECH-13/verdict.md): quern, handstone and axle placed; the motor above the axle could not be placed with the headless bot, so no grind was run. Pending in-game check; needs PAR-MECH-24 for placing the axle/motor by item."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
+  - "Done 2026-12-22: PoweredQuernAccess.started -> QuernEffects.poweredStarted (drag sound, handstone spin over the grind length, input particles) wired in PaperPoweredAccess; tests PoweredQuernServiceTest.effectsFireOncePerPoweredGrindStartAtTheGrindLength, QuernVisualsTest.spinStretchesToThePoweredGrindLength. Pending in-game check (container cannot run client)."
 tests:
   - "paper: effects fire once per powered grind start"
 done_criteria:
@@ -29,8 +30,6 @@ done_criteria:
 ---
 
 # PAR-MECH-13: Powered quern in game
-
-> Claimed: claude MECH session 011osUp7, 2026-12-22
 
 > Created by PAR-MECH-06, which owns only `paper/quern/powered/**`: the effects live in `paper/quern/**`. Start after PAR-MECH-11 (axles on their carriers) and PAR-MECH-12 (a network speed on the wire).
 

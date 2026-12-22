@@ -54,4 +54,11 @@ class QuernVisualsTest {
         assertThat(QuernVisuals.angle(90)).isZero();
         assertThat(QuernVisuals.angle(500)).isZero();
     }
+
+    @Test
+    void spinStretchesToThePoweredGrindLength() {
+        List<QuernVisuals.Step> steps = QuernVisuals.spin(40);
+        assertThat(steps.stream().mapToInt(QuernVisuals.Step::duration).sum()).isEqualTo(40);
+        assertThat(steps.getLast().angle()).isZero();
+    }
 }

@@ -38,9 +38,12 @@ final class PaperPoweredAccess implements PoweredQuernAccess {
     private final Recipes recipes;
     private final PoweredQuernIndex index;
     private final Function<java.util.UUID, World> worlds;
+    private final dev.tfp.paper.quern.QuernEffects effects;
 
     PaperPoweredAccess(Scheduler scheduler, DeviceService devices, CustomBlocks blocks, RotationService networks, Recipes recipes,
-            PoweredQuernIndex index, Function<java.util.UUID, World> worlds) {
+            PoweredQuernIndex index, Function<java.util.UUID, World> worlds,
+            dev.tfp.paper.quern.QuernEffects effects) {
+        this.effects = effects;
         this.scheduler = scheduler;
         this.devices = devices;
         this.blocks = blocks;
@@ -112,6 +115,20 @@ final class PaperPoweredAccess implements PoweredQuernAccess {
         if (block.isPresent() && kind.isPresent()) {
             devices.edit(block.get(), kind.get(), (record, now) -> record.withState(new QuernState(PoweredQuern.startFor(finishTick))));
         }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void started(Key key, int ticks) {
+        Optional<Block> block = block(key);
+        Optional<DeviceKind<QuernState>> kind = kind();
+        if (block.isEmpty() || kind.isEmpty() || effects == null) {
+            return;
+        }
+        devices.inspect(block.get()).filter(at -> QuernDevice.ID.equals(at.kindId())).flatMap(at -> at.record()).ifPresent(r -> {
+            DeviceInventory<QuernState> inv = new DeviceInventory<>(kind.get(), (DeviceRecord<QuernState>) r, devices.stacks());
+            effects.poweredStarted(block.get(), inv.get(QuernDevice.SLOT_INPUT), ticks);
+        });
     }
 
     @Override

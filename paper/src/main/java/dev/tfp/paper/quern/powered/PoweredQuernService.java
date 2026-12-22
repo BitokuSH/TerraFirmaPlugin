@@ -175,6 +175,7 @@ public final class PoweredQuernService {
         }
         long finish = start + ticks;
         access.setFinish(key, finish);
+        access.started(key, ticks);
         w.plan(PoweredQuern.GRIND_UNITS, start, PoweredQuern.rate(networkSpeed));
         return true;
     }

@@ -31,6 +31,7 @@ class PoweredQuernServiceTest {
         Optional<Float> speed = Optional.empty();
         boolean tracked;
         int settles;
+        final java.util.List<Integer> effects = new java.util.ArrayList<>();
         int setFinishes;
         private long seq;
         private final PriorityQueue<long[]> order = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));
@@ -76,6 +77,11 @@ class PoweredQuernServiceTest {
         }
 
         @Override
+        public void started(Key key, int ticks) {
+            effects.add(ticks);
+        }
+
+        @Override
         public void track(Key key) {
             tracked = true;
         }
@@ -113,6 +119,17 @@ class PoweredQuernServiceTest {
         world.advanceTo(1L + 3L * ticks + PoweredQuern.CHECK_PERIOD);
         assertThat(world.output).isEqualTo(3);
         assertThat(world.input).isEqualTo(2);
+    }
+
+    @Test
+    void effectsFireOncePerPoweredGrindStartAtTheGrindLength() {
+        world.input = 3;
+        world.speed = Optional.of(RPM30);
+        service.watch(KEY);
+        int ticks = PoweredQuern.grindTicks(RPM30);
+        world.advanceTo(1L + 2L * ticks + 2);
+        // two grinds started (the third starts at 1 + 2 * ticks), none repeated by the 10-tick looks in between
+        assertThat(world.effects).containsExactly(ticks, ticks, ticks);
     }
 
     @Test

@@ -39,6 +39,13 @@ public interface QuernEffects {
      */
     void spin(Block block);
 
+    /**
+     * A powered grind of {@code ticks} ticks started (PAR-MECH-13): TFC's drag sound, the handstone turning through the grind
+     * and the input's particles. Unlike {@link #spin} it does not call the device back: the powered service owns the finish.
+     */
+    default void poweredStarted(Block block, ItemStack input, int ticks) {
+    }
+
     /** Calls the device back in {@code ticks} ticks (the grind is not due yet). */
     void finishAt(Block block, long ticks);
 

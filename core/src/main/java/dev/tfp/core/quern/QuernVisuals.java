@@ -60,8 +60,13 @@ public final class QuernVisuals {
      * turning a quarter turn further in TFC's direction (decreasing angle about +y), the last one back at 0.
      */
     public static List<Step> spin() {
+        return spin(QuernRules.TICKS_PER_GRIND);
+    }
+
+    /** {@link #spin()} stretched to a grind of {@code total} ticks (a powered grind runs at the network's speed). */
+    public static List<Step> spin(int total) {
         List<Step> steps = new ArrayList<>(SPIN_STEPS);
-        int total = QuernRules.TICKS_PER_GRIND;
+        total = Math.max(SPIN_STEPS, total);
         for (int k = 0; k < SPIN_STEPS; k++) {
             int start = Math.round((float) k * total / SPIN_STEPS);
             int end = Math.round((float) (k + 1) * total / SPIN_STEPS);

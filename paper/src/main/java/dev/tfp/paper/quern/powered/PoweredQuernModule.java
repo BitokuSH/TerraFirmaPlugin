@@ -44,7 +44,8 @@ public final class PoweredQuernModule implements FeatureModule {
         CustomBlocks blocks = context.integrations().customBlocks();
         PoweredQuernIndex index = new PoweredQuernIndex(context.chunkData());
         PaperPoweredAccess access = new PaperPoweredAccess(context.scheduler(), devices, blocks, networks.get(), recipes, index,
-            uid -> context.plugin().getServer().getWorld(uid));
+            uid -> context.plugin().getServer().getWorld(uid),
+            context.services().get(dev.tfp.paper.quern.QuernEffects.class).orElse(null));
         PoweredQuernService service = new PoweredQuernService(access, context.logger());
         // any access to a quern (a click, a neighbour update such as an axle placed above, a hopper-side update) looks at it
         devices.hook(QuernDevice.ID, new DeviceService.AccessHook() {

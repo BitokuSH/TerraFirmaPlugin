@@ -51,6 +51,13 @@ public interface PoweredQuernAccess {
     /** Region: stores a grind that finishes at {@code finishTick} (a start, or a re-plan of the running one). */
     void setFinish(Key key, long finishTick);
 
+    /**
+     * Region: a powered grind of {@code ticks} ticks was just stored (PAR-MECH-13): the drag sound, the handstone's spin and the
+     * input particles, as TFC's {@code startGrinding}. No effects by default (tests).
+     */
+    default void started(Key key, int ticks) {
+    }
+
     /** Runs {@code task} on the quern's region thread after {@code delayTicks} (at least 1). */
     void later(Key key, long delayTicks, Runnable task);
 

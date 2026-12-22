@@ -47,6 +47,7 @@ public final class QuernModule implements FeatureModule {
             .orElse(ItemStack::isSimilar);
         PaperQuernEffects effects = new PaperQuernEffects(context.scheduler(), context.integrations().customBlocks(),
             () -> context.integrations().blockVisuals(), devices::neighbourChanged);
+        context.services().provide(QuernEffects.class, effects);
         devices.register(QuernDevice.kind(new QuernDevice.Services(stack -> recipe(recipes, stack),
             stack -> tags.is(stack, QuernDevice.HANDSTONES), merge, FoodStacks::mergeInto, effects)));
     }

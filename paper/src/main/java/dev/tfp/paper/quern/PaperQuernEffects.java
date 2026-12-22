@@ -206,11 +206,23 @@ public final class PaperQuernEffects implements QuernEffects {
     }
 
     @Override
+    public void poweredStarted(Block block, ItemStack input, int ticks) {
+        started(block, input);
+        turn(block, ticks);
+    }
+
+    @Override
     public void spin(Block block) {
+        turn(block, QuernRules.TICKS_PER_GRIND);
+        finishAt(block, QuernRules.TICKS_PER_GRIND);
+    }
+
+    /** The handstone's steps over {@code ticks} ticks, with the input's particles at each step. */
+    private void turn(Block block, int ticks) {
         World world = block.getWorld();
         int cx = block.getX() >> 4;
         int cz = block.getZ() >> 4;
-        for (QuernVisuals.Step step : QuernVisuals.spin()) {
+        for (QuernVisuals.Step step : QuernVisuals.spin(ticks)) {
             scheduler.regionDelayed(world, cx, cz, Math.max(1, step.delay()), () -> {
                 for (ItemDisplay d : displays(block, Part.HANDSTONE)) {
                     d.setInterpolationDelay(0);
@@ -223,7 +235,6 @@ public final class PaperQuernEffects implements QuernEffects {
                 }
             });
         }
-        finishAt(block, QuernRules.TICKS_PER_GRIND);
     }
 
     @Override
