@@ -2,7 +2,7 @@
 id: PAR-REL-07
 title: "Performance audit with 50 bots"
 area: REL
-status: open
+status: blocked
 wave: 54
 deps: [PAR-REL-04, PAR-REL-05, PAR-REL-06]
 size: M
@@ -14,6 +14,7 @@ files_owned:
 ui: false
 in_game_steps: []
 plan:
+  - "BLOCKED (2026-12-22): dep PAR-REL-06 (blocked: needs a husbandry run and a 200-animal load test) is not done; also needs 50 bots on a full server, Paper and Folia."
   - "Scripted load (50 bots, pre-generated world, animals) on Paper and Folia, spark profiles, PRD budgets (<= 2 ms/tick share)."
 tests:
   - "profiles committed"

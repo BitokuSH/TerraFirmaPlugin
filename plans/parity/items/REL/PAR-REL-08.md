@@ -2,7 +2,7 @@
 id: PAR-REL-08
 title: "Full playthrough and visual QA"
 area: REL
-status: open
+status: blocked
 wave: 55
 deps: [PAR-REL-07]
 size: M
@@ -15,6 +15,7 @@ ui: true
 in_game_steps:
   - "Owner playthrough; screenshots per checklist row"
 plan:
+  - "BLOCKED (2026-12-22): dep PAR-REL-07 is blocked; the item is a human playthrough on 1.21.11 and 26.x."
   - "Human playthrough stone -> steel -> husbandry on 1.21.11 and 26.x; visual checklist per family; Bedrock/Geyser decision applied."
 tests:
   - "checklists"

@@ -476,9 +476,9 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-REL-11 | Design docs and skills kept current | REL | 53 | done |
 | PAR-REL-13 | Metal run self-test: pig iron from a real blast furnace | REL | 54 | open |
 | PAR-DATA-15 | TFC's ten creative tabs as CraftEngine item browser categories, in TFC's order with TFC's icons and names | DATA | 53 | blocked |
-| PAR-REL-07 | Performance audit with 50 bots | REL | 54 | open |
+| PAR-REL-07 | Performance audit with 50 bots | REL | 54 | blocked |
 | PAR-FAUNA-26 | Animal AI under load: livestock avoid and prey flee sensing within the tick budget; prey moveTo on Folia | FAUNA | 54 | blocked |
-| PAR-REL-08 | Full playthrough and visual QA | REL | 55 | open |
+| PAR-REL-08 | Full playthrough and visual QA | REL | 55 | blocked |
 | PAR-REL-09 | Release packaging | REL | 56 | blocked |
 | PAR-FARM-14 | Stationary berry bush blocks: CraftEngine states, models, hitbox carriers, loot, worldgen placement | FARM | 30 | done |
 | PAR-FARM-18 | Worldgen placement of stationary berry bushes | FARM | 31 | done |
