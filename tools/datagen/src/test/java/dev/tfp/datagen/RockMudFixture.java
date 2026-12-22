@@ -70,6 +70,16 @@ final class RockMudFixture {
             for (String shape : MudFamilies.SHAPES) {
                 writeBlock(root, MudFamilies.path(s.toLowerCase(java.util.Locale.ROOT), shape));
             }
+            if (withMudBricks) {
+                // the asset pipeline emits the full mud bricks block (PAR-DECO-07), which needs its loot table
+                String path = MudFamilies.path(s.toLowerCase(java.util.Locale.ROOT), "full");
+                Fixture.write(root, TfcCheckout.MAIN + "data/tfc/loot_table/blocks/" + path + ".json",
+                    "{\"type\":\"minecraft:block\",\"pools\":[{\"name\":\"loot_pool\",\"rolls\":1,\"entries\":["
+                        + "{\"type\":\"minecraft:item\",\"name\":\"tfc:" + path + "\"}],"
+                        + "\"conditions\":[{\"condition\":\"minecraft:survives_explosion\"}]}]}");
+                Fixture.write(root, TfcCheckout.ASSETS + "models/item/" + path + ".json",
+                    "{\"parent\": \"tfc:block/" + path + "\"}");
+            }
         }
     }
 

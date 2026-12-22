@@ -36,7 +36,7 @@ public final class VolcanicRockBlocks {
 
     /** Whether the checkout has TFC's magma blockstates (the small fixture checkouts of the tests do not). */
     public static boolean available(TfcCheckout tfc) {
-        return tfc.isDirectory(TFC_MAGMA);
+        return tfc.exists(TFC_MAGMA + "rhyolite.json");
     }
 
     /** The igneous rocks of {@link PlaceholderRocks} (extrusive and intrusive), in index order: the rocks with a magma block. */
