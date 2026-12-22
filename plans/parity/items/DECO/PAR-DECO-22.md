@@ -30,4 +30,6 @@ done_criteria:
 
 # PAR-DECO-22: Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06)
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.

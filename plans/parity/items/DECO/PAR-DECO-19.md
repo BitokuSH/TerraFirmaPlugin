@@ -29,4 +29,6 @@ done_criteria:
 
 # PAR-DECO-19: Alabaster and mud brick stairs, slabs and walls; wattle and daub
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.

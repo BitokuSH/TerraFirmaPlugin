@@ -26,4 +26,6 @@ done_criteria:
 
 # PAR-DECO-18: Sandstone stairs, slabs and walls and the calcite spike
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
