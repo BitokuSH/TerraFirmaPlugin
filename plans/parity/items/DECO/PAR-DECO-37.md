@@ -30,4 +30,6 @@ done_criteria:
 
 # PAR-DECO-37: Chest extras, third part (follow-up of PAR-DECO-27)
 
+> Claimed: DECO B session, 2026-12-22
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
