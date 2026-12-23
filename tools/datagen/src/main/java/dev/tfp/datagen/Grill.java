@@ -41,8 +41,8 @@ import java.util.TreeMap;
  * level. {@link Firepit#checkMultipart} checks that every state matches a part and that only {@code lit} and {@code axis}
  * are named. PAR-HEAT-24: a carrier state takes one model, so {@link #models} merges the parts of each lit value into one
  * model ({@code tfp:block/grill_lit}, {@code tfp:block/grill_unlit}: the elements of both, the textures of both, the
- * grill's particle). No free vanilla state scores 0.5 or more for TFC's grill outline with a model (the grill's old
- * vanilla-look carrier {@code snow[layers=5]} has no free hide target), so the selector gives every (lit, axis) appearance
+ * grill's particle). No free vanilla state scores 0.5 or more for TFC's grill outline with a model (snow layers are for
+ * layer piles only, PAR-INFRA-51), so the selector gives every (lit, axis) appearance
  * a hitbox-only carrier, drawn empty, and the look is an {@code entity_renderer} item display of the merged model
  * ({@link #spec}), turned for axis z as the blockstate does. The entry carries TFC's settings, loot (wood ash and
  * {@code tfp:wrought_iron_grill}) and lit light.

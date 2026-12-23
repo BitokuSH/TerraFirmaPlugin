@@ -55,9 +55,10 @@ class HitboxCarrierTest {
     @Test
     void representativeStateOfEveryShapeClass() {
         pin("tfc:rock/raw", "auto_state:solid", 1, 1);
-        // PAR-METAL-07's carrier, re-derived: the outline is exact, vanilla snow collides one layer (2 px) lower.
-        pin("tfc:charcoal_forge", "minecraft:snow[layers=7]", 1, 12.0 / 14);
-        assertThat(select("tfc:charcoal_forge", VersionFamily.V1_21).chosen().hideTarget()).isEqualTo("minecraft:snow[layers=8]");
+        // PAR-INFRA-51: a held snow layer makes the client stack snow[layers=7] (PAR-METAL-07's carrier, exact outline), so the
+        // forge takes the 15 px farmland (dirt_path, the same shape, would be tilled by a hoe).
+        pin("tfc:charcoal_forge", "minecraft:farmland[moisture=0]", 14.0 / 15, 14.0 / 15);
+        assertThat(select("tfc:charcoal_forge", VersionFamily.V1_21).chosen().hideTarget()).isNull();
         for (int n = 2; n <= 7; n++) {
             pin("tfc:charcoal_pile[layers=" + n + "]", "minecraft:snow[layers=" + n + "]", 1, 1);
         }
@@ -70,7 +71,7 @@ class HitboxCarrierTest {
             .startsWith("reserved").contains("mud surface");
         assertThat(select("tfc:charcoal_pile[layers=8]", VersionFamily.V1_21).chosen().hideTarget()).isEqualTo("minecraft:snow[layers=7]");
         pin("tfc:firepit", "minecraft:daylight_detector[inverted=false,power=0]", 1088.0 / 1536, 1088.0 / 1536);
-        pin("tfc:grill", "minecraft:snow[layers=5]", 1664.0 / 2704, 1376.0 / 2480);
+        pin("tfc:grill", "minecraft:stonecutter[facing=east]", 1520.0 / 2592, 1520.0 / 2592);
         pin("tfc:pot", "minecraft:cactus[age=0]", 2120.0 / 3256, 2120.0 / 3060);
         pin("tfc:farmland", "minecraft:farmland[moisture=0]", 1, 1);
         pin("tfc:rock/spike[part=base]", "minecraft:cactus[age=0]", 2304.0 / 3136, 2160.0 / 3084);
@@ -136,16 +137,15 @@ class HitboxCarrierTest {
         Choice open = select("tfc:wood/barrel[axis=y,sealed=false]", VersionFamily.V1_21);
         assertThat(open.chosen().carrier()).isEqualTo("minecraft:cactus[age=0]");
         assertThat(open.chosen().score()).isLessThan(HitboxCarrier.MIN_SCORE);
-        pin("tfc:wood/barrel[axis=x,rack=false]", "minecraft:snow[layers=6]", 0.75, 2304.0 / 3536);
-        pin("tfc:wood/barrel[axis=z,rack=false]", "minecraft:snow[layers=6]", 0.75, 2304.0 / 3536);
+        pin("tfc:wood/barrel[axis=x,rack=false]", "minecraft:farmland[moisture=0]", 0.6, 0.6);
+        pin("tfc:wood/barrel[axis=z,rack=false]", "minecraft:farmland[moisture=0]", 0.6, 0.6);
         pin("tfc:wood/barrel[axis=x,rack=true]", "auto_state:leaves", 3040.0 / 4096, 3040.0 / 4096);
         pin("tfc:barrel_rack", TRAPDOOR_TOP, 0.541, 0.541);
         pin("tfc:powderkeg[sealed=true]", "minecraft:cactus[age=0]", 1, 2940.0 / 3136);
         // The open keg's well: a composter is the one vanilla hollow box (its well is walkable like TFC's).
         pin("tfc:powderkeg[sealed=false]", "minecraft:composter[level=0]", 0.469, 0.469);
-        // PAR-HEAT-23: the crafted daylight detector is natural with a hide now (HIDE_PENALTY), so the same 16x6x16 outline
-        // of three snow layers wins (collision one layer lower).
-        pin("tfc:nest_box", "minecraft:snow[layers=3]", 720.0 / 1536, 720.0 / 1460);
+        // PAR-INFRA-51: three snow layers (the same 16x6x16 outline) are for layer piles only; the detector needs a hide.
+        pin("tfc:nest_box", "minecraft:daylight_detector[inverted=false,power=0]", 720.0 / 1536, 720.0 / 1536);
         pin("tfc:ceramic/bowl", TRAPDOOR_BOTTOM, 432.0 / 768, 432.0 / 768);
         pin("tfc:crucible", "minecraft:cactus[age=0]", 0.523, 0.509);
         pin("tfc:wood/shelf[thick=false]", TRAPDOOR_TOP, 1.0 / 3, 1.0 / 3);
@@ -169,6 +169,32 @@ class HitboxCarrierTest {
                     assertThat(s.collision().isEmpty()).as(row.key() + " has no collision in TFC").isTrue();
                 }
             }
+        }
+    }
+
+    @Test
+    void aStateTheClientChangesUnderAHeldItemIsNoCarrier() {
+        // PAR-INFRA-51: a held snow layer stacks snow[layers=1..7] client-side, a hoe tills dirt_path (26.x client).
+        for (VersionFamily f : VersionFamily.values()) {
+            for (String key : List.of("tfc:charcoal_forge", "tfc:quern[has_handstone=true]", "tfc:grill", "tfc:nest_box",
+                    "tfc:bellows[facing=north]")) {
+                Choice c = select(key, f);
+                assertThat(c.chosen().block()).as(key + " on " + f.id()).isNotIn("minecraft:snow", "minecraft:dirt_path");
+                assertThat(c.ranked()).as(key + " on " + f.id()).noneMatch(s -> s.block().equals("minecraft:snow")
+                    || s.block().equals("minecraft:dirt_path"));
+            }
+            assertThat(rejected(select("tfc:charcoal_forge", f), "minecraft:snow[layers=7]").reason())
+                .startsWith("client prediction").contains("a held snow layer");
+            assertThat(rejected(select("tfc:charcoal_forge", f), "minecraft:dirt_path").reason())
+                .startsWith("client prediction").contains("minecraft:farmland[moisture=0]");
+            // Layer piles keep snow layers (the flash is one more layer), but never next to another carrier's layer count.
+            HitboxCarrier.TfcState pile = HitboxCarrier.TfcState.of("tfc:charcoal_pile[layers=6]");
+            Choice taken = HitboxCarrier.select(pile, Profile.LEVEL_0, f, HitboxCarrier.standardContext(),
+                s -> !s.equals("minecraft:snow[layers=7]"));
+            assertThat(rejected(taken, "minecraft:snow[layers=6]").reason()).endsWith("another carrier");
+            Choice below = HitboxCarrier.select(pile, Profile.LEVEL_0, f, HitboxCarrier.standardContext(),
+                s -> !s.equals("minecraft:snow[layers=5]"));
+            assertThat(rejected(below, "minecraft:snow[layers=6]").reason()).contains("turns carrier minecraft:snow[layers=5]");
         }
     }
 
@@ -238,7 +264,7 @@ class HitboxCarrierTest {
         assertThat(pickle.reason()).startsWith("object ban");
         assertThat(Shape.iou(TfcShapes.load().get("tfc:nest_box").selection(),
             VanillaCandidates.load().get("1.21.11", pickle.carrier()).selection())).isCloseTo(0.833, within(EPS));
-        assertThat(nest.chosen().carrier()).isEqualTo("minecraft:snow[layers=3]");
+        assertThat(nest.chosen().carrier()).isEqualTo("minecraft:daylight_detector[inverted=false,power=0]");
         // A lit campfire and the cake are never carriers.
         assertThat(rejected(select("tfc:firepit", VersionFamily.V1_21),
             "minecraft:campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]").reason()).contains("particles");
@@ -267,8 +293,11 @@ class HitboxCarrierTest {
     @Test
     void scoreFormula() {
         Choice forge = select("tfc:charcoal_forge", VersionFamily.V1_21);
-        // (0.6 x 1 + 0.4 x 12/14) x quality 1 x hide 0.97
-        assertThat(forge.chosen().score()).isCloseTo((0.6 + 0.4 * 12 / 14.0) * HitboxCarrier.HIDE_PENALTY, within(1e-9));
+        // farmland, 15 px against 14: IoU 14/15 for both shapes, the centroid 0.5 px higher
+        assertThat(forge.chosen().score()).isCloseTo(14 / 15.0 * (1 - 0.5 / 16), within(1e-9));
+        // snow[layers=7] fits the seven-layer pile exactly; only the hide penalty is left
+        assertThat(select("tfc:charcoal_pile[layers=7]", VersionFamily.V1_21).chosen().score())
+            .isCloseTo(HitboxCarrier.HIDE_PENALTY, within(1e-9));
         assertThat(Shape.iou(Shape.EMPTY, Shape.EMPTY)).isEqualTo(1);
         assertThat(Shape.iou(Shape.EMPTY, Shape.FULL)).isZero();
         assertThat(HitboxCarrier.quality(Shape.FULL, Shape.box(0, 0, 0, 16, 8, 16))).isCloseTo(1 - 4 / 16.0, within(1e-9));

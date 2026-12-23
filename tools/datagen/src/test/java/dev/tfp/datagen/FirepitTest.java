@@ -234,11 +234,11 @@ class FirepitTest {
 
     /**
      * The carriers the hitbox selector picks (PAR-INFRA-13): firepit (PAR-HEAT-36) the grill's hitbox-only soul campfire,
-     * grill 5 snow layers (0.62 / 0.56), pot a cactus 14x16x14 (0.65 / 0.69). The same for lit and unlit (one TFC shape).
+     * the grill the same, pot a cactus 14x16x14 (0.65 / 0.69). The same for lit and unlit (one TFC shape).
      */
     static final Map<String, String> SELECTED = Map.of(
-        Firepit.BLOCK_ID, "minecraft:soul_campfire[facing=west,lit=false,signal_fire=false,waterlogged=false]",
-        Grill.BLOCK_ID, "minecraft:snow[layers=5]",
+        Firepit.BLOCK_ID, "minecraft:soul_campfire[facing=south,lit=false,signal_fire=true,waterlogged=false]",
+        Grill.BLOCK_ID, "minecraft:soul_campfire[facing=south,lit=false,signal_fire=true,waterlogged=false]",
         Pot.BLOCK_ID, "minecraft:cactus[age=0]");
 
     /** The firepit entry: see {@link #assertEntry(String, int, String, String)}. */
@@ -302,7 +302,7 @@ class FirepitTest {
      * PAR-HEAT-36 (was PAR-HEAT-35's daylight detector): the firepit's one carrier, shared by its four appearances and by the
      * grill: an unlit soul campfire, which occludes nothing below it and needs no hide mapping.
      */
-    static final String FIREPIT_CARRIER = "minecraft:soul_campfire[facing=west,lit=false,signal_fire=false,waterlogged=false]";
+    static final String FIREPIT_CARRIER = "minecraft:soul_campfire[facing=south,lit=false,signal_fire=true,waterlogged=false]";
 
     /**
      * PAR-HEAT-35: four appearances on the one carrier drawn empty, each with one item display of TFC's model of its lit

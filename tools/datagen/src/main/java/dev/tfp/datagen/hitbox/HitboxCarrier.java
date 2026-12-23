@@ -43,7 +43,8 @@ import java.util.function.Predicate;
  * heavy_core and cobblestone_wall belong to the large vessel's override), the hard-ban list, lit states of blocks with client
  * particles, the owner's object ban list for every class except ground pieces, light-emitting states unless TFC emits
  * the same light, waterlogged states unless TFC's state is waterlogged, random-offset states, natural states with no
- * free hide target, and the geometric quality filter ({@link #geometricRejection}). A state with a vanilla twin
+ * free hide target, the geometric quality filter ({@link #geometricRejection}), and states a vanilla item use changes on
+ * the client before the server answers ({@link Prediction}, PAR-INFRA-51). A state with a vanilla twin
  * ({@link TfcState#twin}, PAR-HEAT-26) takes only the twin's states and skips the particle, object-ban and light filters.
  *
  * <p><b>Ties</b>: the vanilla block of the same name as TFC's (farmland on farmland), more shared property values
@@ -59,8 +60,8 @@ public final class HitboxCarrier {
     public static final double PENALTY = 0.9;
     /**
      * The hide-mapping penalty is milder: hiding costs only the look of real instances of one state (real 7-layer snow
-     * drawn as 8 layers). Calibrated so the charcoal forge keeps snow[layers=7] (exact outline, collision 2 px low,
-     * 0.943 x 0.97 = 0.915) over dirt_path (15 px, 0.904), the result PAR-METAL-07 shipped and verified in game.
+     * drawn as 8 layers). Calibrated so an exact snow outline with a 2 px lower collision (0.943 x 0.97 = 0.915) ranks
+     * over a 15 px block (0.904). Since PAR-INFRA-51 only layer piles may use snow layers ({@link Prediction}).
      */
     public static final double HIDE_PENALTY = 0.97;
     /** Below this score a demand falls back to hitbox-only mode (rare blocks) or fails the allocation. */
@@ -139,10 +140,19 @@ public final class HitboxCarrier {
     public record Unusable(String shapeClass, String carrier, String family, String failedCheck, String date, String verification) {
     }
 
+    /**
+     * One client prediction (PAR-INFRA-51): a vanilla item use the client applies to {@code source} before the server
+     * answers, drawing {@code result} for 50-200 ms. A source is a carrier only for {@code allowedClasses}; when the
+     * source block occurs naturally its results are restricted the same way (real snow predicts the next layer count).
+     */
+    public record Prediction(String source, String result, String trigger, Set<String> allowedClasses) {
+    }
+
     /** The inputs of the selector (the committed tables by default; tests swap the unusable rows). */
-    public record Context(VanillaCandidates vanilla, Map<String, List<OverrideEntry>> overrides, List<Unusable> unusable) {
+    public record Context(VanillaCandidates vanilla, Map<String, List<OverrideEntry>> overrides, List<Unusable> unusable,
+            List<Prediction> predictions) {
         public Context withUnusable(List<Unusable> rows) {
-            return new Context(vanilla, overrides, List.copyOf(rows));
+            return new Context(vanilla, overrides, List.copyOf(rows), predictions);
         }
 
         boolean isUnusable(String shapeClass, String carrier, VersionFamily family) {
@@ -159,8 +169,10 @@ public final class HitboxCarrier {
     /** The committed policy, overrides and unusable rows (cached). */
     public static synchronized Context standardContext() {
         if (standard == null) {
-            standard = new Context(VanillaCandidates.load(), overrides(VanillaCandidates.resource("class-overrides.json")),
-                unusable(VanillaCandidates.resource("unusable.json")));
+            VanillaCandidates v = VanillaCandidates.load();
+            standard = new Context(v, overrides(VanillaCandidates.resource("class-overrides.json")),
+                unusable(VanillaCandidates.resource("unusable.json")),
+                predictions(VanillaCandidates.resource(VanillaCandidates.POLICY), v));
         }
         return standard;
     }
@@ -187,6 +199,79 @@ public final class HitboxCarrier {
                 o.get("failed_check").getAsString(), o.get("date").getAsString(), o.get("verification").getAsString()));
         }
         return List.copyOf(out);
+    }
+
+    /**
+     * The {@code client_predictions} of carrier-policy.json, expanded: a {@code count} rule ({@code block}, property,
+     * {@code max}) yields {@code n -> n+1} for every n below max; a {@code source}/{@code result} rule yields itself.
+     */
+    static List<Prediction> predictions(String policyText, VanillaCandidates v) {
+        JsonObject root = Json.parse(policyText, VanillaCandidates.POLICY).getAsJsonObject();
+        if (!root.has("client_predictions")) {
+            return List.of();
+        }
+        List<Prediction> out = new ArrayList<>();
+        for (JsonElement x : root.getAsJsonObject("client_predictions").getAsJsonArray("rules")) {
+            JsonObject o = x.getAsJsonObject();
+            Set<String> allowed = new java.util.HashSet<>();
+            o.getAsJsonArray("allowed_classes").forEach(c -> allowed.add(c.getAsString()));
+            String trigger = o.get("trigger").getAsString();
+            if (o.has("count")) {
+                String block = o.get("block").getAsString();
+                String prop = o.get("count").getAsString();
+                int max = o.get("max").getAsInt();
+                for (String state : v.allStates()) {
+                    if (!state.startsWith(block + "[")) {
+                        continue;
+                    }
+                    Map<String, String> p = props(state);
+                    int n = Integer.parseInt(p.get(prop));
+                    if (n < max) {
+                        p.put(prop, Integer.toString(n + 1));
+                        out.add(new Prediction(state, withProps(state, p), trigger, Set.copyOf(allowed)));
+                    }
+                }
+            } else {
+                String source = o.get("source").getAsString();
+                String result = o.get("result").getAsString();
+                if (!v.allStates().containsAll(List.of(source, result))) {
+                    throw new DatagenException(VanillaCandidates.POLICY + " client_predictions: unknown state in " + source
+                        + " -> " + result);
+                }
+                out.add(new Prediction(source, result, trigger, Set.copyOf(allowed)));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * Why {@code state} may not carry {@code shapeClass} under a client prediction, or null: a source outside the rule's
+     * classes; a result of a natural source outside them; a source whose result another look holds, or a result whose
+     * source another look holds ({@code free} false), so one carrier never flashes as another.
+     */
+    static String predictionRejection(Context ctx, String shapeClass, String state, Predicate<String> free) {
+        for (Prediction p : ctx.predictions()) {
+            boolean allowed = p.allowedClasses().contains(shapeClass);
+            if (p.source().equals(state)) {
+                if (!allowed) {
+                    return "client prediction: " + p.trigger() + " turns it into " + p.result();
+                }
+                if (!free.test(p.result())) {
+                    return "client prediction: " + p.trigger() + " turns it into " + p.result() + ", another carrier";
+                }
+            }
+            if (p.result().equals(state)) {
+                String block = p.source().contains("[") ? p.source().substring(0, p.source().indexOf('[')) : p.source();
+                BlockPolicy bp = ctx.vanilla().policy(block);
+                if (!allowed && bp != null && bp.presence() == Presence.NATURAL) {
+                    return "client prediction: real " + p.source() + " turns into it (" + p.trigger() + ")";
+                }
+                if (!free.test(p.source())) {
+                    return "client prediction: " + p.trigger() + " turns carrier " + p.source() + " into it";
+                }
+            }
+        }
+        return null;
     }
 
     /** The best carrier for {@code tfc} in {@code family}, with no budget (every state free). */
@@ -222,6 +307,9 @@ public final class HitboxCarrier {
                 continue; // PAR-HEAT-26: a twin demand looks at its twin only (no rejection list of every other state)
             }
             String reason = filter(tfc, family, v, state);
+            if (reason == null && tfc.twin() == null) { // a twin is the vanilla block itself: its own predictions are right
+                reason = predictionRejection(ctx, row.shapeClass(), state, free);
+            }
             if (reason != null) {
                 rejected.add(new Rejected(state, reason, rawScore(tfc, family, v, state)));
                 continue;

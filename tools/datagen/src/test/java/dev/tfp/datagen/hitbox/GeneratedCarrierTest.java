@@ -188,7 +188,7 @@ class GeneratedCarrierTest {
                 .count() // PAR-WORLD-42: the grass paths on the leaves pool
             // PAR-WORLD-42 (repair): the farmland of every soil whose outline the selector serves from a pool; the eight
             // vanilla farmland states go to demands served first (composter, charcoal and log piles, sluice, fruit
-            // branches), so seven farmlands take the leaves pool (FarmlandBlocks writes it, FarmlandBlocksTest checks it)
+            // branches), so every farmland takes the leaves pool (FarmlandBlocks writes it, FarmlandBlocksTest checks it)
             + (int) HitboxDemands.FARMLAND_SOILS.stream()
                 .filter(soil -> agreedOrOld(demand(HitboxDemands.farmlandId(soil), HitboxDemands.FARMLAND_APPEARANCE)).pool())
                 .count() + 1); // PAR-POT-08: the thatch block on the leaves pool
@@ -289,9 +289,8 @@ class GeneratedCarrierTest {
         assertThat(checkedIds).as("block ids whose explicit appearance states were checked")
             .containsExactlyElementsOf(expected);
         assertThat(mappings).as("generator block_state_mappings")
-            .containsExactlyInAnyOrder("minecraft:snow[layers=6] -> minecraft:snow[layers=4]",
-                "minecraft:snow[layers=7] -> minecraft:snow[layers=8]",
-                // PAR-PROC-37: the two-layer charcoal pile's carrier.
+            .containsExactlyInAnyOrder(// PAR-PROC-37 / PAR-INFRA-51: the two- and five-layer charcoal piles' carriers (snow is for layer piles only).
+                "minecraft:snow[layers=5] -> minecraft:snow[layers=6]",
                 "minecraft:snow[layers=2] -> minecraft:snow[layers=3]",
                 "minecraft:heavy_weighted_pressure_plate[power=0] -> minecraft:heavy_weighted_pressure_plate[power=1]");
         // PAR-HEAT-36: the firepit left the daylight detector (it occludes the block below), so no detector mapping is left.
@@ -548,7 +547,7 @@ class GeneratedCarrierTest {
         // drawn empty; TFC's models are item displays. The carrier is the grill's (the firepit asks for the grill's
         // outline row): an unlit soul campfire, a noOcclusion block, so the client culls no face of the block below (the
         // detector's 6 px slab did). It is absent from TFC worlds: no hide mapping.
-        String expected = "minecraft:soul_campfire[facing=west,lit=false,signal_fire=false,waterlogged=false]";
+        String expected = "minecraft:soul_campfire[facing=south,lit=false,signal_fire=true,waterlogged=false]";
         java.util.Set<String> carriers = new java.util.HashSet<>();
         for (boolean lit : new boolean[] {true, false}) {
             for (String axis : HitboxDemands.FIREPIT_AXES) {
@@ -576,11 +575,10 @@ class GeneratedCarrierTest {
 
     @Test
     void theGrillCarrierIsPinned() {
-        // PAR-HEAT-24: no free state scores 0.5 or more for TFC's grill outline with a model (snow[layers=5], the old
-        // vanilla-look carrier, has no free hide target), so the four (lit, axis) appearances share the best free
+        // PAR-HEAT-24: no free state scores 0.5 or more for TFC's grill outline with a model, so the four (lit, axis) appearances share the best free
         // hitbox-only carrier, an unlit soul campfire (absent from TFC worlds: no hide mapping), drawn empty under the
         // item displays of the merged models. Served last (weight -7): it moved no other carrier.
-        String carrier = "minecraft:soul_campfire[facing=west,lit=false,signal_fire=false,waterlogged=false]";
+        String carrier = "minecraft:soul_campfire[facing=south,lit=false,signal_fire=true,waterlogged=false]";
         for (boolean lit : new boolean[] {true, false}) {
             for (String axis : HitboxDemands.FIREPIT_AXES) {
                 Assignment a = HitboxAllocation.agreed(HitboxDemands.GRILL_ID, HitboxDemands.firepitAppearance(lit, axis));
@@ -589,14 +587,11 @@ class GeneratedCarrierTest {
                 assertThat(a.hideTarget()).isNull();
             }
         }
-        // The old vanilla-look carrier stays reserved, so the snow-layer carriers of the other blocks did not move.
-        Assignment reserved = HitboxAllocation.agreed(HitboxDemands.GRILL_ID, HitboxDemands.GRILL_RESERVED);
-        assertThat(reserved.state()).isEqualTo("minecraft:snow[layers=5]");
-        assertThat(reserved.mode()).isEqualTo(HitboxAllocation.Mode.VANILLA);
+        // PAR-INFRA-51: the old vanilla-look carrier (snow[layers=5]) is released: the grill has these four demands only.
+        assertThat(HitboxDemands.all().stream().filter(d -> d.blockId().equals(HitboxDemands.GRILL_ID))).hasSize(4);
         for (Demand d : agreedDemands()) {
             if (!d.blockId().equals(HitboxDemands.GRILL_ID)) {
                 Assignment a = agreedOrOld(d);
-                assertThat(a.state()).as(d.id()).isNotEqualTo(reserved.state());
                 assertThat(a.state().equals(carrier) && a.mode() != HitboxAllocation.Mode.HITBOX_ONLY).as(d.id()).isFalse();
             }
         }
@@ -844,8 +839,12 @@ class GeneratedCarrierTest {
         }
     }
 
+    /** HitboxDemands.all() rebuilds its whole list, so it is indexed once: one lookup per generated state. */
+    private static final java.util.Map<String, List<Demand>> DEMANDS_BY_BLOCK =
+        HitboxDemands.all().stream().collect(java.util.stream.Collectors.groupingBy(Demand::blockId));
+
     private static Demand demand(String id, String appearance) {
-        List<Demand> mine = HitboxDemands.all().stream().filter(d -> d.blockId().equals(id)).toList();
+        List<Demand> mine = DEMANDS_BY_BLOCK.getOrDefault(id, List.of());
         if (appearance.isEmpty() && mine.size() == 1) {
             return mine.getFirst(); // PAR-HEAT-21: a block with one state: entry (the standing torches) has one demand
         }

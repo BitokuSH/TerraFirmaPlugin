@@ -63,16 +63,16 @@ class ForgeDevicesTest {
         String heat7 = new String(files.get(AssetPipeline.RP + "models/block/charcoal_forge/heat_7.json"), StandardCharsets.UTF_8);
         assertThat(heat7).contains("tfp:block/charcoal_forge/template_forge", "tfp:block/devices/charcoal_forge/7")
             .doesNotContain("tfc:");
-        assertThat(forge).as("every level on the 14 px snow state, all with the one cold model")
-            .contains("state: 'minecraft:snow[layers=7]'", "model: tfp:block/charcoal_forge/heat_0")
+        assertThat(forge).as("every level on the 15 px farmland state, all with the one cold model")
+            .contains("state: 'minecraft:farmland[moisture=1]'", "model: tfp:block/charcoal_forge/heat_0")
             .doesNotContain("\n          model: tfp:block/charcoal_forge/heat_1");
-        assertThat(forge.split("state: 'minecraft:snow\\[layers=7\\]'", -1)).hasSize(9);
+        assertThat(forge.split("state: 'minecraft:farmland\\[moisture=1\\]'", -1)).hasSize(9);
         assertThat(forge).as("lit levels draw TFC's model of their level with an item display")
             .contains("entity_renderer:", "item: tfp:render/charcoal_forge/heat_1", "item: tfp:render/charcoal_forge/heat_7",
                 "template: tfp:item/render", "render_model: tfp:block/charcoal_forge/heat_7", "block_light: 14")
             .doesNotContain("tfp:render/charcoal_forge/heat_0");
-        assertThat(forge).as("real 7-layer snow is hidden as 8 layers")
-            .contains("block_state_mappings:", "'minecraft:snow[layers=7]': 'minecraft:snow[layers=8]'");
+        assertThat(forge).as("PAR-INFRA-51: the carrier never occurs in a TFC world, and no snow layer is touched")
+            .doesNotContain("block_state_mappings").doesNotContain("minecraft:snow");
         String bellows = new String(files.get(ForgeDevices.BELLOWS_OUTPUT), StandardCharsets.UTF_8);
         assertThat(bellows).contains("items:", "template: tfp:item/block_item", "block.tfp.bellows");
         assertThat(files).containsKey(AssetPipeline.RP + "models/item/bellows.json");

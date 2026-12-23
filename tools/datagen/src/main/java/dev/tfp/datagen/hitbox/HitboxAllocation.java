@@ -177,11 +177,27 @@ public final class HitboxAllocation {
                 List.of(), List.of());
             byId.put(d.id(), new Assignment(d, slim, chosen, mode, hide.get(chosen.carrier())));
         }
+        checkPredictions(ctx, taken);
         List<Assignment> inDemandOrder = new ArrayList<>();
         for (Demand d : demands) {
             inDemandOrder.add(byId.get(d.id()));
         }
         return new Result(profile, family, List.copyOf(inDemandOrder), Map.copyOf(hide), Map.copyOf(taken));
+    }
+
+    /**
+     * PAR-INFRA-51: no carrier is the client prediction of a carrier with another look (a snow layer held at one device must
+     * never flash another block). The selector avoids such pairs; this also covers overrides and the hitbox-only fallback.
+     */
+    static void checkPredictions(Context ctx, Map<String, String> lookByState) {
+        for (HitboxCarrier.Prediction p : ctx.predictions()) {
+            String source = lookByState.get(p.source());
+            String result = lookByState.get(p.result());
+            if (source != null && result != null && !source.equals(result)) {
+                throw new DatagenException("client prediction: " + p.trigger() + " turns carrier " + p.source() + " (" + source
+                    + ") into carrier " + p.result() + " (" + result + ")");
+            }
+        }
     }
 
     /** The pick of the first demand of a cache key (see {@link #allocate}). */

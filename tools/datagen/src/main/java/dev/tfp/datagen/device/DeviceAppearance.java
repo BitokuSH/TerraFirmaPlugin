@@ -19,7 +19,7 @@ import java.util.Map;
  * <p>Three appearance strategies ({@link #strategy()}):
  * <ul>
  *   <li>{@link Strategy#REPURPOSED_STATE}: an explicit vanilla state that never occurs in a TFC world, optionally with our
- *       own model (the charcoal forge on {@code snow[layers=7]}, the bellows on {@code dirt_path}; both chosen by
+ *       own model (the charcoal forge on {@code farmland[moisture=1]}, chosen by
  *       {@code dev.tfp.datagen.hitbox.HitboxCarrier}). Display entities may be added
  *       as an overlay (the forge's lit levels).</li>
  *   <li>{@link Strategy#AUTO_STATE}: a free state from one of CraftEngine's {@code auto_state} pools, with our model.</li>
@@ -41,7 +41,7 @@ public record DeviceAppearance(String name, Carrier carrier, String model, boole
     }
 
     /**
-     * The hitbox carrier: exactly one of an explicit vanilla state ({@code minecraft:snow[layers=7]}) or an
+     * The hitbox carrier: exactly one of an explicit vanilla state ({@code minecraft:farmland[moisture=1]}) or an
      * {@code auto_state} pool (with an optional share key: appearances with the same key share one pool state).
      */
     public record Carrier(String state, String autoStatePool, String autoStateId) {

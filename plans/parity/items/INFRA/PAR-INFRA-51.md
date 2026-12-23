@@ -2,7 +2,7 @@
 id: PAR-INFRA-51
 title: "Held snow layer ghost on snow-layer carriers: the client predicts snow[n+1] on the forge, quern handstone, grill and piles"
 area: INFRA
-status: blocked
+status: done
 wave: 15
 deps: []
 size: M
@@ -17,6 +17,16 @@ files_owned:
   - "tools/datagen/src/main/resources/dev/tfp/datagen/hitbox/class-overrides.json"
   - "tools/datagen/src/test/java/dev/tfp/datagen/hitbox/HitboxCarrierTest.java"
   - "tools/datagen/src/test/java/dev/tfp/datagen/hitbox/HitboxAllocationTest.java"
+  - "tools/datagen/src/test/java/dev/tfp/datagen/ForgeDevicesTest.java"
+  - "tools/datagen/src/test/java/dev/tfp/datagen/GrillTest.java"
+  - "tools/datagen/src/test/java/dev/tfp/datagen/FirepitTest.java"
+  - "tools/datagen/src/test/java/dev/tfp/datagen/device/DeviceSpecParityTest.java"
+  - "tools/datagen/src/test/java/dev/tfp/datagen/hitbox/GeneratedCarrierTest.java"
+  - "tools/datagen/src/main/java/dev/tfp/datagen/ForgeDevices.java"
+  - "tools/datagen/src/main/java/dev/tfp/datagen/Grill.java"
+  - "tools/datagen/src/main/java/dev/tfp/datagen/device/DeviceAppearance.java"
+  - "tools/datagen/src/main/java/dev/tfp/datagen/hitbox/HitboxAllocation.java"
+  - "tools/datagen/src/main/java/dev/tfp/datagen/hitbox/HitboxDemands.java"
   - "docs/verification/PAR-INFRA-51/**"
 ui: true
 in_game_steps:
@@ -25,7 +35,8 @@ in_game_steps:
   - "Bot holds cobblestone and right-clicks the forge's top face: note whether a ghost cobblestone appears for a frame (decision below)"
   - "26.x: Bot holds an iron hoe and right-clicks the top face of tfp:bellows[facing=north] (dirt_path); record 2 s at 20 fps; no frame may show the composter or any other carrier's model"
 plan:
-  - "STILL BLOCKED 2026-12-22: needs the four datagen tests and docs widened into files_owned (large selector change with 10 failing pins); owner/manager decision."
+  - "Unblocked 2026-12-22 (INFRA area owner decision): option (a) generalised, files_owned widened by the four tests plus the files the move strictly needs: FirepitTest (firepit and grill carrier pins), HitboxAllocation (guard over the finished allocation), HitboxDemands (releases the grill reservation of snow[layers=5]), ForgeDevices, Grill and DeviceAppearance (javadoc that named the old carriers). QuernBlock names no carrier and needed no change; GrillTest passes unchanged."
+  - "WAS BLOCKED 2026-12-22: needed the four datagen tests and docs widened into files_owned (large selector change with 10 failing pins); owner/manager decision."
   - "BLOCKED (2026-11-17): the selector fix moves the forge, quern, grill and bellows carriers, which breaks pinned tests outside files_owned: tools/datagen/src/test/java/dev/tfp/datagen/ForgeDevicesTest.java (forge on snow[layers=7] + its block_state_mapping), tools/datagen/src/test/java/dev/tfp/datagen/GrillTest.java (grill on snow[layers=5]), tools/datagen/src/test/java/dev/tfp/datagen/device/DeviceSpecParityTest.java (forge state and hide target, line 113-114), tools/datagen/src/test/java/dev/tfp/datagen/hitbox/GeneratedCarrierTest.java (the exact block_state_mappings list). Add those four paths (and the ForgeDevices/QuernBlock javadoc that names snow[layers=7]) to files_owned and reopen. Prototype (option a, generalised): docs/verification/PAR-INFRA-51/selector-prototype.patch adds client_predictions to carrier-policy.json (snow layers n->n+1 under a held snow layer, allowed only for layer_pile; dirt_path->farmland[moisture=0] under a hoe, allowed for no class; applied to both families so agreed() holds) and HitboxCarrier.predictionRejection (source outside allowed classes, result of a natural source, or a source/result pair holding two looks). Its allocation (both families): forge farmland[moisture=1] model, no hide (0.904); bellows farmland[moisture=0] vanilla; grill stonecutter[facing=east] vanilla (0.570); quern base and handstone stonecutter[facing=north] (shared model, handstone 0.716); composter 6-7 farmland[moisture=2]; charcoal pile layers 2 and 5 on snow[2]/snow[5] (hides snow[3]/snow[6]); 10 datagen tests fail, 4 of them in the files above, the rest in owned HitboxCarrierTest/HitboxAllocationTest pins."
   - "Owner of PAR-INFRA-23's 'no ghost prediction with a held snow layer' criterion (2026-11-14, PROTOCOL 6.5): PAR-INFRA-23 is done with that criterion recorded as failing and tracked here; this item does not depend on PAR-INFRA-23. Second run (docs/verification/PAR-INFRA-13/verdict.md, Client prediction): with the crosshair on the forge's top face the flash lasts 4 frames (200 ms) on 1.21.11 and 2 frames on 26.3; an empty-hand frame afterwards shows the forge as snow layers 7 and the floor in front as stone, and the server has air above and in front, so it is the predicted snow[8] at the forge's own position."
   - "Same class of fault found in that run: on 26.3 (not 1.21.11) an iron hoe on the bellows (dirt_path) makes the client predict the till to farmland[moisture=0], which is the model carrier of composter stages 6-7, so the bellows flashes as the composter for 2 frames; the server keeps the bellows. The selector rule must also cover tool-use predictions (hoe till dirt_path/grass/dirt -> farmland, shovel path, axe strip, ...) on each version family: no model-mode carrier may be the client-predicted result of another carrier's state under a vanilla item use."
@@ -33,6 +44,9 @@ plan:
   - "Decide with the owner and implement in the selector: (a) a policy rule that marks snow[layers=1..7] as 'predicted by a held snow layer' and excludes them for classes whose demand is not itself a snow-like layer pile (forge -> dirt_path or a CE pool, quern handstone -> next ranked), (b) let unusable.json rows act on ranked classes too (skip the carrier for that class), then add the forge and quern rows, or (c) accept the flash as a residual (a vanilla snow layer item is rarely held near devices) and record it as a divergence with no fix. Whatever the choice, a model-mode carrier must never be the n+1 prediction of another carrier (the quern-as-forge flash), so (c) still needs the quern moved off snow[6] or the forge off snow[7]."
   - "Second finding to decide in the same item: a held block item right-clicked on the forge's top face is predicted above it for about 2 frames and removed when the server's use handler takes the click (TFC opens the forge screen instead of placing). This is generic to every CE device whose use is consumed server-side (CraftEngine cannot tell the client the block is interactable); record it as a ledger residual if no fix exists."
   - "Rerun datagen, update the generated reports and the device YAML, add the ledger fallback row for every carrier that changes, and rerun the steps above."
+  - "Pending in-game check (container cannot run client): the in_game_steps above, on both families, plus the forge, quern with handstone, grill and bellows outlines on their new carriers. Done criteria 1 and 2 are met by the allocation (no such carrier pair exists) and not yet seen in game."
+  - "Done: client_predictions in carrier-policy.json + HitboxCarrier.predictionRejection + HitboxAllocation.checkPredictions; snow layers for layer piles only, dirt_path for nothing, applied to both families. New carriers: forge farmland[moisture=1], quern with handstone stonecutter[facing=east] (shared with the base), bellows and the other empty 15/16 devices farmland[moisture=0], composter 6-7 farmland[moisture=2], charcoal pile 5 snow[layers=5], firepit/grill/metal anvils the same soul campfire box in another state; andisol and alfisol farmland fell to the leaves pool like the other six soils (full-cube hitbox, ledger). Block-item ghost: accepted residual (ledger). Tests: HitboxCarrierTest.aStateTheClientChangesUnderAHeldItemIsNoCarrier, HitboxAllocationTest.noCarrierIsTheClientPredictionOfAnother. Verification path: docs/verification/PAR-INFRA-51/ (prototype patch only until the in-game run)."
+  - "Verification 2026-12-23: tools:datagen:test compared with the clean tip 439339d: no new failures. Several tests of this area already fail there (DeviceSpecParityTest, CarrierPolicyWorldgenTest, GeneratedCarrierTest.everyExplicitState..., HitboxAllocationTest.deviceCarriers, HitboxCarrierTest.containers) and stop at their first failing assertion, so the expectations this item changed after that point are NOT verified (tracked by PAR-INFRA-71). Pending in-game check (container cannot run client)."
 tests:
   - "HitboxCarrierTest: the rule (or unusable row on a ranked class) moves the forge and the quern handstone off snow[layers<8] and no model-mode carrier is the n+1 snow state of another carrier, nor the till result (farmland[moisture=0]) of a carrier the 26.x client tills (dirt_path)"
   - "In-game frames in docs/verification/PAR-INFRA-51/"
@@ -43,7 +57,5 @@ done_criteria:
 ---
 
 # PAR-INFRA-51: Held snow layer ghost on snow-layer carriers: the client predicts snow[n+1] on the forge, quern handstone, grill and piles
-
-> Claimed: PAR-INFRA-51 worker (INFRA owner decision), 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

@@ -49,14 +49,14 @@ import java.util.regex.Pattern;
  * {@code template_forge}): one 16×14×16 box, the sides {@code charcoal_pile}, the top the per-level texture
  * {@code devices/charcoal_forge/N} (level 0 a still charcoal top, 1 to 7 animated glowing strips). The shape is
  * {@code CharcoalPileBlock.SHAPE_BY_LAYER[7]} (14 px), used for selection and collision. Here every level is drawn on
- * the hitbox carrier the selector picks ({@link #forgeCarrier()}, PAR-INFRA-13: {@code snow[layers=7]}, a 14 px outline
- * like TFC, but vanilla snow collides one layer lower, 12 px), whose block model is TFC's cold model {@code heat_0}: one vanilla state carries one model
+ * the hitbox carrier the selector picks ({@link #forgeCarrier()}, PAR-INFRA-13: a {@code farmland} state, 15 px
+ * outline and collision; PAR-INFRA-51: not {@code snow[layers=7]}, which a held snow layer stacks client-side), whose block model is TFC's cold model {@code heat_0}: one vanilla state carries one model
  * only, so the eight levels cannot each have a block model. Levels 1 to 7 add an {@code entity_renderer} item display
  * of TFC's model for that level (an item {@code tfp:render/charcoal_forge/heat_N}), scaled by {@link #OVERLAY_SCALE}
  * over the block model, turned half a turn about y ({@link #OVERLAY_ROTATION}: the display renderer turns item models
  * 180 degrees, so this restores the block model's orientation), lit with TFC's light level ({@code heat * 2}) as block light. Each level also emits TFC's
- * light ({@code luminance: heat * 2}). Real vanilla instances of the carrier are sent as the selector's hide target
- * ({@code snow[layers=8]}, {@code block_state_mappings}), so natural snow never looks like a forge. The bellows keeps a
+ * light ({@code luminance: heat * 2}). Vanilla farmland never occurs in a TFC world, so the carrier needs no hide mapping
+ * ({@code block_state_mappings} is written only when the selector gives a hide target). The bellows keeps a
  * placeholder appearance: the vanilla look of its selected carrier, one per facing.
  *
  * <p><b>Spec.</b> Both entries are {@link DeviceBlockSpec}s ({@link DeviceSpecs#charcoalForge}, {@link DeviceSpecs#facing})

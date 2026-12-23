@@ -154,8 +154,9 @@ class DeviceSpecParityTest {
         DeviceBlockSpec forge = DeviceSpecs.charcoalForge("tfp:charcoal_forge", DeviceProperty.range("heat_level", 0, 7, 0),
             models, DeviceAppearance.Carrier.state(forgeCarrier.state()), new BigDecimal("1.002"), "0,180,0",
             "tfp:render/charcoal_forge/", heat -> heat * 2, DeviceBlockSpec.Settings.fromTfc(tfc, "charcoal_forge"),
-            DeviceLoot.fromTfc(tfc, "charcoal_forge"), Map.of(forgeCarrier.state(), forgeCarrier.hideTarget()));
-        assertThat(forgeCarrier.state()).isEqualTo("minecraft:snow[layers=7]");
+            DeviceLoot.fromTfc(tfc, "charcoal_forge"), Map.of());
+        assertThat(forgeCarrier.state()).isEqualTo("minecraft:farmland[moisture=1]");
+        assertThat(forgeCarrier.hideTarget()).as("PAR-INFRA-51: no hide mapping").isNull();
         assertThat(forge.strategies()).containsExactly(DeviceAppearance.Strategy.REPURPOSED_STATE);
         assertThat(forge.rendered()).isTrue();
         assertThat(text(files, PACK + "configuration/charcoal_forge.yml")).isEqualTo(DeviceYaml.writeLiteral(forge));

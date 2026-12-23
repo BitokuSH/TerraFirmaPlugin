@@ -563,10 +563,6 @@ public final class HitboxDemands {
         // drew TFC's models, below), so moving the pot to its own carrier moves no carrier of another block.
         d.add(new Demand(POT_ID, POT_RESERVED_LIT, "tfc:pot", FIREPIT_LIT_LIGHT, HitboxAllocation.VANILLA_LOOK, true, 1));
         d.add(new Demand(POT_ID, POT_RESERVED_UNLIT, "tfc:pot", 0, HitboxAllocation.VANILLA_LOOK, true, 1));
-        // PAR-HEAT-24: the grill's old vanilla-look carrier stays reserved (no appearance uses it), so moving the grill to
-        // its own carrier (below) moves no carrier of another block: freed, snow[layers=5] would go to the quern and shift
-        // the snow-layer hide mappings. Released when PAR-INFRA-51 settles the snow-layer carriers.
-        d.add(new Demand(GRILL_ID, GRILL_RESERVED, "tfc:grill", 0, HitboxAllocation.VANILLA_LOOK, true, 1));
         // PAR-PROC-04: the quern, TFC's two outlines (base only; base + handstone + handle), each with the base model.
         d.add(new Demand("tfp:quern", QUERN_BASE, "tfc:quern[has_handstone=false]", 0, QUERN_MODEL, true, 1));
         d.add(new Demand("tfp:quern", QUERN_HANDSTONE, "tfc:quern[has_handstone=true]", 0, QUERN_MODEL, true, 1));
@@ -2038,8 +2034,6 @@ public final class HitboxDemands {
 
     /** PAR-HEAT-24: the grill block. */
     public static final String GRILL_ID = "tfp:grill";
-    /** PAR-HEAT-24: the demand that keeps the grill's old carrier {@code snow[layers=5]} reserved; no appearance. */
-    public static final String GRILL_RESERVED = "reserved";
     /** PAR-HEAT-24: served after every other demand (adding the grill models moves no carrier of another block). */
     static final int GRILL_WEIGHT = -7;
 
