@@ -300,6 +300,10 @@ exposure rule PAR-INFRA-16 reuses.
 - hardened rock shares raw rock's visual;
 - groundcover/small ores use vanilla button states (hitbox selector, PAR-INFRA-13), never the tripwire pool;
 - we take from the leaves pool only what TFC leaves need;
+- tree leaves (PAR-WORLD-71): one explicit state per wood from CE's 65 dry biome-tinted leaves states (oak, jungle, acacia,
+  dark oak, mangrove; `visuals/LeavesPool`), see-through and coloured by the biome's `foliage_color`. Explicit because CE lets
+  explicit states win over cached `auto_state` ones. Datagen fails when they and every `auto_state: leaves` appearance exceed
+  the 117 dry states (today 20 + 96: one state free);
 - plants (PAR-WORLD-12/47, PAR-FARM-25, owner decision 2026-11-25): land and floating plants on the sugar_cane, sapling and
   tripwire pools; water plants on the kelp pool, one look per state up to 24, the rest drawn by one `entity_renderer` item
   display per model part on a shared empty kelp state; every other shape (growing columns, vines, creepers, epiphytes,

@@ -76,11 +76,13 @@ final class AllocationReport {
                 .append(a.mappings().size()).append(" block_state_mappings (`").append(a.dir()).append('/')
                 .append(VisualOutputs.MAPPINGS_FILE).append("`).\n");
         }
+        sb.append("- Tree leaves: ").append(off.leavesUsed()).append(" of CE's ").append(LeavesPool.TINTABLE.size())
+            .append(" biome-tinted dry leaves states (see-through; CE hides the real ones, so no mapping of ours).\n");
         for (Allocation a : List.of(off, on)) {
             sb.append("\n## Explicit states claimed (Nether/End ").append(a.netherEnd() ? "on" : "off").append(")\n\n");
             sb.append("| Vanilla state | pool | hidden as | used by |\n|---|---|---|---|\n");
             for (Unit u : a.units()) {
-                if (u.state() == null) {
+                if (!u.repurposesCube()) {
                     continue;
                 }
                 sb.append("| `").append(u.state().state()).append("` | ").append(u.state().pool()).append(" | `")

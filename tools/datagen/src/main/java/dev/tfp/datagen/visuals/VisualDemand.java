@@ -18,6 +18,11 @@ public record VisualDemand(String blockId, String appearance, List<ModelRef> mod
         models = List.copyOf(models);
     }
 
+    /** PAR-WORLD-71: TFC's tree leaves are see-through cubes with a foliage tint: they take {@link LeavesPool} states. */
+    public boolean treeLeaves() {
+        return blockId.startsWith("wood/leaves/");
+    }
+
     /** Unique key: {@code blockId} or {@code blockId#appearance}. */
     public String key() {
         return appearance.isEmpty() ? blockId : blockId + "#" + appearance;

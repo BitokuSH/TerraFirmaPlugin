@@ -34,7 +34,9 @@ public final class VanillaSupply {
         IDENTITY_DUP_CROSS("identity_dup_cross"),
         NETHER_END("nether_end"),
         ABSENT("absent"),
-        TFC_PRESENT("tfc_present");
+        TFC_PRESENT("tfc_present"),
+        /** PAR-WORLD-71: see-through leaves states CE's own mappings free ({@link LeavesPool}); never in the CSV. */
+        LEAVES("leaves");
 
         final String csv;
 
@@ -73,7 +75,7 @@ public final class VanillaSupply {
         }
 
         public boolean terrainGrade() {
-            return source != Source.TFC_PRESENT
+            return source != Source.TFC_PRESENT && source != Source.LEAVES
                 && (behaviour == Behaviour.CLEAN || behaviour == Behaviour.CAVEAT_MINOR);
         }
 
@@ -84,6 +86,9 @@ public final class VanillaSupply {
             }
             if (source == Source.NETHER_END) {
                 return "nether_end";
+            }
+            if (source == Source.LEAVES) {
+                return LeavesPool.POOL;
             }
             return behaviour == Behaviour.CLEAN ? "absent_clean" : "absent_minor";
         }
@@ -171,8 +176,10 @@ public final class VanillaSupply {
         return java.util.Collections.unmodifiableMap(states.get(family));
     }
 
+    /** The state of the full-cube supply or of {@link LeavesPool#TINTABLE}, or null. */
     public State get(VersionFamily family, String state) {
-        return states.get(family).get(state);
+        State leaves = LeavesPool.byState(state);
+        return leaves != null ? leaves : states.get(family).get(state);
     }
 
     /**

@@ -583,6 +583,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DATA-25 | Paper 26.3 does not boot: the bootstrap datapack's trim materials and advancements are in the 1.21.11 format | DATA | 58 | done |
 | PAR-WORLD-69 | Missing models: wood block models and tfc: render models in the pack, and a datagen guard for unresolved references | WORLD | 57 | done |
 | PAR-WORLD-70 | Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states | WORLD | 57 | done |
-| PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | open |
+| PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | done |
+| PAR-WORLD-72 | Tree leaves leftovers: non-occluding for the ore overlays, foliage colour on the item icon | WORLD | 58 | open |
 | PAR-INFRA-72 | A clean install runs out of CraftEngine real block states | INFRA | 57 | done |
 | PAR-INFRA-73 | Fit the content under CraftEngine's 100000 real block state cap | INFRA | 58 | done |

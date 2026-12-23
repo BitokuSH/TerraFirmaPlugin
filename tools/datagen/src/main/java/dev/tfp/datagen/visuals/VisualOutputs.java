@@ -95,6 +95,7 @@ public final class VisualOutputs {
                 all.addAll(pair);
             }
         }
+        LeavesPool.check(out, all);
         out.put(INDEX, Json.write(index(all)));
         writeDatapack(out, all);
         return all;
@@ -133,7 +134,7 @@ public final class VisualOutputs {
     static JsonObject suppression(Allocation a) {
         SortedMap<String, List<VanillaSupply.State>> byBlock = new TreeMap<>();
         for (Unit u : a.units()) {
-            if (u.state() != null) {
+            if (u.repurposesCube()) {
                 byBlock.computeIfAbsent(u.state().block(), k -> new ArrayList<>()).add(u.state());
             }
         }
@@ -225,6 +226,7 @@ public final class VisualOutputs {
             j.addProperty("explicit_states", a.explicitUsed());
             j.addProperty("solid_used", a.solidUsed());
             j.addProperty("solid_free", a.solidFree());
+            j.addProperty("leaves_states", a.leavesUsed());
             j.addProperty("mappings", a.mappings().size());
             JsonObject pools = new JsonObject();
             for (String p : VisualAllocator.POOLS) {
@@ -246,7 +248,7 @@ public final class VisualOutputs {
         Set<String> waterloggedBlocks = new TreeSet<>();
         for (Allocation a : all) {
             for (Unit u : a.units()) {
-                if (u.state() != null) {
+                if (u.repurposesCube()) {
                     used.add(u.state().block());
                     if (u.state().state().contains("waterlogged=true")) {
                         waterloggedBlocks.add(u.state().block());

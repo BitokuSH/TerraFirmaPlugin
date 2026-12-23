@@ -29,8 +29,10 @@ import java.util.function.Function;
  *   <li>Supply, in order: identity duplicates → Nether/End (only when enabled) → absent-in-TFC, clean before
  *       minor-caveat in each ({@link VanillaSupply}), then CE's {@code auto_state: solid} pool. Non-pool sources
  *       go first so the solid pool stays free for other CraftEngine packs (ARCHITECTURE.md §9.1).</li>
- *   <li>Overflow of the solid pool throws (the build fails).</li>
- *   <li>Every claimed explicit state gets a {@code block_state_mappings} entry ({@link HideTargets}); states CE
+ *   <li>Tree leaves ({@link VisualDemand#treeLeaves}) never take an opaque cube: each takes one biome-tinted state of
+ *       {@link LeavesPool#TINTABLE} (PAR-WORLD-71). CE maps and hides those states itself.</li>
+ *   <li>Overflow of the solid pool or of the tinted leaves throws (the build fails).</li>
+ *   <li>Every claimed full-cube state gets a {@code block_state_mappings} entry ({@link HideTargets}); states CE
  *       maps itself are never in the supply, so no CE mapping is repeated.</li>
  * </ol>
  */
@@ -41,6 +43,11 @@ public final class VisualAllocator {
     /** One shared look: the models drawn, the appearances using it, and the visual assigned to it. */
     public record Unit(String id, List<ModelRef> models, List<VisualDemand> members, VanillaSupply.State state,
                        String solidId) {
+        /** True when the unit claims a vanilla full cube we must hide and suppress (not a CE pool or leaves state). */
+        public boolean repurposesCube() {
+            return state != null && state.source() != VanillaSupply.Source.LEAVES;
+        }
+
         /** The CE visual part of an appearance: {@code state: ...} or {@code auto_state: {type: solid, id: ...}}. */
         public Map<String, Object> visual() {
             Map<String, Object> v = new LinkedHashMap<>();
@@ -68,8 +75,13 @@ public final class VisualAllocator {
             return family.solidPool() - solidUsed();
         }
 
+        /** Full-cube vanilla states claimed (each has a mapping); the leaves states are counted apart. */
         public int explicitUsed() {
-            return units.size() - solidUsed();
+            return units.size() - solidUsed() - leavesUsed();
+        }
+
+        public int leavesUsed() {
+            return used.getOrDefault(LeavesPool.POOL, 0);
         }
 
         /** Directory of this allocation's files in the content tree, e.g. {@code visuals/1.21/level-2/nether-end-off}. */
@@ -83,7 +95,8 @@ public final class VisualAllocator {
     }
 
     /** Pool labels in report order. */
-    public static final List<String> POOLS = List.of("identity", "nether_end", "absent_clean", "absent_minor", "solid");
+    public static final List<String> POOLS = List.of("identity", "nether_end", "absent_clean", "absent_minor", "solid",
+        LeavesPool.POOL);
 
     /** {@link #allocate(List, Function, Profile, VersionFamily, boolean, VanillaSupply, OreLook)} with the target ore look. */
     public static Allocation allocate(List<VisualDemand> demand, Function<String, String> modelContent,
@@ -115,6 +128,7 @@ public final class VisualAllocator {
                 shared++;
             }
             List<String> key = new ArrayList<>();
+            key.add(look.treeLeaves() ? LeavesPool.POOL : "cube"); // a see-through look never shares an opaque state
             for (ModelRef m : look.models()) {
                 key.add(modelContent.apply(m.path()) + "|" + m.x() + "|" + m.y() + "|" + m.uvlock() + "|" + m.weight());
             }
@@ -131,7 +145,13 @@ public final class VisualAllocator {
         }
         candidates.forEach(s -> capacity.merge(s.pool(), 1, Integer::sum));
         capacity.put("solid", family.solidPool());
-        int needed = groups.size();
+        capacity.put(LeavesPool.POOL, LeavesPool.TINTABLE.size());
+        int leaves = (int) groups.values().stream().filter(g -> g.getFirst().treeLeaves()).count();
+        if (leaves > LeavesPool.TINTABLE.size()) {
+            throw new DatagenException("tree leaves overflow CE's tinted leaves states: " + leaves + " needed, "
+                + LeavesPool.TINTABLE.size() + " available");
+        }
+        int needed = groups.size() - leaves;
         int available = candidates.size() + family.solidPool();
         if (needed > available) {
             throw new DatagenException("visual profile " + profile.id() + " overflows on MC " + family.id()
@@ -143,23 +163,24 @@ public final class VisualAllocator {
         List<Unit> units = new ArrayList<>();
         Map<String, Unit> byDemand = new LinkedHashMap<>();
         int i = 0;
+        int leaf = 0;
         for (Map.Entry<List<String>, List<VisualDemand>> g : groups.entrySet()) {
             VisualDemand first = g.getValue().getFirst();
             String id = first.key();
-            VanillaSupply.State s = i < candidates.size() ? candidates.get(i) : null;
+            VanillaSupply.State s = first.treeLeaves() ? LeavesPool.TINTABLE.get(leaf++)
+                : i < candidates.size() ? candidates.get(i++) : null;
             Unit u = new Unit(id, groupModels.get(g.getKey()), List.copyOf(g.getValue()), s,
                 s == null ? solidId(id) : null);
             used.merge(s == null ? "solid" : s.pool(), 1, Integer::sum);
             units.add(u);
             g.getValue().forEach(d -> byDemand.put(d.key(), u));
-            i++;
         }
         // 4. mappings
         Set<String> allocated = new HashSet<>();
-        units.stream().filter(u -> u.state() != null).forEach(u -> allocated.add(u.state().state()));
+        units.stream().filter(Unit::repurposesCube).forEach(u -> allocated.add(u.state().state()));
         SortedMap<String, String> mappings = new TreeMap<>();
         for (Unit u : units) {
-            if (u.state() != null) {
+            if (u.repurposesCube()) {
                 mappings.put(u.state().state(), HideTargets.target(u.state(), allocated, supply, family));
             }
         }
