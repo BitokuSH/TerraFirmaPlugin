@@ -573,7 +573,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-METAL-30 | Bellows placed by hand always faces north: TFC faces it from the player's look direction | METAL | 56 | open |
 | PAR-DECO-25 | Sign runtime: placement rotation, text editing, text display, sign carriers (follow-up of PAR-DECO-03) | DECO | 47 | done |
 | PAR-DECO-26 | Chest extras: lid animation, trapped chest signal, waterlogging, better carrier, automation, custom names (follow-up of PAR-DECO-04) | DECO | 47 | done |
-| PAR-DECO-29 | Rack extras: shelf placed items, lectern book, bookshelf power and signal, better carriers, waterlogging (follow-up of PAR-DECO-05) | DECO | 47 | open |
+| PAR-DECO-41 | Rack extras: shelf placed items, lectern book, bookshelf power and signal, better carriers, waterlogging (follow-up of PAR-DECO-05) | DECO | 47 | open |
 | PAR-DATA-20 | Field guide BOOK tab: the fifth player tab opens the field guide (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-21 | Field guide translations: TFC's nine other book locales as per-player books (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-23 | Advancement triggers left from PAR-DATA-19: events published by the 17 owning features | DATA | 56 | done |
