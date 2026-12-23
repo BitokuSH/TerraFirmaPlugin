@@ -26,4 +26,6 @@ done_criteria:
 
 # PAR-DECO-38: Metal chains (follow-up of PAR-DECO-21)
 
+> Claimed: DECO B session, 2026-12-23
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
