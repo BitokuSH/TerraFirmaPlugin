@@ -2,7 +2,7 @@
 id: PAR-DECO-38
 title: "Metal chains (follow-up of PAR-DECO-21)"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-21, PAR-DECO-31]
 size: S
@@ -26,6 +26,7 @@ done_criteria:
 
 # PAR-DECO-38: Metal chains (follow-up of PAR-DECO-21)
 
-> Claimed: DECO B session, 2026-12-23
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: nine metal chains (`MetalFamilies`, axis x / y / z, TFC's model as an item display, hitbox-only on the allocated thin outlines). Test: `MetalFamiliesTest`.
+Pending in-game check (container cannot run client).

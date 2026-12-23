@@ -563,7 +563,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-26 | Chest extras: lid animation, trapped chest signal, waterlogging, better carrier, automation, custom names (follow-up of PAR-DECO-04) | DECO | 47 | done |
 | PAR-DECO-27 | Chest extras, second part: trapped chest signal, waterlogging, better carrier, automation, custom names, pests, vanilla chest loot (follow-up of PAR-DECO-26) | DECO | 48 | done |
 | PAR-DECO-37 | Chest extras, third part: trapped chest signal, waterlogging, better carrier, screen title (follow-up of PAR-DECO-27) | DECO | 49 | done |
-| PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | open |
+| PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | done |
 | PAR-DECO-39 | Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22) | DECO | 50 | done |
 | PAR-DECO-40 | Wattle and daub (follow-up of PAR-DECO-19) | DECO | 50 | done |
 | PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |

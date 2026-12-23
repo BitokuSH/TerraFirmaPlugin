@@ -56,7 +56,8 @@ import java.util.regex.Pattern;
  *       state as one item display; the double slab draws the block's cube on the barrier carrier.</li>
  *   <li>PAR-DECO-21: bars use CraftEngine's {@code fence_block} on the fence twin and draw TFC's multipart as item
  *       displays.</li>
- *   <li>Chains and lamps are left out (PAR-DECO-38, lamps PAR-METAL-19).</li>
+ *   <li>PAR-DECO-38: chains have an {@code axis} and draw TFC's model turned by the blockstate.</li>
+ *   <li>Lamps are left out (PAR-METAL-19).</li>
  * </ul>
  */
 final class MetalFamilies {
@@ -310,15 +311,15 @@ final class MetalFamilies {
     /** The folders that are renderer cubes: the four ages of the block and of the grate. */
     static final Set<String> CUBE_FOLDERS = Set.of("block", "exposed_block", "weathered_block", "oxidized_block", "grate",
         "exposed_grate", "weathered_grate", "oxidized_grate");
-    /** Kinds left out: chains (PAR-DECO-38), lamps (PAR-METAL-19). */
-    static final Set<String> LEFT_OUT = Set.of("chain", "lamp");
+    /** Kinds left out: lamps, lamps (PAR-METAL-19). */
+    static final Set<String> LEFT_OUT = Set.of("lamp");
     /** TFC's iron {@code BlockSetType}: the trapdoor sounds; it is not opened by hand. */
     private static final Map<String, String> TRAPDOOR_SOUNDS = Map.of("open", "minecraft:block.iron_trapdoor.open", "close",
         "minecraft:block.iron_trapdoor.close");
     static final String INSTRUMENT = "iron_xylophone";
 
     /** The CE states of every written block, by kind: stairs 80, slab 6, trapdoor 64; cubes are one state. */
-    static final Map<String, Integer> STATES = Map.of("stairs", 80, "slab", 6, "trapdoor", 64, "bars", 32, "cube", 1);
+    static final Map<String, Integer> STATES = Map.of("stairs", 80, "slab", 6, "trapdoor", 64, "bars", 32, "chain", 6, "cube", 1);
 
     /** Writes every metal's file, models, textures and names. Returns the number of CraftEngine states. */
     static int writeBlocks(TfcCheckout tfc, OutputTree out, List<Family> families) {
@@ -343,13 +344,17 @@ final class MetalFamilies {
                     continue;
                 }
                 Map<String, Object> entry = new LinkedHashMap<>();
-                String kind = b.kind().equals("trapdoor") || b.kind().equals("bars") ? b.kind() : b.shape();
+                String kind = b.kind().equals("trapdoor") || b.kind().equals("bars") || b.kind().equals("chain") ? b.kind()
+                    : b.shape();
                 entry.put("settings", settings(tfc, f.metal(), blockTags, b.path()));
-                entry.put("behavior", behavior(kind));
+                if (!kind.equals("chain")) {
+                    entry.put("behavior", behavior(kind));
+                }
                 entry.put("loot", WoodFamilies.loot(tfc, kind.equals("slab") ? "slab" : "block", b.path()));
                 entry.put("states", switch (kind) {
                     case "stairs" -> stairs(tfc, out, id, b.path(), renderItems);
                     case "slab" -> slab(tfc, out, id, b.path(), renderItems);
+                    case "chain" -> chain(tfc, out, id, b.path(), renderItems);
                     case "bars" -> bars(tfc, out, id, b.path(), renderItems);
                     default -> trapdoor(tfc, out, id, b.path(), renderItems);
                 });
@@ -614,6 +619,35 @@ final class MetalFamilies {
         states.put("appearances", appearances);
         states.put("variants", variantsOut);
         return states;
+    }
+
+    /** PAR-DECO-38: TFC's chain, its one model turned per axis, hitbox-only on the allocated thin outline. */
+    private static Map<String, Object> chain(TfcCheckout tfc, OutputTree out, String id, String path, Map<String, Object> items) {
+        String src = WoodFamilies.BLOCKSTATES + path + ".json";
+        JsonObject vs = Json.rename(Json.parse(tfc.readString(src), src)).getAsJsonObject().getAsJsonObject("variants");
+        if (vs == null) {
+            throw new DatagenException(src + " has no variants");
+        }
+        Map<String, Object> props = new LinkedHashMap<>();
+        Map<String, Object> axis = new LinkedHashMap<>();
+        axis.put("type", "axis");
+        axis.put("default", "y");
+        props.put("axis", axis);
+        props.put("waterlogged", bool());
+        Map<String, Object> appearances = new LinkedHashMap<>();
+        Map<String, Object> variants = new LinkedHashMap<>();
+        for (String[] state : HitboxDemands.chainStates()) {
+            String name = state[0];
+            JsonObject variant = vs.getAsJsonObject(name.substring(0, name.indexOf(',')));
+            if (variant == null) {
+                throw new DatagenException(src + " has no variant for " + name);
+            }
+            appearances.put(name, DecorShapes.appearance(id, name, null, List.of(DecorShapes.renderer(tfc, out,
+                variant.get("model").getAsString(), variant.has("x") ? variant.get("x").getAsInt() : 0,
+                variant.has("y") ? variant.get("y").getAsInt() : 0, items))));
+            variants.put(name, DecorShapes.variant(name, name.endsWith("waterlogged=true")));
+        }
+        return DecorShapes.states(props, appearances, variants);
     }
 
     /** PAR-DECO-21: TFC's bars multipart (post ends, post, caps, sides) as item displays per connection state. */

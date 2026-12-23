@@ -1020,6 +1020,12 @@ public final class HitboxDemands {
                 }
             }
         }
+        // PAR-DECO-38: the chains, on the best free thin outlines: the spike tip upright, the flat rope's strip lying.
+        for (String id : metalIds("chain")) {
+            for (String[] state : chainStates()) {
+                d.add(new Demand(id, state[0], state[1], 0, HitboxAllocation.TRANSPARENT, true, ROPE_WEIGHT));
+            }
+        }
         for (String id : metalIds("trapdoor")) {
             for (String[] state : woodLogicStates("trapdoor")) {
                 d.add(new Demand(id, state[0], state[1], 0, HitboxAllocation.TRANSPARENT, false, WOOD_FAMILY_WEIGHT));
@@ -1682,10 +1688,22 @@ public final class HitboxDemands {
         return "tfp:metal/" + folder + "/" + metal + suffix;
     }
 
+    /** PAR-DECO-38: the chain states: appearance name, then the outline row carrying it. */
+    public static List<String[]> chainStates() {
+        List<String[]> states = new ArrayList<>();
+        for (String axis : List.of("x", "y", "z")) {
+            for (boolean wet : new boolean[] {false, true}) {
+                states.add(new String[] {"axis=" + axis + ",waterlogged=" + wet,
+                    axis.equals("y") ? "tfc:rock/spike[part=tip]" : TfcShapes.flatRopeKey(axis)});
+            }
+        }
+        return states;
+    }
+
     /** PAR-DECO-09: every metal block id of {@code shape} ({@code stairs}, {@code slab} or {@code trapdoor}). */
     public static List<String> metalIds(String shape) {
         List<String> ids = new ArrayList<>();
-        if (shape.equals("trapdoor") || shape.equals("bars")) {
+        if (shape.equals("trapdoor") || shape.equals("bars") || shape.equals("chain")) {
             for (String m : METAL_ALL) {
                 ids.add(metalId(shape, m, ""));
             }
