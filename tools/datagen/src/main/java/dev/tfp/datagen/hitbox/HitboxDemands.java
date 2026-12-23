@@ -1191,6 +1191,18 @@ public final class HitboxDemands {
                     HitboxAllocation.TRANSPARENT, true, POTTED_WEIGHT));
             }
         }
+        // PAR-DECO-31: the ropes, hitbox-only (the look is an item display). The hanging rope takes the vanilla vine's faces, the
+        // one climbable carrier (the client moves its player itself); the sloped rope, climbable in TFC too, shares them. The
+        // flat rope has an outline per axis; the anchor is a rock spike's tip.
+        for (String facing : TfcShapes.ROPE_FACINGS) {
+            d.add(new Demand(HANGING_ROPE_ID, facing, TfcShapes.hangingRopeKey(facing), 0, HitboxAllocation.TRANSPARENT, true,
+                ROPE_WEIGHT));
+        }
+        for (String axis : List.of("x", "z")) {
+            d.add(new Demand(ROPE_ID, axis, TfcShapes.flatRopeKey(axis), 0, HitboxAllocation.TRANSPARENT, true, ROPE_WEIGHT));
+        }
+        d.add(new Demand(STEEL_ROPE_ANCHOR_ID, ROPE_ANCHOR_APPEARANCE, "tfc:rock/spike[part=tip]", 0,
+            HitboxAllocation.TRANSPARENT, true, ROPE_WEIGHT));
         return d;
     }
 
@@ -1750,6 +1762,9 @@ public final class HitboxDemands {
         if (blockId.equals(CAKE_ID)) {
             return "minecraft:cake"; // PAR-DECO-29
         }
+        if (blockId.equals(HANGING_ROPE_ID)) {
+            return "minecraft:vine"; // PAR-DECO-31: climbable, drawn empty
+        }
         if (blockId.equals(SEA_PICKLE_ID)) {
             return "minecraft:sea_pickle"; // PAR-WORLD-50
         }
@@ -1982,6 +1997,12 @@ public final class HitboxDemands {
     static final int PIT_KILN_WEIGHT = -30;
     /** PAR-DECO-33: potted plants and krummholz, served after every other demand so that no earlier carrier moves. */
     static final int POTTED_WEIGHT = -120;
+    /** PAR-DECO-31: the ropes, served after every other demand so that no earlier carrier moves. */
+    static final int ROPE_WEIGHT = -130;
+    public static final String ROPE_ID = "tfp:rope";
+    public static final String HANGING_ROPE_ID = "tfp:hanging_rope";
+    public static final String STEEL_ROPE_ANCHOR_ID = "tfp:steel_rope_anchor";
+    public static final String ROPE_ANCHOR_APPEARANCE = "base";
     /** PAR-DECO-33: TFC's 93 non-sapling potted plants and 5 krummholz woods (PottedBlocks checks them against the checkout). */
     public static final String POTTED_DEMAND_ID = "tfp:plant/potted";
     public static final String KRUMMHOLZ_DEMAND_ID = "tfp:plant/krummholz";

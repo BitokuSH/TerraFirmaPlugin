@@ -55,7 +55,6 @@ public final class ItemCoverage {
         Owner.of("wood/support/.+", "PAR-PHYS-04", "support beams"),
         Owner.of("wood/(sign|hanging_sign)/.+", "PAR-DECO-03", "signs and hanging signs"),
         Owner.of("firestarter|flint_and_pyrite", "PAR-HEAT-05", "fire starting tools"),
-        Owner.of("rope", "PAR-DECO-10", "rope"),
         Owner.of("basket", "PAR-PROC-22", "basket (TFC bundle)"),
         Owner.of("wooden_bucket|metal/bucket/(red|blue)_steel|bucket/.+", "PAR-FLUID-02", "fluid buckets (after the mob buckets)"),
         Owner.of("pan/(empty|filled)", "PAR-PROC-12", "pans"),

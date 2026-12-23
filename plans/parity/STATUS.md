@@ -552,7 +552,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-33 | Krummholz behaviour, flower pot filling and exact potted and krummholz hitboxes (follow-up of PAR-DECO-13) | DECO | 50 | done |
 | PAR-DECO-36 | Weather snow on krummholz (follow-up of PAR-DECO-33) | DECO | 51 | done |
 | PAR-DECO-32 | Boats, chest boats and holding minecart entities on Paper (follow-up of PAR-DECO-11) | DECO | 50 | done |
-| PAR-DECO-31 | Rope blocks, rope item and rope knot on Paper (follow-up of PAR-DECO-10) | DECO | 50 | open |
+| PAR-DECO-31 | Rope blocks, rope item and rope knot on Paper (follow-up of PAR-DECO-10) | DECO | 50 | done |
 | PAR-DECO-24 | Crate storage, buoys and cakes (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-29 | Crate device, buoys and cake blocks wired in Paper (follow-up of PAR-DECO-24) | DECO | 50 | done |
 | PAR-DECO-25 | Sign runtime: placement rotation, text editing, text display, sign carriers (follow-up of PAR-DECO-03) | DECO | 47 | done |

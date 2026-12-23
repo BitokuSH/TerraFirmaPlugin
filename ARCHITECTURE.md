@@ -470,6 +470,10 @@ oak trapdoor leaves `hard_ban` for this. CraftEngine's built-in behaviours (`doo
 `button_block` + `face_attached_horizontal_directional_block`, `pressure_plate_block`) do the placement, opening, redstone and
 survival.
 
+**Climbable blocks (PAR-DECO-31, decided 2026-12-22).** Players climb on the client, so a climbable block needs a carrier of the
+client's `climbable` tag; a server-side tag alone does nothing. `minecraft:vine` is reserved (`only_class: hanging_rope`) and
+drawn empty for the hanging and sloped ropes: one vine face per facing, the rope itself an item display. Ladders stay vanilla.
+
 **Groundcover (PAR-WORLD-31, decided 2026-11-25).** Loose rocks (42 blocks x 3 counts) are hitbox-only on one shared carrier per count and drawn as item displays of TFC's model (a few per chunk). Small ores and the groundcover types take TFC's model list on a carrier of their outline where the selector has one free, else hitbox-only. When the two version families pick different carriers, the generator writes a `$$>=26.1` / `$$fallback` value selector for the appearance and splits the hide mappings under `$$>=26.1` / `$$<26.1` instead of failing `HitboxAllocation.agreed`. Deposits are cubes from the visual allocator. In water (PAR-WORLD-58, owner decision 2026-11-25) each block's `fluid=water`/`salt_water` variants take a wet appearance, hitbox-only on a waterlogged carrier of the outline (the selector refuses dry carriers for waterlogged rows; in practice the closed bottom waterlogged iron trapdoors, 3 px collision: ledger divergence) with CraftEngine `fluid_state: water`; worldgen writes `fluid=water` for waterlogged decisions.
 
 **Plant seasonal stages and tint (PAR-WORLD-48, decided 2026-11-25).** TFC picks a plant's look (dormant, sprouting,

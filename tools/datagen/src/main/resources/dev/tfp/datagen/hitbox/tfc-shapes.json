@@ -843,6 +843,54 @@
       "from": "TFCCakeBlock.java (ported)"
     },
     {
+      "key": "tfc:hanging_rope[facing=north]",
+      "class": "hanging_rope",
+      "kind": "object",
+      "selection": [[7, 0, 0, 9, 16, 2]],
+      "collision": [[7, 0, 0, 9, 16, 2]],
+      "from": "HangingRopeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:hanging_rope[facing=east]",
+      "class": "hanging_rope",
+      "kind": "object",
+      "selection": [[14, 0, 7, 16, 16, 9]],
+      "collision": [[14, 0, 7, 16, 16, 9]],
+      "from": "HangingRopeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:hanging_rope[facing=south]",
+      "class": "hanging_rope",
+      "kind": "object",
+      "selection": [[7, 0, 14, 9, 16, 16]],
+      "collision": [[7, 0, 14, 9, 16, 16]],
+      "from": "HangingRopeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:hanging_rope[facing=west]",
+      "class": "hanging_rope",
+      "kind": "object",
+      "selection": [[0, 0, 7, 2, 16, 9]],
+      "collision": [[0, 0, 7, 2, 16, 9]],
+      "from": "HangingRopeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:rope[axis=x]",
+      "class": "flat_rope",
+      "kind": "object",
+      "selection": [[0, 0, 7, 16, 2, 9]],
+      "collision": [[0, 0, 7, 16, 2, 9]],
+      "from": "AbstractRopeBlock.java (ported)"
+    },
+    {
+      "key": "tfc:rope[axis=z]",
+      "class": "flat_rope",
+      "kind": "object",
+      "selection": [[7, 0, 0, 9, 2, 16]],
+      "collision": [[7, 0, 0, 9, 2, 16]],
+      "from": "AbstractRopeBlock.java (ported)"
+    },
+    {
       "key": "tfc:rock/spike[part=base]",
       "class": "spike",
       "kind": "object",

@@ -283,6 +283,7 @@ public final class TfcShapes {
         addGrowingPlantShapes(s);
         addPottedAndKrummholzShapes(s);
         addBuoyAndCakeShapes(s);
+        addRopeShapes(s);
         String spike = B + "rock/RockSpikeBlock.java";
         for (String part : List.of("base", "middle", "tip")) {
             s.add(Spec.of("tfc:rock/spike[part=" + part + "]", "spike", Kind.OBJECT, List.of(spike),
@@ -1378,6 +1379,48 @@ public final class TfcShapes {
             }
         }
     }
+
+    /** PAR-DECO-31: the row of a hanging rope, by TFC's {@code facing}. */
+    public static String hangingRopeKey(String facing) {
+        return "tfc:hanging_rope[facing=" + facing + "]";
+    }
+
+    /** PAR-DECO-31: the row of a flat grounded rope, by the axis of its facing ({@code x} or {@code z}). */
+    public static String flatRopeKey(String axis) {
+        return "tfc:rope[axis=" + axis + "]";
+    }
+
+    /** PAR-DECO-31: {@code HangingRopeBlock.SHAPES} and {@code AbstractRopeBlock.SHAPE_X} / {@code SHAPE_Z} ({@code Helpers.rotateShape}). */
+    private static void addRopeShapes(List<Spec> s) {
+        String hanging = B + "HangingRopeBlock.java";
+        String needle = "Helpers.computeHorizontalShapes(dir -> Helpers.rotateShape(dir, 7, 0, 0, 9, 16, 2));";
+        double[][] boxes = {{7, 0, 0, 9, 16, 2}, {14, 0, 7, 16, 16, 9}, {7, 0, 14, 9, 16, 16}, {0, 0, 7, 2, 16, 9}};
+        for (int i = 0; i < boxes.length; i++) {
+            double[] b = boxes[i];
+            s.add(new Spec(hangingRopeKey(ROPE_FACINGS.get(i)), "hanging_rope", Kind.OBJECT, List.of(hanging), null, null,
+                List.of(needle), List.of("getCollisionShape"), x -> {
+                    require(x.source(hanging), needle, "HangingRopeBlock.java");
+                    Shape shape = Shape.box(b[0], b[1], b[2], b[3], b[4], b[5]);
+                    return new Shape[] {shape, shape};
+                }));
+        }
+        String rope = B + "AbstractRopeBlock.java";
+        String grounded = B + "GroundedRopeBlock.java";
+        List<String> needles = List.of("public static final VoxelShape SHAPE_X = box(7, 0, 0, 9, 2, 16);",
+            "public static final VoxelShape SHAPE_Z = Helpers.rotateShape(Direction.EAST, 7, 0, 0, 9, 2, 16);");
+        for (String axis : List.of("x", "z")) {
+            s.add(new Spec(flatRopeKey(axis), "flat_rope", Kind.OBJECT, List.of(rope, grounded), null, null, needles,
+                List.of("getCollisionShape"), x -> {
+                    needles.forEach(n -> require(x.source(rope), n, "AbstractRopeBlock.java"));
+                    require(x.source(grounded), "getAxis() == Direction.Axis.X ? SHAPE_Z : SHAPE_X", "GroundedRopeBlock.java");
+                    Shape shape = axis.equals("x") ? Shape.box(0, 0, 7, 16, 2, 9) : Shape.box(7, 0, 0, 9, 2, 16);
+                    return new Shape[] {shape, shape};
+                }));
+        }
+    }
+
+    /** Vanilla's {@code Direction.Plane.HORIZONTAL} order. */
+    public static final List<String> ROPE_FACINGS = List.of("north", "east", "south", "west");
 
     private static void addGrowingPlantShapes(List<Spec> s) {
         String body = B + "plant/BodyPlantBlock.java";
