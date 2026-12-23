@@ -298,6 +298,15 @@ class InstallerTest {
     }
 
     @Test
+    void sizedServersideBlocksCoverEveryGeneratedState() {
+        // PAR-INFRA-72: CraftEngine clamps serverside-blocks, so the sized value must still cover all our states.
+        int states = Installer.ceStates(Path.of(System.getProperty("tfp.contentData")).getParent());
+        assertThat(states).isPositive();
+        assertThat(ThirdPartyEdits.serversideBlocks(states))
+                .isGreaterThanOrEqualTo(states).isLessThanOrEqualTo(ThirdPartyEdits.CE_MAX_SERVERSIDE_BLOCKS);
+    }
+
+    @Test
     void ceStatesFromTheDatagenReport() throws IOException {
         assertThat(Installer.ceStates(content)).isZero();
         write(content.resolve("reports/datagen-summary.json"), "{\"counts\": {\"ce_blocks\": 1353}}");

@@ -7,6 +7,7 @@ package dev.tfp.datagen;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.tfp.core.install.ThirdPartyEdits;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -49,6 +50,11 @@ public final class Report {
 
     /** The CraftEngine block states of the emitted tree ({@link #countCeStates}); the installer sizes serverside-blocks. */
     void ceStates(int states) {
+        // PAR-INFRA-72: CraftEngine clamps serverside-blocks, so every block past the cap fails to load on a server.
+        if (states > ThirdPartyEdits.CE_MAX_SERVERSIDE_BLOCKS) {
+            throw new DatagenException("The generated content has " + states + " CraftEngine block states; CraftEngine allows "
+                    + ThirdPartyEdits.CE_MAX_SERVERSIDE_BLOCKS + ". Remove block properties or values until it fits.");
+        }
         ceStates = states;
     }
 
