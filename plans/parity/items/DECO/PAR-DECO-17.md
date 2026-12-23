@@ -53,4 +53,6 @@ done_criteria:
 
 # PAR-DECO-17: Wood workbenches: the 20 tfc:wood/workbench blocks as CE blocks that open the 3x3 crafting grid
 
+> Claimed: DECO B session, 2026-12-23
+
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
