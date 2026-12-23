@@ -3,7 +3,7 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-package dev.tfp.paper.rotation.spin;
+package dev.tfp.paper.packet.spin;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
@@ -15,6 +15,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUn
 import dev.tfp.paper.packet.PacketContext;
 import dev.tfp.paper.packet.PacketDecision;
 import dev.tfp.paper.packet.PacketHandler;
+import dev.tfp.paper.rotation.spin.SpinCranks;
+import dev.tfp.paper.rotation.spin.SpinShafts;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;

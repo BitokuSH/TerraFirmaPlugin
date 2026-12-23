@@ -138,7 +138,7 @@ public final class CritterModule implements FeatureModule, Listener {
     private SpawnRandom random = threadRandom();
     private LongSupplier now = () -> 0L;
     private Predicate<ItemStack> food = s -> false;
-    private Function<Location, ChunkClimate> climate = l -> ChunkClimate.NEUTRAL;
+    private Function<Location, ChunkClimate> climate; // set by enable (and initForTest)
     private java.util.function.ToIntFunction<Location> nearbyPests = this::countPests;
     private PestSpawner spawner = this::spawnPest;
 

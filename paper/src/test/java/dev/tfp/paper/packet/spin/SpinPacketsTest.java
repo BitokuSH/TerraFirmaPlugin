@@ -3,7 +3,7 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-package dev.tfp.paper.rotation.spin;
+package dev.tfp.paper.packet.spin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -19,6 +19,7 @@ import com.github.retrooper.packetevents.netty.NettyManager;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.util.Quaternion4f;
 import dev.tfp.core.rotation.RotationAxis;
+import dev.tfp.paper.rotation.spin.SpinQuaternions;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;

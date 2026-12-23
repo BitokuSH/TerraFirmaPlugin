@@ -11,7 +11,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /** PAR-DECO-28: sends one written side of a sign to one viewer as a text display that exists only in packets. Any thread. */
-interface SignTextWire {
+public interface SignTextWire {
     void spawn(Player viewer, int entityId, Block block, SignKind.Pose pose, SignText.Side side);
 
     void remove(Player viewer, int... entityIds);

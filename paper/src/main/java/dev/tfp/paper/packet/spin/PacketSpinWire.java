@@ -3,7 +3,7 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-package dev.tfp.paper.rotation.spin;
+package dev.tfp.paper.packet.spin;
 
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemModel;
@@ -20,6 +20,10 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import dev.tfp.core.rotation.RotationAxis;
 import dev.tfp.core.world.BlockPos;
 import dev.tfp.paper.packet.display.OverlayDisplayPackets;
+import dev.tfp.paper.rotation.spin.CrankParts;
+import dev.tfp.paper.rotation.spin.CrankWire;
+import dev.tfp.paper.rotation.spin.SpinQuaternions;
+import dev.tfp.paper.rotation.spin.SpinWire;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

@@ -15,6 +15,8 @@ import dev.tfp.paper.integration.CustomItems;
 import dev.tfp.paper.module.FeatureModule;
 import dev.tfp.paper.module.ModuleContext;
 import dev.tfp.paper.packet.PacketLayers;
+import dev.tfp.paper.packet.sign.SignPacketHandler;
+import dev.tfp.paper.packet.sign.SignPacketWire;
 import dev.tfp.paper.scheduler.Scheduler;
 import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -57,7 +59,7 @@ public final class SignModule implements FeatureModule {
             texts = new SignTexts(blocks, new SignTextStore(context.chunkData()), wire, entityIds(), scheduler,
                 chunk -> chunk.getWorld().getPlayersSeeingChunk(chunk.getX(), chunk.getZ()));
             editor = new SignEditor(texts, wire, scheduler);
-            context.packets().register(new SignPacketHandler(editor, texts));
+            context.packets().register(new SignPacketHandler(editor::submit, texts::showsAny, texts::blockSent));
             context.listen(texts);
             context.listen(editor);
             context.listen(new SignUseListener(texts, editor, items));

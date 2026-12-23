@@ -3,7 +3,7 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-package dev.tfp.paper.sign;
+package dev.tfp.paper.packet.sign;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -15,22 +15,36 @@ import dev.tfp.paper.packet.PacketContext;
 import dev.tfp.paper.packet.PacketDecision;
 import dev.tfp.paper.packet.PacketHandler;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /**
- * PAR-DECO-28: takes the sign update packets that answer {@link SignEditor} (the server knows no sign there) and passes the
- * positions of changed blocks to {@link SignTexts#blockSent}. Netty thread; no world access.
+ * PAR-DECO-28: takes the sign update packets that answer the sign editor (the server knows no sign there) and passes the
+ * positions of changed blocks to the text displays. Netty thread; no world access.
  */
-final class SignPacketHandler implements PacketHandler {
+public final class SignPacketHandler implements PacketHandler {
     static final String NAME = "sign";
 
-    private final SignEditor editor;
-    private final SignTexts texts;
+    /** The editor's side of an {@code UPDATE_SIGN}: true when it answers an open editor. */
+    public interface Submit {
+        boolean submit(UUID player, int x, int y, int z, List<String> lines);
+    }
 
-    SignPacketHandler(SignEditor editor, SignTexts texts) {
+    /** A block the server sent to a client. */
+    public interface BlockSent {
+        void blockSent(int x, int y, int z);
+    }
+
+    private final Submit editor;
+    private final BooleanSupplier showsAny;
+    private final BlockSent sent;
+
+    public SignPacketHandler(Submit editor, BooleanSupplier showsAny, BlockSent sent) {
         this.editor = editor;
-        this.texts = texts;
+        this.showsAny = showsAny;
+        this.sent = sent;
     }
 
     @Override
@@ -62,16 +76,16 @@ final class SignPacketHandler implements PacketHandler {
 
     @Override
     public PacketDecision onSend(PacketContext packet) {
-        if (!texts.showsAny()) {
+        if (!showsAny.getAsBoolean()) {
             return PacketDecision.PASS;
         }
         PacketSendEvent event = packet.nativeEvent(PacketSendEvent.class);
         if (packet.packetType().equals("BLOCK_CHANGE")) {
             Vector3i p = new WrapperPlayServerBlockChange(event).getBlockPosition();
-            texts.blockSent(p.getX(), p.getY(), p.getZ());
+            sent.blockSent(p.getX(), p.getY(), p.getZ());
         } else {
             for (WrapperPlayServerMultiBlockChange.EncodedBlock b : new WrapperPlayServerMultiBlockChange(event).getBlocks()) {
-                texts.blockSent(b.getX(), b.getY(), b.getZ());
+                sent.blockSent(b.getX(), b.getY(), b.getZ());
             }
         }
         return PacketDecision.PASS;

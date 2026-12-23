@@ -3,7 +3,7 @@
  * You may obtain a copy of the Licence at:
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-package dev.tfp.paper.sign;
+package dev.tfp.paper.packet.sign;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
@@ -21,6 +21,8 @@ import dev.tfp.core.sign.SignKind;
 import dev.tfp.core.sign.SignText;
 import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.packet.display.OverlayDisplayPackets;
+import dev.tfp.paper.sign.SignScreen;
+import dev.tfp.paper.sign.SignTextWire;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,7 +51,7 @@ import org.bukkit.entity.Player;
  * <p>The client opens the editor only on a sign block entity of its own, so it gets a vanilla sign (block and texts) at the
  * position first and the real block back when the editor closes.
  */
-final class SignPacketWire implements SignTextWire, SignScreen {
+public final class SignPacketWire implements SignTextWire, SignScreen {
     static final int BRIGHTNESS = 16;
     static final int TEXT = 23;
     static final int LINE_WIDTH = 24;

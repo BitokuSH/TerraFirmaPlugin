@@ -11,7 +11,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /** PAR-DECO-28: the vanilla sign editor on a player's client. */
-interface SignScreen {
+public interface SignScreen {
     /** Opens the editor for the sign {@code state} at {@code block} with its present text. */
     void open(Player player, Block block, BlockStateRef state, SignText text, boolean front);
 

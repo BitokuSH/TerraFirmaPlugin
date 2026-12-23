@@ -28,7 +28,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
  * PAR-MECH-12: starts the spinning shafts for the rotation module: the {@link SpinShafts} fed by the network actors'
- * {@link RotationService.ShaftHook}, the PacketEvents side ({@link PacketSpinWire}, {@link SpinPacketHandler}, looked up by
+ * {@link RotationService.ShaftHook}, the PacketEvents side ({@code PacketSpinWire}, {@code SpinPacketHandler}, looked up by
  * name so this class links without PacketEvents, the rule of {@code PacketLayers}), the one global task per tick that
  * advances the spin clock, and the quit listener. Off (the axles draw nothing) when PacketEvents is missing.
  *
@@ -37,8 +37,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * network's rotation of each base ({@link CrankRotation}) and the phase of the axle on its sink face.
  */
 public final class SpinVisuals {
-    static final String WIRE_CLASS = "dev.tfp.paper.rotation.spin.PacketSpinWire";
-    static final String HANDLER_CLASS = "dev.tfp.paper.rotation.spin.SpinPacketHandler";
+    static final String WIRE_CLASS = "dev.tfp.paper.packet.spin.PacketSpinWire";
+    static final String HANDLER_CLASS = "dev.tfp.paper.packet.spin.SpinPacketHandler";
     /** The render item of an axle block: {@code tfp:wood/axle/<wood>} draws {@code tfp:render/rotation/wood/axle/<wood>}. */
     static final String AXLE_PREFIX = "tfp:wood/axle/";
     static final String RENDER_PREFIX = "tfp:render/rotation/wood/axle/";
