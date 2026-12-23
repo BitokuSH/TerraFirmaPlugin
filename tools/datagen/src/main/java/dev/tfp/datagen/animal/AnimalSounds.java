@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/resources/assets/tfc/sounds.json @ c3b4d9536 (primary; full list below)
  * files: src/main/resources/assets/tfc/sounds.json (entity.*) and assets/tfc/sounds/entity/** @ c3b4d9536
  */
 package dev.tfp.datagen.animal;

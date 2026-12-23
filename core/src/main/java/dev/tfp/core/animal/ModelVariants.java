@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/client/render/entity/AnimalRenderer.java @ c3b4d9536 (primary; full list below)
  * files: client/render/entity/AnimalRenderer.java and GenderedRenderer.java (texture by age and gender),
  * client/model/entity/*Model.java setupAnim (parts shown by gender) @ c3b4d9536
  */

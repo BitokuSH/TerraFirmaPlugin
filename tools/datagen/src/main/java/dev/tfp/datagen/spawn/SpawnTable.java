@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/resources/data/tfc/worldgen/biome/badlands.json @ c3b4d9536 (primary; full list below)
  * files: src/main/resources/data/tfc/worldgen/biome/*.json (spawners), src/generated/resources/data/tfc/tfc/fauna/*.json
  * @ c3b4d9536
  */

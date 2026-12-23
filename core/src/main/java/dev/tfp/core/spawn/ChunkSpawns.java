@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/common/entities/Fauna.java @ c3b4d9536 (primary; full list below)
  * file: net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration (vanilla, which TFC relies on for the
  * initial animals of a chunk) with TFC's creature lists @ c3b4d9536
  */

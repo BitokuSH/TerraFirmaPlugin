@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/util/advancements/TFCAdvancements.java @ c3b4d9536 (primary; full list below)
  * file: util/advancements/TFCAdvancements.java @ c3b4d9536 (the generic, block and entity action triggers)
  */
 package dev.tfp.paper.advancement.criteria;

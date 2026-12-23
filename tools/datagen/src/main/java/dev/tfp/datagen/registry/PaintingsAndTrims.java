@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/resources/assets/minecraft/atlases/armor_trims.json @ c3b4d9536 (primary; full list below)
  * files: src/generated/resources/data/tfc/painting_variant/*.json, data/minecraft/tags/painting_variant/placeable.json,
  *        src/main/resources/data/tfc/trim_material/*.json, assets/minecraft/atlases/armor_trims.json,
  *        assets/tfc/textures/painting/*.png, assets/tfc/textures/color_palettes/trims/*.png,

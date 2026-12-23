@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/common/items/TFCItems.java @ c3b4d9536 (primary; full list below)
  * files: src/main/java/net/dries007/tfc/common/items/TFCItems.java (BLOWPIPE, CERAMIC_BLOWPIPE, *_WITH_GLASS, JACKS, PADDLE,
  *        *_GLASS_BATCH), src/main/resources/assets/tfc/models/item/{blowpipe,ceramic_blowpipe,jacks,paddle,*_glass_batch}.json,
  *        src/generated/resources/data/tfc/tfc/item_size/tools.json @ c3b4d9536

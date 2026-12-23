@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/common/entities/Fauna.java @ c3b4d9536 (primary; full list below)
  * files: src/main/java/net/dries007/tfc/common/entities/Fauna.java (CODEC defaults),
  * src/main/java/net/dries007/tfc/world/placement/ClimatePlacement.java (CODEC defaults) @ c3b4d9536
  */

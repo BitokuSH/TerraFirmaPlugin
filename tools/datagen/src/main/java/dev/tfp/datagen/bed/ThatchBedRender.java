@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/resources/assets/tfc/models/block/thatch_bed_head.json @ c3b4d9536 (primary; full list below)
  * file: src/main/resources/assets/tfc/models/block/thatch_bed_head.json, thatch_bed_foot.json,
  * textures/block/thatch_bed/*.png @ c3b4d9536
  */

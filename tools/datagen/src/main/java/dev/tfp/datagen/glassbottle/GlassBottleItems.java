@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/common/items/TFCItems.java @ c3b4d9536 (primary; full list below)
  * files: src/main/java/net/dries007/tfc/common/items/TFCItems.java (SILICA/HEMATITIC/VOLCANIC/OLIVINE_GLASS_BOTTLE),
  *        src/main/resources/assets/tfc/models/item/{silica,hematitic,olivine,volcanic}_glass_bottle.json and
  *        models/item/ceramic/jug.json (tfc:fluid_container) @ c3b4d9536

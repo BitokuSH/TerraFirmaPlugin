@@ -4,6 +4,7 @@
  * https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
+ * file: src/main/java/net/dries007/tfc/common/blocks/plant/coral/TFCCoralPlantBlock.java @ c3b4d9536 (primary; full list below)
  * file: src/main/java/net/dries007/tfc/common/blocks/plant/coral/TFCCoralPlantBlock.java,
  *       CoralWallFanBlock.java, TFCSeaPickleBlock.java @ c3b4d9536 (updateShape: an unsupported block is destroyed with drops)
  */
