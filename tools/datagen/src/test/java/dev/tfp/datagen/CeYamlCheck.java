@@ -84,7 +84,7 @@ final class CeYamlCheck {
                         // A block's own fixed mapping (the charcoal forge hides real snow[layers=7]): full states, one
                         // hop, and never a state the allocation maps or claims.
                         var allocated = (Map<String, Object>) m.get("block_state_mappings");
-                        for (var e : ((Map<String, Object>) section.getValue()).entrySet()) {
+                        for (var e : versionless((Map<String, Object>) section.getValue()).entrySet()) {
                             assertThat(e.getKey()).as(c.getKey()).matches(STATE);
                             assertThat((String) e.getValue()).as(c.getKey()).matches(STATE);
                             assertThat(allocated).as(c.getKey() + " vs " + mappings).doesNotContainKey(e.getKey())
@@ -109,6 +109,18 @@ final class CeYamlCheck {
     }
 
     private static final String STATE = "minecraft:[a-z0-9_]+(\\[[a-z0-9_]+=[a-z0-9_]+(,[a-z0-9_]+=[a-z0-9_]+)*])?";
+
+    /** The mappings with those under a CraftEngine version key ({@code $$<26.1:}) read like the others. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> versionless(Map<String, Object> mappings) {
+        Map<String, Object> out = new HashMap<>();
+        for (var e : mappings.entrySet()) {
+            Map<String, Object> entries = e.getKey().startsWith("$$") ? (Map<String, Object>) e.getValue()
+                : Map.of(e.getKey(), e.getValue());
+            entries.forEach((k, v) -> assertThat(out.put(k, v)).as("state mapped twice: " + k).isNull());
+        }
+        return out;
+    }
 
     @SuppressWarnings("unchecked")
     private static boolean collectTemplates(Map<String, Object> root, Map<String, Object> templates, Map<String, String> bodies) {

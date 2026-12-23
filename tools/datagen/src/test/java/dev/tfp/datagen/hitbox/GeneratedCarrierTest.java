@@ -263,7 +263,12 @@ class GeneratedCarrierTest {
         HitboxDemands.GLASS_COLORS.forEach(c -> expected.add(HitboxDemands.pouredGlassId(c)));
         expected.addAll(List.of(HitboxDemands.HOT_GLASS_ID, HitboxDemands.GLASS_BASIN_ID));
         expected.addAll(List.of(HitboxDemands.ROPE_ID, HitboxDemands.HANGING_ROPE_ID, HitboxDemands.STEEL_ROPE_ANCHOR_ID)); // PAR-DECO-31
-        assertThat(expected).hasSize(19 + 36 + 35 + 2 + 16 + 87 + 7 + 1 + 4 + 11 + 20 * 4 + 20 * 5 + 2 + 20 * 3 + 24 + 3 + 8 + 41 + 14 + 2 + 1 + 1 + 1 + 9 + 2 + 98 + 3); // + 3: PAR-DECO-31 ropes; + 98: PAR-DECO-33 potted plants and krummholz;  + 1: PAR-FAUNA-36 lobster trap; + 1: PAR-POT-13 placed item; + 1: PAR-POT-14 pit kiln; + 8: PAR-FARM-26 farmland, + 41: PAR-FARM-25 growing plants and the PAR-FARM-30 saguaro fruit, + 14: PAR-WORLD-47 plant shapes, + 2: PAR-METAL-16 ingot piles, + 9: PAR-METAL-19 metal lamps, + 2: PAR-HEAT-31 stove and stove pot
+        // in the order added above: the single blocks, barrels, farmland, growing plants, candles and their cakes, anvils,
+        // crops, berry bushes, crucible, channel and table, ingot piles, drying bricks and thatch, instruments, crankshaft,
+        // spreading bushes, wood shapes, saplings and fallen leaves, fruit trees, banana, plant shapes, potted plants and
+        // krummholz, lamps, glasses, ropes
+        assertThat(expected).hasSize(25 + 20 + 8 + 41 + 2 * 17 + 9 + 7 + 87 + 7 + 1 + 4 + 9 + 4 + 1 + 11 + 20 * 9 + 20 * 3
+            + 24 + 3 + 13 + 89 + 5 + 9 + 17 + 2 + 3);
         // PAR-WORLD-42 (repair): a farmland on the leaves pool has no explicit state (counted with the pools above)
         HitboxDemands.FARMLAND_SOILS.stream()
             .filter(soil -> agreedOrOld(demand(HitboxDemands.farmlandId(soil), HitboxDemands.FARMLAND_APPEARANCE)).pool())

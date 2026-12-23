@@ -87,6 +87,8 @@ final class MiscShapedHitbox {
             blocks.putAll((Map<String, Object>) e.get("blocks"));
             ((Map<String, Object>) e.get("items")).forEach((k, v) -> (k.startsWith(Json.TO_NS + ":render/") ? renderItems : items).put(k, v));
         }
+        // the double slab draws the planks: misc/cubes.yml declares that item, and CraftEngine refuses a second entry
+        renderItems.remove(Json.TO_NS + ":render/" + MOSAIC);
         items.putAll(renderItems);
         Map<String, Map<String, Object>> r = new LinkedHashMap<>();
         r.put("blocks", blocks);

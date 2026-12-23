@@ -589,3 +589,4 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-INFRA-72 | A clean install runs out of CraftEngine real block states | INFRA | 57 | done |
 | PAR-INFRA-73 | Fit the content under CraftEngine's 100000 real block state cap | INFRA | 58 | done |
 | PAR-INFRA-74 | The floor under the bellows is culled: terrain shows through when the bellows moves | INFRA | 58 | open |
+| PAR-INFRA-75 | The two datagen tests PAR-INFRA-71 left red: no-collision carriers, explicit states outside the selector | INFRA | 57 | open |

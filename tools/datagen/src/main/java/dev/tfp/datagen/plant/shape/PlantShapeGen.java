@@ -42,10 +42,9 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * PAR-WORLD-47: the 13 plant block types of TFC's {@code Plant} enum that neither {@link PlantBlockGen} (land and floating
- * plants) nor {@code GrowingPlantBlocks} (PAR-FARM-25: vines, columns, kelp, giant kelp, saguaro, creepers, epiphytes)
- * generate (30 plants: water, grass-water and tall-water plants, ocean creepers and rotatables, barrel cactus, saguaro fruit,
- * bamboo) as CraftEngine blocks {@code tfp:plant/<name>}, with the properties their TFC blockstates draw by ({@code part}
+ * PAR-WORLD-47: the 12 plant block types of TFC's {@code Plant} enum that neither {@link PlantBlockGen} (land and floating
+ * plants) nor {@code GrowingPlantBlocks} (PAR-FARM-25: vines, columns, kelp, giant kelp, saguaro and its
+ * fruit, creepers, epiphytes) generate (29 plants: water, grass-water and tall-water plants, ocean creepers and rotatables, barrel cactus, bamboo) as CraftEngine blocks {@code tfp:plant/<name>}, with the properties their TFC blockstates draw by ({@code part}
  * as {@code half}, the six face booleans, {@code facing}, {@code age}, {@code open}, {@code leaves}) and, for the tall water
  * plants, {@code waterlogged} (TFC's {@code fluid}, empty or a water).
  *
@@ -65,7 +64,7 @@ public final class PlantShapeGen {
     static final String BLOCKSTATES = TfcCheckout.ASSETS + "blockstates/plant/";
     static final String LOOT_SOURCE = TfcCheckout.MAIN + "data/" + Json.FROM_NS + "/loot_table/blocks/plant/";
     /** The types generated here: the block types of Plant.java that PlantBlockGen and GrowingPlantBlocks leave. */
-    public static final Set<String> TYPES = Set.of("CACTUS_FLOWER", "CACTUS", "OCEAN_ROCK_CREEPING", "OCEAN_CREEPING",
+    public static final Set<String> TYPES = Set.of("CACTUS", "OCEAN_ROCK_CREEPING", "OCEAN_CREEPING",
         "OCEAN_ROTATABLE", "TALL_WATER", "TALL_WATER_FRESH", "WATER", "WATER_FRESH", "GRASS_WATER", "GRASS_WATER_FRESH",
         "BAMBOO_SAPLING", "BAMBOO");
     /** Always under water (TFC's {@code fluid} is never empty in the world): the kelp pool. */

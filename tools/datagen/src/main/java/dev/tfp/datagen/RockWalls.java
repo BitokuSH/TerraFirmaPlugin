@@ -73,6 +73,9 @@ final class RockWalls {
             blocks.put(Json.TO_NS + ":" + anchor, anchor(tfc, out, rock, anchor, info, tagsOf(tags, anchor), renderItems));
             names.add(anchor);
             states += AQUEDUCT_STATES + ANCHOR_STATES;
+            // the rope anchor draws the rock spike's tip, whose item rockfamily/<rock>.yml declares (CraftEngine
+            // refuses a second entry)
+            renderItems.remove(Json.TO_NS + ":render/rock/spike/" + rock + "_tip");
             DecorShapes.writeRoot(out, CONFIG_DIR + rock + ".yml", HEADER, blocks, items, renderItems);
         }
         DecorShapes.writeLang(tfc, out, LANG_NS, names);

@@ -70,8 +70,8 @@ class HitboxAllocationTest {
         }
         for (String f : HitboxDemands.FACINGS) {
             Assignment bellows = HitboxAllocation.agreed("tfp:bellows", f);
-            assertThat(bellows.mode()).isEqualTo(Mode.VANILLA);
-            assertThat(bellows.pool()).as("a vanilla look cannot use a CE pool (no model)").isFalse();
+            // PAR-METAL-26: drawn by item displays on a hitbox-only carrier
+            assertThat(bellows.mode()).isEqualTo(Mode.HITBOX_ONLY);
             assertThat(bellows.carrier().score()).isGreaterThanOrEqualTo(HitboxCarrier.MIN_SCORE);
         }
     }

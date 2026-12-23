@@ -27,7 +27,8 @@ class PlantShapeGenTest {
     /** PAR-FARM-25's GrowingPlantBlocks types (generated there). */
     private static final Set<String> GROWING = Set.of("VINE", "WEEPING", "WEEPING_TOP", "TWISTING", "TWISTING_TOP",
         "TWISTING_TOP_SHORT", "TWISTING_SOLID", "TWISTING_SOLID_TOP", "KELP", "KELP_TOP", "KELP_TREE", "KELP_TREE_FLOWER",
-        "BRANCHING_CACTUS", "BRANCHING_CACTUS_TOP", "CREEPING", "CREEPING_STONE", "EPIPHYTE", "PERCHED_EPIPHYTE");
+        "BRANCHING_CACTUS", "BRANCHING_CACTUS_TOP", "CREEPING", "CREEPING_STONE", "EPIPHYTE", "PERCHED_EPIPHYTE",
+        "CACTUS_FLOWER"); // the saguaro fruit is GrowingPlantBlocks' since PAR-FARM-30
     private static TfcCheckout tfc;
     private static OutputTree out;
     private static PlantShapeGen.Result result;
@@ -63,9 +64,9 @@ class PlantShapeGenTest {
             assertThat(out.contains((water ? PlantShapeGen.WATER_OUTPUT_DIR : PlantShapeGen.OUTPUT_DIR)
                 + m.group(1).toLowerCase() + ".yml")).as(m.group(1)).isTrue();
         }
-        assertThat(expected).isEqualTo(30);
+        assertThat(expected).isEqualTo(29);
         assertThat(types).isEqualTo(PlantShapeGen.TYPES);
-        assertThat(result.plants()).hasSize(30);
+        assertThat(result.plants()).hasSize(29);
     }
 
     @Test

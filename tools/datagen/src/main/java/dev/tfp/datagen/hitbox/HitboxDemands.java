@@ -536,7 +536,7 @@ public final class HitboxDemands {
     public static final java.util.Map<String, List<String>> PLANT_SHAPE_ROWS = ordered(
         PLANT_SOLID_ROW, List.of("barrel_cactus", "golden_bamboo"),
         PLANT_ROW, List.of("arrowhead", "badderlocks", "bur_reed", "cattail", "cordgrass", "marigold", "phragmite",
-            "pickerelweed", "saguaro_fruit", "sea_lavender", "water_taro", "golden_bamboo_sapling"));
+            "pickerelweed", "sea_lavender", "water_taro", "golden_bamboo_sapling"));
 
     private static java.util.Map<String, List<String>> ordered(String k1, List<String> v1, String k2, List<String> v2) {
         java.util.Map<String, List<String>> m = new java.util.LinkedHashMap<>();

@@ -181,9 +181,12 @@ class CarrierPolicyWorldgenTest {
         int checked = 0;
         for (Result r : HitboxAllocation.standard().values()) {
             for (Assignment a : r.assignments()) {
+                if (a.pool()) {
+                    continue; // a CraftEngine pool: no vanilla block, no policy
+                }
                 String block = a.carrier().block();
                 boolean inWorld = placed.containsKey(block) || v.policy(block).presence() == Presence.NATURAL;
-                if (a.pool() || !inWorld || a.mode() == Mode.VANILLA) {
+                if (!inWorld || a.mode() == Mode.VANILLA) {
                     continue;
                 }
                 checked++;
