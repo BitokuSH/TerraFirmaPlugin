@@ -63,6 +63,7 @@ class PaintingsAndTrimsTest {
             .containsEntry("silver", "tfp:metal/ingot/silver").containsEntry("sterling_silver", "tfp:metal/ingot/sterling_silver");
         JsonObject ruby = json(PaintingsAndTrims.TRIM_TARGET + "ruby.json");
         assertThat(ruby.get("asset_name").getAsString()).isEqualTo("ruby_tfp");
+        assertThat(ruby.get("palette_id").getAsString()).isEqualTo("tfp:trim/ruby");
         assertThat(ruby.has("ingredient")).isFalse();
         assertThat(ruby.getAsJsonObject("description").get("color").getAsString()).isEqualTo("#971607");
         assertThat(ruby.getAsJsonObject("description").get("translate").getAsString()).isEqualTo("trim_material.tfp.ruby");
@@ -71,6 +72,7 @@ class PaintingsAndTrimsTest {
         assertThat(atlas.getAsJsonArray("textures")).hasSize(36);
         for (String m : result.trimIngredients().keySet()) {
             assertThat(out.contains(PaintingsAndTrims.RP + "tfp/textures/color_palettes/trims/" + m + ".png")).as(m).isTrue();
+            assertThat(out.contains(PaintingsAndTrims.RP + "tfp/textures/palettes/trim/" + m + ".png")).as(m).isTrue();
         }
     }
 

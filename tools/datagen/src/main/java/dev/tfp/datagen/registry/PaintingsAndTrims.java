@@ -117,10 +117,13 @@ public final class PaintingsAndTrims {
             JsonObject description = in.getAsJsonObject("description").deepCopy();
             description.addProperty("translate", "trim_material." + NS + "." + name);
             JsonObject o = new JsonObject();
-            o.addProperty("asset_name", assetName);
+            o.addProperty("asset_name", assetName); // 1.21.x
+            o.addProperty("palette_id", NS + ":trim/" + name); // 26.x
             o.add("description", description);
             out.put(TRIM_TARGET + name + ".json", Json.write(o));
             out.put(RP + NS + "/textures/color_palettes/trims/" + name + ".png", tfc.read(palette));
+            // 26.x reads the palette (same eight-colour layout) from textures/palettes/
+            out.put(RP + NS + "/textures/palettes/trim/" + name + ".png", tfc.read(palette));
             permutations.addProperty(assetName, NS + ":color_palettes/trims/" + name);
             ingredients.put(name, Json.renameId(in.get("ingredient").getAsString()));
         }

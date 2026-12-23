@@ -320,7 +320,8 @@ final class Advancements {
         d.addProperty("show_toast", a.showToast());
         d.addProperty("announce_to_chat", a.announceToChat());
         d.addProperty("hidden", a.hidden());
-        if (display.has("background")) {
+        // only a tab root has a background; 26.x refuses one on any other advancement (PAR-DATA-25)
+        if (display.has("background") && a.parent() == null) {
             d.addProperty("background", background(string(display, "background", source), source));
         }
         o.add("display", d);
