@@ -30,4 +30,6 @@ done_criteria:
 
 # PAR-DATA-26: Items for the creative tab members without a CE item
 
+> Claimed: DATA parity worker, 2026-12-23
+
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
