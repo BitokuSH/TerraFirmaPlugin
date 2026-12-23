@@ -19,6 +19,7 @@ in_game_steps:
   - "open the screen and take three screenshots 1 s apart at 30, 40 and 50 s after the fire: the bubble strip over the pot changes rows (TFC: ceil(boilingTicks % 35 / 35 * 20) rows), the flames show while the pot is above 0 C"
   - "screenshot the screen with water in the tank before the soup is done: the fluid band is tinted (TFC tints its 24 x 6 sprite with the fluid colour)"
 plan:
+  - "2026-12-23 third run: pot screen opens; the water bucket replaced the pot block instead of filling it (right click must hit the pot with the bucket selected); fill, ingredients, bubbles and tint still unverified."
   - "2026-12-23: partial run, see docs/verification/PAR-HEAT-38/verdict.md; water, ingredients, bubbles and tint still open."
   - "Run the steps per PROTOCOL section 6 on a machine with enough memory (the shared container killed the 3 GB server twice). If the bubbles do not move or the band is untinted, fix within paper/pot/gui and datagen potgui through a follow-up item."
 tests:
