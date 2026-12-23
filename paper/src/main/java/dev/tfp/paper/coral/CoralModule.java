@@ -5,9 +5,14 @@
  */
 package dev.tfp.paper.coral;
 
+import dev.tfp.paper.integration.BlockStateRef;
+import dev.tfp.paper.loot.LootContext;
+import dev.tfp.paper.loot.LootService;
 import dev.tfp.paper.module.FeatureModule;
 import dev.tfp.paper.module.ModuleContext;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+import org.bukkit.block.Block;
 import org.bukkit.event.HandlerList;
 
 /**
@@ -29,13 +34,21 @@ public final class CoralModule implements FeatureModule {
 
     @Override
     public void enable(ModuleContext context) {
-        final CoralSupportQueue s = new CoralSupportQueue(context.scheduler(), context.integrations().customBlocks());
+        final LootService loot = context.services().require(LootService.class);
+        final CoralSupportQueue s = new CoralSupportQueue(context.scheduler(), context.integrations().customBlocks(),
+            lootDrops(loot));
         context.listen(s);
         support = s;
         final CoralDeath d = new CoralDeath(context.scheduler(), context.integrations().customBlocks(),
             ThreadLocalRandom::current);
         context.listen(d);
         death = d;
+    }
+
+    /** TFC's loot table of the coral or sea pickle about to be removed (owner thread, the block still there). */
+    static BiConsumer<Block, BlockStateRef> lootDrops(LootService loot) {
+        return (block, state) -> loot.tables().forBlock(state.id()).ifPresent(table ->
+            loot.dropBlock(block, table, LootContext.builder().block(state.id(), state.properties()).build()));
     }
 
     @Override

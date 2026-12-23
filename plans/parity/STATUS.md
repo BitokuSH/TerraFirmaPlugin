@@ -513,7 +513,8 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-INFRA-65 | Block flammability in-game verification and the flammability.spread self-test case | INFRA | 48 | done |
 | PAR-INFRA-67 | Device use: the vanilla client's off-hand use after the main hand must not act on the device | INFRA | 49 | done |
 | PAR-INFRA-68 | A block removed by a support rule must drop its own item (power loom loses it today) | INFRA | 53 | done |
-| PAR-INFRA-69 | Coral support removal drops nothing; stale charcoal pile comment and bowl off-hand test | INFRA | 54 | open |
+| PAR-INFRA-69 | Coral support removal drops nothing; stale charcoal pile comment and bowl off-hand test | INFRA | 54 | done |
+| PAR-INFRA-70 | Pot, grill, firepit, lamp and crankshaft shaft lose their block item when support goes (CustomBlocks.remove drops nothing) | INFRA | 55 | open |
 | PAR-DECO-18 | Sandstone stairs, slabs and walls and the calcite spike | DECO | 49 | done |
 | PAR-POT-14 | Pit kiln block: CraftEngine entry, hitboxes and look per stage, config keys, self-test kiln.fire, in-game check | POTTERY | 25 | done |
 | PAR-FARM-27 | Worldgen placement of fruit trees, bananas and wild spreading crop fruit | FARM | 34 | done |

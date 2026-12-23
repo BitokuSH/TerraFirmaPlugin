@@ -26,9 +26,11 @@ import dev.tfp.paper.integration.BlockVisuals;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.scheduler.Scheduler;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -77,8 +79,16 @@ public final class PaperBarrelEffects implements BarrelEffects {
     private final Scheduler scheduler;
     private final CustomBlocks blocks;
     private final Supplier<BlockVisuals> visuals;
+    private final Function<Block, Collection<ItemStack>> loot;
 
     public PaperBarrelEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals) {
+        this(scheduler, blocks, visuals, Block::getDrops);
+    }
+
+    /** @param loot what a block drops when its support goes (CraftEngine's {@code loot:}; CE's removal drops nothing) */
+    PaperBarrelEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals,
+            Function<Block, Collection<ItemStack>> loot) {
+        this.loot = Objects.requireNonNull(loot, "loot");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
         this.visuals = Objects.requireNonNull(visuals, "visuals");
@@ -152,7 +162,11 @@ public final class PaperBarrelEffects implements BarrelEffects {
             if (id == null || now.isEmpty() || !now.get().id().equals(id)) {
                 return; // already gone
             }
+            // TFC updateShape to air destroys the block with its loot; a sealed barrel's saved record is stamped on the
+            // item as it spawns (DeviceService SAVE), so the drop follows the removal
+            Collection<ItemStack> drops = List.copyOf(loot.apply(block));
             if (blocks.remove(block)) {
+                drops.forEach(drop -> spawn(block, drop));
                 spawn(block, rack);
             }
         });

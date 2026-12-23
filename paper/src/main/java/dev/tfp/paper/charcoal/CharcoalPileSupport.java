@@ -29,8 +29,8 @@ import org.bukkit.block.BlockSupport;
 
 /**
  * TFC {@code CharcoalPileBlock.updateShape} / {@code canSurvive} as a shape rule of the neighbour runner (PAR-INFRA-10):
- * a charcoal pile whose block below has no full top face and is no eight-layer charcoal pile becomes air (no drop: TFC
- * replaces the state, it does not destroy the block). Decided async from the snapshot and applied by the runner's commit
+ * a charcoal pile whose block below has no full top face and is no eight-layer charcoal pile becomes air (TFC destroys it
+ * with its loot; the runner's commit drops it, PAR-INFRA-68). Decided async from the snapshot and applied by the runner's commit
  * queue; pure and idempotent.
  *
  * <p>The top-face test runs off the region thread, so it reads no world: {@link #VANILLA_TOP} parses a vanilla state

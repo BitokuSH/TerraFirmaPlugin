@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Chunk;
 import org.bukkit.World;
@@ -36,7 +37,8 @@ import org.bukkit.event.block.BlockPhysicsEvent;
  * unsupported block, which the level destroys with its drops ({@code updateOrDestroy}); the neighbour runner writes air and
  * drops nothing, so the rule runs here instead: the owner thread snapshots the block, its six neighbours and the face tests
  * of their real block data one tick after the physics update, the CPU pool decides with {@link CoralSupport#decide}, and the
- * owner thread re-validates (same state) and removes it through the custom block, which drops TFC's loot. Requests for one
+ * owner thread re-validates (same state), rolls TFC's loot table ({@code drops}; CraftEngine's removal drops nothing) and
+ * removes it through the custom block. Requests for one
  * block within a tick coalesce. A CraftEngine support answers by its real server block (the face tests are taken on the
  * owner thread, so they are known).
  */
@@ -82,13 +84,16 @@ public final class CoralSupportQueue implements Listener {
     private final Scheduler scheduler;
     private final CustomBlocks custom;
     private final FaceTest faces;
+    private final BiConsumer<Block, BlockStateRef> drops;
     private final Map<Key, Boolean> pending = new ConcurrentHashMap<>();
 
-    public CoralSupportQueue(Scheduler scheduler, CustomBlocks custom) {
-        this(scheduler, custom, BlockData::isFaceSturdy);
+    /** @param drops drops the loot of the block about to be removed (owner thread, the block still there) */
+    public CoralSupportQueue(Scheduler scheduler, CustomBlocks custom, BiConsumer<Block, BlockStateRef> drops) {
+        this(scheduler, custom, BlockData::isFaceSturdy, drops);
     }
 
-    CoralSupportQueue(Scheduler scheduler, CustomBlocks custom, FaceTest faces) {
+    CoralSupportQueue(Scheduler scheduler, CustomBlocks custom, FaceTest faces, BiConsumer<Block, BlockStateRef> drops) {
+        this.drops = Objects.requireNonNull(drops, "drops");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.custom = Objects.requireNonNull(custom, "custom");
         this.faces = Objects.requireNonNull(faces, "faces");
@@ -161,6 +166,7 @@ public final class CoralSupportQueue implements Listener {
         if (now.isEmpty() || !now.get().equals(s.center())) {
             return;
         }
+        drops.accept(block, now.get());
         custom.remove(block);
     }
 

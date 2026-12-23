@@ -293,6 +293,10 @@ class BowlDevicesMockBukkitTest extends MockServerTest {
     void anEmptyOffHandDoesNothing() {
         Block b = bowl(BowlDevices.CERAMIC);
         click(b, new ItemStack(Material.REDSTONE, 4));
+        // PAR-INFRA-67: the off-hand follow-up of the consumed main-hand use is swallowed and changes nothing
+        assertThat(click(b, ItemStack.empty(), EquipmentSlot.OFF_HAND)).isTrue();
+        assertThat(content(b).getAmount()).isEqualTo(4);
+        // an off-hand use that is no follow-up reaches the bowl, which passes it
         assertThat(click(b, ItemStack.empty(), EquipmentSlot.OFF_HAND)).isFalse();
         assertThat(content(b).getAmount()).isEqualTo(4);
     }

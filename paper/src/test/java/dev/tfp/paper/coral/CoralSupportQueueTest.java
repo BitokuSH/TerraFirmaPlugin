@@ -10,12 +10,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.tfp.core.coral.CoralRules;
 import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.FakeCustomBlocks;
+import dev.tfp.paper.integration.FakeCustomItems;
+import dev.tfp.paper.loot.LootService;
+import dev.tfp.paper.loot.LootStackHooks;
+import dev.tfp.paper.loot.LootTableParser;
+import dev.tfp.paper.loot.LootTables;
 import dev.tfp.paper.testing.MockServerTest;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.TreeMap;
+import java.util.logging.Logger;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Item;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +40,7 @@ class CoralSupportQueueTest extends MockServerTest {
     FakeCustomBlocks custom;
     CoralMockBukkitTest.Ticks ticks;
     CoralSupportQueue queue;
+    final List<BlockStateRef> dropped = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
@@ -38,7 +50,12 @@ class CoralSupportQueueTest extends MockServerTest {
         custom.known(CoralRules.SEA_PICKLE, "tfp:rock/raw/granite");
         ticks = new CoralMockBukkitTest.Ticks();
         // MockBukkit has no isFaceSturdy: solid blocks are sturdy on every face
-        queue = new CoralSupportQueue(ticks, custom, (data, face, support) -> data.getMaterial().isSolid());
+        queue = new CoralSupportQueue(ticks, custom, (data, face, support) -> data.getMaterial().isSolid(),
+            (block, state) -> {
+                // the drop is rolled while the block is still there
+                assertThat(custom.stateAt(block)).contains(state);
+                dropped.add(state);
+            });
         world.loadChunk(0, 0);
         for (int x = 0; x <= 4; x++) {
             for (int z = 0; z <= 4; z++) {
@@ -80,6 +97,33 @@ class CoralSupportQueueTest extends MockServerTest {
         assertThat(custom.stateAt(b)).isPresent();
         ticks.elapse();
         assertThat(custom.stateAt(b)).isEmpty();
+        assertThat(dropped).extracting(BlockStateRef::id).containsExactly("tfp:coral/tube_coral_fan");
+    }
+
+    /** {@code data/tfc/loot_table/blocks/sea_pickle.json} @ c3b4d9536 (its "3" alternative and a fallback of one). */
+    private static final String SEA_PICKLE_TABLE = "{\"type\":\"minecraft:block\",\"pools\":[{\"rolls\":1,\"entries\":["
+        + "{\"type\":\"minecraft:alternatives\",\"children\":[{\"type\":\"minecraft:item\",\"name\":\"tfp:sea_pickle\","
+        + "\"conditions\":[{\"condition\":\"minecraft:block_state_property\",\"block\":\"tfp:sea_pickle\","
+        + "\"properties\":{\"pickles\":\"3\"}}],\"functions\":[{\"function\":\"minecraft:set_count\",\"count\":3}]},"
+        + "{\"type\":\"minecraft:item\",\"name\":\"tfp:sea_pickle\"}]}],"
+        + "\"conditions\":[{\"condition\":\"minecraft:survives_explosion\"}]}]}";
+
+    @Test
+    void anUnsupportedSeaPickleDropsItsTfcLoot() {
+        final FakeCustomItems items = new FakeCustomItems();
+        items.define(CoralRules.SEA_PICKLE, n -> new ItemStack(Material.SEA_PICKLE, n));
+        final LootTables tables = new LootTables(
+            Map.of("tfp:blocks/sea_pickle", LootTableParser.parse("tfp:blocks/sea_pickle", SEA_PICKLE_TABLE)), List.of());
+        final LootService loot = new LootService(() -> tables, items, stack -> items.idOf(stack), (item, tag) -> false,
+            ticks, () -> LootStackHooks.NONE, () -> new Random(1), Logger.getLogger("test"));
+        final CoralSupportQueue q = new CoralSupportQueue(ticks, custom,
+            (data, face, support) -> data.getMaterial().isSolid(), CoralModule.lootDrops(loot));
+        final Block b = world.getBlockAt(1, 66, 1);
+        custom.place(b, state(CoralRules.SEA_PICKLE, "pickles", "3", "waterlogged", "true"), false);
+        q.request(b);
+        ticks.elapse();
+        assertThat(custom.stateAt(b)).isEmpty();
+        assertThat(world.getEntitiesByClass(Item.class)).extracting(i -> i.getItemStack().getAmount()).containsExactly(3);
     }
 
     @Test
