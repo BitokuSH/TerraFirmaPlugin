@@ -26,4 +26,6 @@ done_criteria:
 
 # PAR-REL-13: Metal run self-test: pig iron from a real blast furnace
 
+> Claimed: agent session_011osUp7HQecRq5FGnD5Lu9X, 2026-12-23
+
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
