@@ -35,9 +35,11 @@ val tfcCheckout = providers.gradleProperty("tfc.checkout")
 val contentDir = rootProject.layout.projectDirectory.dir("content/generated/content")
 
 tasks.test {
-    // The full-checkout test holds the whole generated tree (~80 MB) and parses 20 visual allocations. A bounded
-    // heap makes the GC collect early instead of growing towards 1/4 of RAM (the CI/container memory limit).
-    maxHeapSize = "3g" // 1g thrashes on the full generated tree (PAR-SURV-18)
+    // The full-checkout tests hold the whole generated tree (~260 MB) and many classes keep theirs in a static field:
+    // 1g thrashed (PAR-SURV-18) and ran out of heap (PAR-INFRA-71). A bounded heap still makes the GC collect early, and
+    // a fresh JVM every few classes drops the trees the finished ones hold.
+    maxHeapSize = "3g"
+    forkEvery = 15
     // The full-checkout test runs only when the pinned checkout is present.
     systemProperty("tfc.checkout", tfcCheckout.get())
     systemProperty("tfp.repoRoot", rootProject.layout.projectDirectory.asFile.absolutePath)

@@ -140,7 +140,8 @@ class RockMudFamiliesBlocksTest {
         assertThat(HitboxDemands.SPIKE_PARTS).containsExactly("base", "middle", "tip");
         assertThat(HitboxDemands.rockSpikeStates()).hasSize(6);
         assertThat(HitboxDemands.twin("tfp:rock/spike/granite")).isNull();
-        assertThat(HitboxDemands.twin("tfp:rock/cobble/granite_wall")).isNull();
+        // PAR-DECO-22: the walls are drawn empty on the shared fence twin
+        assertThat(HitboxDemands.twin("tfp:rock/cobble/granite_wall")).isEqualTo("minecraft:oak_fence");
         assertThat(HitboxDemands.twin("tfp:rock/cobble/granite")).isNull();
     }
 }
