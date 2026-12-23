@@ -29,5 +29,6 @@ done_criteria:
 ---
 
 # PAR-INFRA-69: Coral support drops
+> Claimed: agent-a9eda7d8608b1d9e3 (session_011osUp7HQecRq5FGnD5Lu9X), 2026-12-23
 
 Follow-up created by PAR-INFRA-68. Follow `plans/parity/PROTOCOL.md`.
