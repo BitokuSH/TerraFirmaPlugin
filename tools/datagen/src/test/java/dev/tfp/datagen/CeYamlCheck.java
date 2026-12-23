@@ -145,7 +145,9 @@ final class CeYamlCheck {
                     apps = (Map<String, Object>) templates.get((String) apps.get("template"));
                 }
                 for (var v : ((Map<?, ?>) m.get("variants")).entrySet()) {
-                    for (String kv : v.getKey().toString().split(",")) {
+                    // '' is CraftEngine's selector for the one state of a block without properties
+                    boolean onlyState = v.getKey().toString().isEmpty() && (props == null || props.isEmpty());
+                    for (String kv : onlyState ? new String[0] : v.getKey().toString().split(",")) {
                         String[] p = kv.split("=", 2);
                         assertThat(props).as(where + " variant " + v.getKey()).containsKey(p[0]);
                     }

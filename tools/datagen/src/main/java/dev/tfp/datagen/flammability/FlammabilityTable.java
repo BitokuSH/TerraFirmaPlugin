@@ -180,6 +180,39 @@ public final class FlammabilityTable {
         return f;
     }
 
+    /**
+     * The fruit tree and banana blocks ({@code tfp:plant/<tree>_leaves|branch|growing_branch|sapling},
+     * {@code tfp:plant/banana_plant|banana_sapling}), from the {@code FruitBlocks} factory that builds each of them.
+     */
+    public static Map<String, Fire> fruitTrees(TfcCheckout tfc) {
+        String source = tfc.readString(BLOCKS + "plant/fruit/FruitBlocks.java");
+        Map<String, Fire> out = new LinkedHashMap<>();
+        out.put("tfp:plant/banana_sapling", factory(source, "createBananaSapling()"));
+        out.put("tfp:plant/banana_plant", factory(source, "createBananaPlant()"));
+        for (String tree : rows(source, "Tree").keySet()) {
+            String path = "tfp:plant/" + tree.toLowerCase(java.util.Locale.ROOT);
+            out.put(path + "_sapling", factory(source, "createSapling()"));
+            out.put(path + "_leaves", factory(source, "createLeaves()"));
+            out.put(path + "_branch", factory(source, "createBranch()"));
+            out.put(path + "_growing_branch", factory(source, "createGrowingBranch()"));
+        }
+        return out;
+    }
+
+    /** The fire set inside the factory method {@code name} (up to the next public member). */
+    private static Fire factory(String source, String name) {
+        int i = source.indexOf(name);
+        if (i < 0) {
+            throw new DatagenException("FruitBlocks has no " + name);
+        }
+        int next = source.indexOf("public ", i);
+        Fire fire = parse(source.substring(i, next < 0 ? source.length() : next));
+        if (fire == null) {
+            throw new DatagenException("FruitBlocks." + name + " no longer sets flammable");
+        }
+        return fire;
+    }
+
     /** {@code tfp:<path> -> fire} for each single-line {@code TFCBlocks} registration that sets flammable. */
     public static Map<String, Fire> registered(TfcCheckout tfc) {
         Map<String, Fire> out = new LinkedHashMap<>();
@@ -198,7 +231,9 @@ public final class FlammabilityTable {
 
     /** Everything above as one map from id family or exact id; see {@link Table#fireOf}. */
     public static Table all(TfcCheckout tfc) {
-        return new Table(wood(tfc), plants(tfc), crops(tfc), fruit(tfc), registered(tfc));
+        Map<String, Fire> registered = registered(tfc);
+        registered.putAll(fruitTrees(tfc));
+        return new Table(wood(tfc), plants(tfc), crops(tfc), fruit(tfc), registered);
     }
 
     /** The derived tables. */

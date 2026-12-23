@@ -21,6 +21,7 @@ import dev.tfp.datagen.Json;
 import dev.tfp.datagen.OutputTree;
 import dev.tfp.datagen.TfcCheckout;
 import dev.tfp.datagen.Yaml;
+import dev.tfp.datagen.hitbox.FixedCarriers;
 import dev.tfp.datagen.hitbox.HitboxAllocation;
 import dev.tfp.datagen.hitbox.HitboxDemands;
 import java.math.BigDecimal;
@@ -57,7 +58,7 @@ public final class SignBlocks {
      * The hitbox-only carrier of a wall sign (a vanilla button at the board's centre, drawn empty by the wood logic blocks of
      * PAR-DECO-02). The free states the selector would take instead are thinner; the other signs use {@link #carrier}.
      */
-    public static final String CARRIER_WALL = "minecraft:jungle_button[face=wall,facing=%s,powered=false]";
+    public static final String CARRIER_WALL = FixedCarriers.WALL_SIGN;
     public static final List<String> FACINGS = List.of("north", "east", "south", "west");
 
     /** PAR-DECO-28: the selector's carrier of a sign outline ({@code HitboxDemands.SIGN_DEMAND_ID}). */

@@ -938,7 +938,8 @@ final class TfcTerrain {
                 case AIR -> air;
                 case FLUID -> cell.fluid() == CaveCell.Fluid.LAVA ? lava : water;
                 case RAW, HARDENED -> palette.block(cell.rock());
-                case SPIKE -> placeholderData(Material.POINTED_DRIPSTONE, cell.fluid() != CaveCell.Fluid.EMPTY
+                // a wall post, not pointed dripstone, which the carrier policy counts as never present (PAR-INFRA-71)
+                case SPIKE -> placeholderData(Material.ANDESITE_WALL, cell.fluid() != CaveCell.Fluid.EMPTY
                     && cell.fluid() != CaveCell.Fluid.LAVA);
                 case MOSSY_COBBLE -> placeholderData(Material.MOSSY_COBBLESTONE, false);
                 case COBBLE -> placeholderData(Material.COBBLESTONE, false);

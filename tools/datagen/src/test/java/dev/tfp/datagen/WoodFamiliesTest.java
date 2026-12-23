@@ -236,7 +236,8 @@ class WoodFamiliesTest {
             }
             checked++;
         }
-        assertThat(checked).isEqualTo(20 * (80 + 4 + 2 * 32 + 32 + 64 + 64 + 24 + 2));
+        // per wood, plus the stairs and slab of TFC's palm mosaic (PAR-DECO-30)
+        assertThat(checked).isEqualTo(20 * (80 + 4 + 2 * 32 + 32 + 64 + 64 + 24 + 2) + 80 + 4);
     }
 
     @Test

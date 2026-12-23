@@ -161,10 +161,11 @@ class DeviceSpecParityTest {
         assertThat(forge.rendered()).isTrue();
         assertThat(text(files, PACK + "configuration/charcoal_forge.yml")).isEqualTo(DeviceYaml.writeLiteral(forge));
 
-        DeviceBlockSpec bellows = DeviceSpecs.facing("tfp:bellows",
-            DeviceProperty.names("facing", List.of("north", "east", "south", "west"), "north"),
-            f -> HitboxAllocation.agreed("tfp:bellows", f).state(), "block.tfp.bellows",
-            DeviceBlockSpec.Settings.fromTfc(tfc, "bellows"), DeviceLoot.fromTfc(tfc, "bellows"));
+        // PAR-METAL-26: the bellows draws five pressed levels per facing as item displays on the facing's carrier
+        DeviceBlockSpec bellows = dev.tfp.datagen.bellows.BellowsAppearance.spec(tfc,
+            dev.tfp.datagen.bellows.BellowsAppearance.turns(tfc));
+        assertThat(bellows.rendered()).isTrue();
+        assertThat(bellows.strategies()).containsExactly(DeviceAppearance.Strategy.ENTITY_RENDERER);
         assertThat(text(files, PACK + "configuration/bellows.yml")).isEqualTo(DeviceYaml.writeLiteral(bellows));
 
         // The placeholder device settings template is no longer called by any generated entry.

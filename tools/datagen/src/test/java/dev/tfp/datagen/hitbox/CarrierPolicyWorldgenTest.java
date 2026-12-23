@@ -149,6 +149,20 @@ class CarrierPolicyWorldgenTest {
             .containsExactly("minecraft:dirt_path");
     }
 
+    /** The carriers taken by name ({@link FixedCarriers}) are never drawn over a placeholder or a block players place. */
+    @Test
+    void noFixedCarrierIsAWorldgenPlaceholderOrAPlayersBlock() throws IOException {
+        Map<String, Set<String>> placed = worldgenBlocks(repoRoot());
+        VanillaCandidates v = VanillaCandidates.load();
+        for (String state : FixedCarriers.ALL) {
+            String block = state.contains("[") ? state.substring(0, state.indexOf('[')) : state;
+            assertThat(placed).as(block + " is placed by worldgen").doesNotContainKey(block);
+            if (v.policies().containsKey(block)) {
+                assertThat(v.policy(block).presence()).as(block).isEqualTo(Presence.ABSENT);
+            }
+        }
+    }
+
     @Test
     void theFixedBlocksAreHiddenOrNeverUsed() {
         VanillaCandidates v = VanillaCandidates.load();

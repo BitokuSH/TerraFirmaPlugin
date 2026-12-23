@@ -54,11 +54,14 @@ class OrePieceStackTest {
     void everyOrePieceOfDropsStacksTo16() {
         TreeSet<String> ores = new TreeSet<>();
         items.keySet().stream().filter(id -> id.startsWith("tfp:ore/")).forEach(ores::add);
-        assertThat(ores).hasSize(53).contains("tfp:ore/rich_hematite", "tfp:ore/poor_native_copper", "tfp:ore/amethyst");
+        // 53 overlay ore pieces, plus the drops of the lignite and bituminous coal blocks (PAR-DECO-08)
+        assertThat(ores).hasSize(55).contains("tfp:ore/rich_hematite", "tfp:ore/poor_native_copper", "tfp:ore/amethyst",
+            "tfp:ore/lignite", "tfp:ore/bituminous_coal");
         assertThat(ores).allSatisfy(id -> assertThat(stack(id)).as(id).isEqualTo(16));
-        // The three item-only ores belong to the material generator (PAR-PROC-19), never to drops.yml.
-        assertThat(ores).doesNotContain("tfp:ore/halite", "tfp:ore/lignite", "tfp:ore/bituminous_coal");
-        assertThat(report.count("drop_items_sized", 0)).isEqualTo(74); // 53 ore pieces + 21 loose rocks (PAR-WORLD-44: the saplings are WoodPlantBlocks block items)
+        // The item-only ore halite belongs to the material generator (PAR-PROC-19), never to drops.yml.
+        assertThat(ores).doesNotContain("tfp:ore/halite");
+        assertThat(stack("tfp:powder/salt")).as("the drop of the halite block, TFC powders.json very_light").isEqualTo(64);
+        assertThat(report.count("drop_items_sized", 0)).isEqualTo(77); // 55 ore drops + 21 loose rocks + salt (PAR-WORLD-44: the saplings are WoodPlantBlocks block items)
         assertThat(report.count("drop_items_block_default", 0)).isEqualTo(21); // the loose rocks: BlockItems (PAR-WORLD-44 took the saplings)
     }
 

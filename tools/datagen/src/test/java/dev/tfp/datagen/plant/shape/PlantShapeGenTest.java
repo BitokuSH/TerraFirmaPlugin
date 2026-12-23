@@ -110,13 +110,17 @@ class PlantShapeGenTest {
 
     @Test
     void dryPlantsTakeNoNewCarrier() {
-        // every profile and version family: the plant shapes share carriers other blocks already use (transparent)
+        // every profile and version family: the plant shapes of PAR-WORLD-47 share carriers other blocks already use
+        // (transparent); the other tfp:plant/ demands (bushes, fruit trees, growing shapes) are not theirs
+        Set<String> shapes = dev.tfp.datagen.hitbox.HitboxDemands.PLANT_SHAPE_ROWS.values().stream()
+            .flatMap(java.util.List::stream).map(dev.tfp.datagen.hitbox.HitboxDemands::plantId)
+            .collect(java.util.stream.Collectors.toSet());
         for (dev.tfp.datagen.hitbox.HitboxAllocation.Result r : dev.tfp.datagen.hitbox.HitboxAllocation.standard().values()) {
             Set<String> others = new HashSet<>();
             Set<String> plants = new HashSet<>();
             for (dev.tfp.datagen.hitbox.HitboxAllocation.Assignment a : r.assignments()) {
-                (a.demand().blockId().startsWith("tfp:plant/") ? plants : others).add(a.state());
-                if (a.demand().blockId().startsWith("tfp:plant/")) {
+                (shapes.contains(a.demand().blockId()) ? plants : others).add(a.state());
+                if (shapes.contains(a.demand().blockId())) {
                     assertThat(a.mode()).isEqualTo(dev.tfp.datagen.hitbox.HitboxAllocation.Mode.HITBOX_ONLY);
                 }
             }

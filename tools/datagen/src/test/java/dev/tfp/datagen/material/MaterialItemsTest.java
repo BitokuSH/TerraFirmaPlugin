@@ -201,9 +201,11 @@ class MaterialItemsTest {
         for (String id : config.keySet()) {
             assertThat(others).as(id).doesNotContainKey(id);
         }
-        assertThat(config).containsKeys("tfp:ore/halite", "tfp:ore/lignite", "tfp:ore/bituminous_coal")
+        assertThat(config).containsKeys("tfp:ore/halite")
             .doesNotContainKeys("tfp:ore/rich_hematite", "tfp:ore/ruby");
-        assertThat(others).containsKeys("tfp:ore/rich_hematite", "tfp:ore/ruby");
+        // the drops of the lignite, coal (PAR-DECO-08) and halite blocks are drops.yml's items
+        assertThat(others).containsKeys("tfp:ore/rich_hematite", "tfp:ore/ruby", "tfp:ore/lignite", "tfp:ore/bituminous_coal",
+            "tfp:powder/salt");
     }
 
     /** Golden rows read by hand from TFC's item_size JSON (weights) and TFCItems (durabilities). */
@@ -216,7 +218,6 @@ class MaterialItemsTest {
             new Row("glue", 32, null), // glue.json light
             new Row("ore/halite", 16, null), // ores.json (tfc:ore_pieces) medium
             new Row("gem/ruby", 64, null), // no item_size: TFC's default
-            new Row("powder/salt", 64, null), // powders.json very_light
             new Row("powder/hematite", 64, null),
             new Row("straw", 64, null), // straw.json very_light
             new Row("wool_cloth", 32, null), // wool_cloth.json light

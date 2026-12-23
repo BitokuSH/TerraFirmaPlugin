@@ -151,7 +151,9 @@ public final class SpreadingBushBlocks {
             bushPattern(), null);
         BerryBlocks.Built deadCane = block(tfc, id("dead_cane"), "dead_cane", List.of(DeviceProperty.range("stage", 0, 2, 0),
             DeviceProperty.names("facing", FACINGS, "north")), bushPattern(), null);
-        states += write(out, "dead", List.of(dead, deadCane), BerryBlocks.DEAD_FIRE, models);
+        // berry/dead.yml declares the dead bush's render items already, and CraftEngine refuses a second entry
+        states += write(out, "dead", List.of(dead, deadCane), BerryBlocks.DEAD_FIRE, models,
+            BerryBlocks.dead(tfc).models().stream().map(BerryBlocks::renderItem).toList());
         LootTableExport.delegateBlock(out, "spreading_bush/dead", Json.rename(Json.parse(tfc.readString(BerryBlocks.LOOT
             + "dead_berry_bush.json"), "dead_berry_bush")), n -> { });
         loot(tfc, out, "plant/dead_cane", "dead_cane", null);
@@ -163,8 +165,13 @@ public final class SpreadingBushBlocks {
         return states;
     }
 
-    @SuppressWarnings("unchecked")
     private static int write(OutputTree out, String file, List<BerryBlocks.Built> blocks, int[] fire, Set<String> models) {
+        return write(out, file, blocks, fire, models, List.of());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int write(OutputTree out, String file, List<BerryBlocks.Built> blocks, int[] fire, Set<String> models,
+            List<String> declaredElsewhere) {
         Map<String, Object> allBlocks = new LinkedHashMap<>();
         Map<String, Object> items = new LinkedHashMap<>();
         Map<String, Object> mappings = new TreeMap<>();
@@ -181,6 +188,7 @@ public final class SpreadingBushBlocks {
                 mappings.putAll((Map<String, Object>) root.get("block_state_mappings"));
             }
         }
+        items.keySet().removeAll(declaredElsewhere);
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("blocks", allBlocks);
         if (!items.isEmpty()) {

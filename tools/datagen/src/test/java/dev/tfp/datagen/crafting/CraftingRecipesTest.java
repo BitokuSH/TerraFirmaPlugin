@@ -185,13 +185,22 @@ class CraftingRecipesTest {
         Set<String> unbuildable = CraftingRecipes.unbuildable(tree).keySet();
         assertThat(unbuildable).isEmpty();
         recipes.forEach((id, r) -> assertThat(((Map<?, ?>) r.get("result")).get("id")).as(id).isNotIn(unbuildable));
-        // tfc:crafting/detector_rail: c:stones/pressure_plate is TFC's rock plates (family blocks, not CE yet) plus an
-        // optional #minecraft:stone_pressure_plates, which vanilla has only as a block tag: left out, the recipe waits.
-        assertThat(report.getAsJsonObject("pending_recipes").getAsJsonArray("tfp:crafting/detector_rail").toString())
-            .contains("tfc:rock/pressure_plate/granite");
-        // A wood family recipe waits for the family blocks (the stairs are a family block that is not a CE block yet).
-        assertThat(report.getAsJsonObject("pending_recipes").getAsJsonArray("tfp:crafting/wood/planks/oak_stairs").toString())
-            .contains("family block of families/wood.yml");
+        // tfc:crafting/detector_rail: c:stones/pressure_plate is TFC's rock plates (CE blocks since PAR-DECO-03, one per
+        // rock) plus an optional #minecraft:stone_pressure_plates, which vanilla has only as a block tag: left out.
+        Map<String, Object> detector = recipes.get("tfp:crafting/detector_rail");
+        assertThat((List<String>) ((Map<String, Object>) detector.get("ingredients")).get("P"))
+            .containsExactlyInAnyOrderElementsOf(tfc.list(TfcCheckout.ASSETS + "blockstates/rock/pressure_plate/").stream()
+                .map(p -> "tfp:rock/pressure_plate/" + p.substring(p.lastIndexOf('/') + 1, p.length() - ".json".length()))
+                .toList());
+        assertThat(detector.get("result")).isEqualTo(Map.of("id", "minecraft:detector_rail", "count", 12));
+        // tfc:crafting/wood/planks/oak_stairs: 8 stairs from 6 planks (the wood shapes are CE blocks since PAR-DECO-01).
+        Map<String, Object> stairs = recipes.get("tfp:crafting/wood/planks/oak_stairs");
+        assertThat(stairs).containsEntry("pattern", List.of("#  ", "## ", "###"))
+            .containsEntry("result", Map.of("id", "tfp:wood/planks/oak_stairs", "count", 8));
+        // A recipe on an item that is no CE item yet waits and names the missing item.
+        assertThat(recipes).doesNotContainKey("tfp:crafting/bellows");
+        assertThat(report.getAsJsonObject("pending_recipes").getAsJsonArray("tfp:crafting/bellows").toString())
+            .contains("tfc:wood/lumber/oak");
     }
 
     /** The tag layers: NeoForge's c: members, TFC's additions, vanilla tags kept as server tags. */

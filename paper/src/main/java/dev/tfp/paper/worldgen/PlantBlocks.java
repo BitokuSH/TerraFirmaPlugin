@@ -82,7 +82,8 @@ final class PlantBlocks {
             case TWISTING_TOP, TWISTING_TOP_SHORT, TWISTING_SOLID_TOP -> Material.TWISTING_VINES;
             case KELP, KELP_TREE, KELP_TREE_FLOWER -> Material.KELP_PLANT;
             case KELP_TOP -> Material.KELP;
-            case BRANCHING_CACTUS, BRANCHING_CACTUS_TOP -> Material.CACTUS;
+            // not Material.CACTUS: cactus states are hitbox carriers, a placeholder would show their looks (PAR-INFRA-71)
+            case BRANCHING_CACTUS, BRANCHING_CACTUS_TOP -> Material.MOSS_BLOCK;
             case PERCHED_EPIPHYTE -> Material.FERN;
             case VINE, CREEPING, CREEPING_STONE, EPIPHYTE -> null;
             case WATER, WATER_FRESH, GRASS_WATER, GRASS_WATER_FRESH -> Material.SEAGRASS;

@@ -14,6 +14,7 @@ import dev.tfp.datagen.CeBlockStates;
 import dev.tfp.datagen.DecorShapes;
 import dev.tfp.datagen.OutputTree;
 import dev.tfp.datagen.TfcCheckout;
+import dev.tfp.datagen.hitbox.FixedCarriers;
 import dev.tfp.datagen.hitbox.HitboxDemands;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -116,7 +117,7 @@ public final class WattleBlocks {
                     Map<String, Object> app;
                     if (woven) {
                         app = new LinkedHashMap<>();
-                        app.put("state", wet ? "minecraft:barrier[waterlogged=true]" : "minecraft:barrier");
+                        app.put("state", wet ? FixedCarriers.WET_BARRIER : FixedCarriers.BARRIER);
                         app.put("transparent", true);
                         app.put("entity_renderer", renderers);
                     } else {

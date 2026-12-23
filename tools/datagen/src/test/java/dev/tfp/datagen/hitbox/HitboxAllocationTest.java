@@ -62,10 +62,11 @@ class HitboxAllocationTest {
         // PAR-HEAT-23: the firepit draws TFC's models on four carriers of its own (GeneratedCarrierTest pins them).
         // PAR-HEAT-24: the grill draws its merged models as item displays over one hitbox-only carrier (GeneratedCarrierTest).
         for (String device : List.of("pot")) {
-            Assignment lit = HitboxAllocation.agreed("tfp:" + device, "lit");
+            // the pot's own look is item displays since it sits in the firepit; its vanilla-look demands stay reserved
+            Assignment lit = HitboxAllocation.agreed("tfp:" + device, HitboxDemands.POT_RESERVED_LIT);
             assertThat(lit.mode()).isEqualTo(Mode.VANILLA);
             assertThat(lit.hideTarget()).as("a vanilla look needs no hide mapping").isNull();
-            assertThat(HitboxAllocation.agreed("tfp:" + device, "unlit").state()).isEqualTo(lit.state());
+            assertThat(HitboxAllocation.agreed("tfp:" + device, HitboxDemands.POT_RESERVED_UNLIT).state()).isEqualTo(lit.state());
         }
         for (String f : HitboxDemands.FACINGS) {
             Assignment bellows = HitboxAllocation.agreed("tfp:bellows", f);

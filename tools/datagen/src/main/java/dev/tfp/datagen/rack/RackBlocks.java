@@ -24,6 +24,7 @@ import dev.tfp.datagen.device.DeviceLoot;
 import dev.tfp.datagen.device.DeviceProperty;
 import dev.tfp.datagen.device.DeviceSound;
 import dev.tfp.datagen.device.DeviceYaml;
+import dev.tfp.datagen.hitbox.FixedCarriers;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -57,13 +58,13 @@ public final class RackBlocks {
     public static final List<String> FACINGS = List.of("north", "east", "south", "west");
     public static final int BOOK_SLOTS = 6;
     /** The invisible full-collision carrier of the bookshelf (the chests use it too). */
-    public static final String BARRIER = "minecraft:barrier";
+    public static final String BARRIER = FixedCarriers.BARRIER;
     /** The open trapdoor (the board on one edge) of PAR-DECO-02's shared twin carries the tool rack. */
-    public static final String RACK_CARRIER = "minecraft:oak_trapdoor[facing=%s,half=bottom,open=true,powered=false,waterlogged=false]";
+    public static final String RACK_CARRIER = FixedCarriers.TOOL_RACK;
     /** The closed top trapdoor (a plate under the ceiling of the block) carries the shelf. */
-    public static final String SHELF_CARRIER = "minecraft:oak_trapdoor[facing=%s,half=top,open=false,powered=false,waterlogged=false]";
+    public static final String SHELF_CARRIER = FixedCarriers.SHELF;
     /** Vanilla's lectern state, never in a TFC world, carries the lectern with its real outline. */
-    public static final String LECTERN_CARRIER = "minecraft:lectern[facing=%s,has_book=false,powered=false]";
+    public static final String LECTERN_CARRIER = FixedCarriers.LECTERN;
 
     static final String PACK = "craftengine/tfp/";
     public static final String CONFIG = PACK + "configuration/rack/";

@@ -24,6 +24,7 @@ import dev.tfp.datagen.device.DeviceLoot;
 import dev.tfp.datagen.device.DeviceProperty;
 import dev.tfp.datagen.device.DeviceSound;
 import dev.tfp.datagen.device.DeviceYaml;
+import dev.tfp.datagen.hitbox.FixedCarriers;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -55,9 +56,9 @@ public final class ChestBlocks {
     public static final List<String> TYPES = List.of("single", "left", "right");
     public static final List<String> FACINGS = List.of("north", "east", "south", "west");
     /** The invisible full-collision carrier (PAR-INFRA-17's renderer cubes use it too). */
-    public static final String CARRIER = "minecraft:barrier";
+    public static final String CARRIER = FixedCarriers.BARRIER;
     /** PAR-DECO-37: the carrier of a chest placed in water. */
-    public static final String WET_CARRIER = "minecraft:barrier[waterlogged=true]";
+    public static final String WET_CARRIER = FixedCarriers.WET_BARRIER;
 
     static final String PACK = "craftengine/tfp/";
     public static final String CONFIG = PACK + "configuration/chest/";

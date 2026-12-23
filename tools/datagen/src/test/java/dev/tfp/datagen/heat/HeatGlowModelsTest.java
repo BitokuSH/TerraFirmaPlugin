@@ -66,9 +66,15 @@ class HeatGlowModelsTest {
         assertThat(runtime.get("first_glowing_index").getAsInt()).isEqualTo(HeatLevel.FAINT_RED.ordinal() + 1);
         JsonObject listed = runtime.getAsJsonObject("items");
         JsonObject skipped = json(HeatGlowModels.REPORT).getAsJsonObject("skipped");
-        assertThat(skipped.keySet()).as("every heatable item today has a flat model with our texture").isEmpty();
-        assertThat(listed.keySet()).containsExactlyInAnyOrderElementsOf(expected);
-        for (String id : expected) {
+        // The glow is a mask of a flat item texture: only block items with 3D models (metal blocks, anvils, vessels, ...)
+        // are left out, never a flat item.
+        assertThat(skipped.entrySet()).allSatisfy(e -> assertThat(e.getValue().getAsString()).as(e.getKey())
+            .matches("not a flat item model|model block/\\S+ is not in our pack"));
+        assertThat(skipped.keySet()).as("flat metal items glow").noneMatch(id -> id.matches("tfp:metal/(ingot|double_ingot|sheet|rod|pickaxe|axe|helmet)/.*"));
+        List<String> flat = expected.stream().filter(id -> !skipped.has(id)).toList();
+        assertThat(flat).hasSizeGreaterThan(500);
+        assertThat(listed.keySet()).containsExactlyInAnyOrderElementsOf(flat);
+        for (String id : flat) {
             String rel = id.substring(id.indexOf(':') + 1);
             assertThat(listed.get(id).getAsString()).isEqualTo("tfp:heat_glow/" + rel);
             JsonObject model = json(HeatGlowModels.ASSETS + "tfp/items/heat_glow/" + rel + ".json").getAsJsonObject("model");
