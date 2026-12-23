@@ -23,6 +23,7 @@ plan:
   - "OreOverlays.occludingJson lists every allocator demand as occluding, so the 20 see-through tfp:wood/leaves/* hide the ore overlay of a face they touch. Leave out VisualDemand.treeLeaves()."
   - "TFC tints the leaves item with TFCColors.getFoliageColor(null) (registerColorHandlerItems); our item model has no tint, so the icon is grey. Give the CraftEngine item model a constant tint of the colour WoodPlantBlocks.foliageColor computes."
   - "Done: PAR-WORLD-72 commit. OreOverlays.occludingJson leaves out VisualDemand.treeLeaves(); the 20 leaves items are literal entries with a minecraft:constant tint of WoodPlantBlocks.foliageColor. Tests: WoodBlocksTest.leavesDoNotOccludeAndTheItemIsTinted. Pending in-game check (no client run)."
+  - "In-game check passed 2026-12-23: docs/verification/PAR-WORLD-71/verdict.md"
 tests:
   - "datagen: no wood/leaves id in the occluding list; every leaves item model has the foliage tint"
 done_criteria:
