@@ -16,10 +16,13 @@ import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.BlockVisuals;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.scheduler.Scheduler;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import org.bukkit.Location;
@@ -27,6 +30,7 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * The lamp's world effects on Paper. Block changes run as region tasks on the next tick, after the click's record is stored,
@@ -36,6 +40,7 @@ import org.bukkit.block.data.BlockData;
 public final class PaperLampEffects implements LampEffects {
     private final Scheduler scheduler;
     private final CustomBlocks blocks;
+    private final Function<Block, Collection<ItemStack>> loot;
     private final Supplier<BlockVisuals> visuals;
     private final PaperFirepitEffects.BurnOutWatch watch;
 
@@ -45,6 +50,14 @@ public final class PaperLampEffects implements LampEffects {
      */
     public PaperLampEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, LongSupplier clock,
             Consumer<Block> callback) {
+        this(scheduler, blocks, visuals, clock, callback, Block::getDrops);
+    }
+
+    /** As above; {@code loot}: what a block drops when its support goes (CraftEngine's {@code loot:}; CE's removal drops nothing). */
+    public PaperLampEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, LongSupplier clock,
+            Consumer<Block> callback,
+            Function<Block, Collection<ItemStack>> loot) {
+        this.loot = Objects.requireNonNull(loot, "loot");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
         this.visuals = Objects.requireNonNull(visuals, "visuals");
@@ -98,7 +111,12 @@ public final class PaperLampEffects implements LampEffects {
     public void breakBlock(Block block) {
         scheduler.region(block.getWorld(), block.getX() >> 4, block.getZ() >> 4, () -> {
             if (isLamp(block)) {
-                blocks.remove(block);
+                // TFC updateShape to air destroys the block with its loot; CraftEngine's removal drops nothing
+                Collection<ItemStack> drops = List.copyOf(loot.apply(block));
+                if (blocks.remove(block)) {
+                    Location at = block.getLocation().add(0.5, 0.5, 0.5);
+                    drops.forEach(drop -> block.getWorld().dropItem(at, drop));
+                }
             }
         });
     }

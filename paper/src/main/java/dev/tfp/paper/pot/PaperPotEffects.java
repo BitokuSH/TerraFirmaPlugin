@@ -20,6 +20,8 @@ import dev.tfp.paper.firepit.PaperFirepitEffects;
 import dev.tfp.paper.scheduler.Scheduler;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -28,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -53,6 +56,7 @@ public final class PaperPotEffects implements PotEffects {
 
     private final Scheduler scheduler;
     private final CustomBlocks blocks;
+    private final Function<Block, Collection<ItemStack>> loot;
     private final Supplier<BlockVisuals> visuals;
     private final Consumer<Block> callback;
     private final Predicate<Block> toFirepit;
@@ -83,6 +87,14 @@ public final class PaperPotEffects implements PotEffects {
      */
     public PaperPotEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, LongSupplier clock,
             Consumer<Block> callback, Predicate<Block> toFirepit, BiConsumer<Player, Block> screen) {
+        this(scheduler, blocks, visuals, clock, callback, toFirepit, screen, Block::getDrops);
+    }
+
+    /** As above; {@code loot}: what a block drops when its support goes (CraftEngine's {@code loot:}; CE's removal drops nothing). */
+    public PaperPotEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, LongSupplier clock,
+            Consumer<Block> callback, Predicate<Block> toFirepit, BiConsumer<Player, Block> screen,
+            Function<Block, Collection<ItemStack>> loot) {
+        this.loot = Objects.requireNonNull(loot, "loot");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
         this.visuals = Objects.requireNonNull(visuals, "visuals");
@@ -187,7 +199,12 @@ public final class PaperPotEffects implements PotEffects {
     public void breakBlock(Block block) {
         scheduler.region(block.getWorld(), block.getX() >> 4, block.getZ() >> 4, () -> {
             if (isPot(block)) {
-                blocks.remove(block);
+                // TFC updateShape to air destroys the block with its loot; CraftEngine's removal drops nothing
+                Collection<ItemStack> drops = List.copyOf(loot.apply(block));
+                if (blocks.remove(block)) {
+                    Location at = block.getLocation().add(0.5, 0.5, 0.5);
+                    drops.forEach(drop -> block.getWorld().dropItem(at, drop));
+                }
             }
         });
     }

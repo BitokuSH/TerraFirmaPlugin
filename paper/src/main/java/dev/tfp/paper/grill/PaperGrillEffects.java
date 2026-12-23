@@ -22,6 +22,7 @@ import dev.tfp.paper.scheduler.Scheduler;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
@@ -64,6 +66,7 @@ public final class PaperGrillEffects implements GrillEffects {
 
     private final Scheduler scheduler;
     private final CustomBlocks blocks;
+    private final Function<Block, Collection<ItemStack>> loot;
     private final Supplier<BlockVisuals> visuals;
     private final FirepitEffects firepit;
     private final BiConsumer<Player, Block> opener;
@@ -84,6 +87,14 @@ public final class PaperGrillEffects implements GrillEffects {
      */
     public PaperGrillEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, FirepitEffects firepit,
             BiConsumer<Player, Block> opener, Supplier<GrillConversion> conversion) {
+        this(scheduler, blocks, visuals, firepit, opener, conversion, Block::getDrops);
+    }
+
+    /** As above; {@code loot}: what a block drops when its support goes (CraftEngine's {@code loot:}; CE's removal drops nothing). */
+    public PaperGrillEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, FirepitEffects firepit,
+            BiConsumer<Player, Block> opener, Supplier<GrillConversion> conversion,
+            Function<Block, Collection<ItemStack>> loot) {
+        this.loot = Objects.requireNonNull(loot, "loot");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
         this.visuals = Objects.requireNonNull(visuals, "visuals");
@@ -146,7 +157,12 @@ public final class PaperGrillEffects implements GrillEffects {
     public void breakBlock(Block block) {
         later(block, () -> {
             if (isGrill(block)) {
-                blocks.remove(block);
+                // TFC updateShape to air destroys the block with its loot; CraftEngine's removal drops nothing
+                Collection<ItemStack> drops = List.copyOf(loot.apply(block));
+                if (blocks.remove(block)) {
+                    Location at = block.getLocation().add(0.5, 0.5, 0.5);
+                    drops.forEach(drop -> block.getWorld().dropItem(at, drop));
+                }
             }
         });
     }

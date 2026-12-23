@@ -14,6 +14,8 @@ import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.BlockVisuals;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.scheduler.Scheduler;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import org.bukkit.Location;
@@ -44,6 +47,7 @@ import org.bukkit.inventory.ItemStack;
 public final class PaperFirepitEffects implements FirepitEffects {
     private final Scheduler scheduler;
     private final CustomBlocks blocks;
+    private final Function<Block, Collection<ItemStack>> loot;
     private final Supplier<BlockVisuals> visuals;
     private final BurnOutWatch watch;
 
@@ -69,6 +73,14 @@ public final class PaperFirepitEffects implements FirepitEffects {
      */
     public PaperFirepitEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, LongSupplier clock,
             Consumer<Block> callback) {
+        this(scheduler, blocks, visuals, clock, callback, Block::getDrops);
+    }
+
+    /** As above; {@code loot}: what a block drops when its support goes (CraftEngine's {@code loot:}; CE's removal drops nothing). */
+    public PaperFirepitEffects(Scheduler scheduler, CustomBlocks blocks, Supplier<BlockVisuals> visuals, LongSupplier clock,
+            Consumer<Block> callback,
+            Function<Block, Collection<ItemStack>> loot) {
+        this.loot = Objects.requireNonNull(loot, "loot");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
         this.visuals = Objects.requireNonNull(visuals, "visuals");
@@ -232,7 +244,12 @@ public final class PaperFirepitEffects implements FirepitEffects {
         scheduler.region(block.getWorld(), block.getX() >> 4, block.getZ() >> 4, () -> {
             Optional<BlockStateRef> now = blocks.stateAt(block);
             if (now.isPresent() && FirepitDevice.isFirepit(now.get().id())) {
-                blocks.remove(block);
+                // TFC updateShape to air destroys the block with its loot; CraftEngine's removal drops nothing
+                Collection<ItemStack> drops = List.copyOf(loot.apply(block));
+                if (blocks.remove(block)) {
+                    Location at = block.getLocation().add(0.5, 0.5, 0.5);
+                    drops.forEach(drop -> block.getWorld().dropItem(at, drop));
+                }
             }
         });
     }

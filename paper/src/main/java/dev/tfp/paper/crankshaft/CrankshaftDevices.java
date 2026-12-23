@@ -24,10 +24,14 @@ import dev.tfp.paper.device.DeviceResult;
 import dev.tfp.paper.device.StackCodec;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.scheduler.Scheduler;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Player;
@@ -35,7 +39,7 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * The crankshaft's device kind: the base starts its powered bellows task when placed and stops it when removed; a steel rod
- * used on the base grows the shaft in front of it; a shaft whose base is gone is removed (no drop, as TFC's
+ * used on the base grows the shaft in front of it; a shaft whose base is gone is destroyed with its loot, a steel rod (TFC's
  * {@code updateShape} to air). Callbacks run on the block's region thread.
  */
 public final class CrankshaftDevices {
@@ -51,11 +55,20 @@ public final class CrankshaftDevices {
     private final CrankshaftService service;
     private final CrankshaftChunkIndex index;
     private final CustomBlocks blocks;
+    private final Function<Block, Collection<ItemStack>> loot;
     private final Scheduler scheduler;
     private final Predicate<ItemStack> steelRod;
 
     public CrankshaftDevices(CrankshaftService service, CrankshaftChunkIndex index, CustomBlocks blocks, Scheduler scheduler,
             Predicate<ItemStack> steelRod) {
+        this(service, index, blocks, scheduler, steelRod, Block::getDrops);
+    }
+
+    /** As above; {@code loot}: what a block drops when its support goes (CraftEngine's {@code loot:}; CE's removal drops nothing). */
+    public CrankshaftDevices(CrankshaftService service, CrankshaftChunkIndex index, CustomBlocks blocks, Scheduler scheduler,
+            Predicate<ItemStack> steelRod,
+            Function<Block, Collection<ItemStack>> loot) {
+        this.loot = Objects.requireNonNull(loot, "loot");
         this.service = Objects.requireNonNull(service, "service");
         this.index = Objects.requireNonNull(index, "index");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
@@ -90,7 +103,12 @@ public final class CrankshaftDevices {
         BlockPos behind = CrankshaftRules.partner(CrankshaftBlocks.pos(shaft), piece.get());
         Optional<Piece> base = CrankshaftBlocks.pieceAt(shaft.getWorld(), behind, blocks, scheduler);
         if (!CrankshaftRules.shaftSurvives(piece.get(), base)) {
-            blocks.remove(shaft);
+            // TFC updateShape to air destroys the block with its loot; CraftEngine's removal drops nothing
+            Collection<ItemStack> drops = List.copyOf(loot.apply(shaft));
+            if (blocks.remove(shaft)) {
+                Location at = shaft.getLocation().add(0.5, 0.5, 0.5);
+                drops.forEach(drop -> shaft.getWorld().dropItem(at, drop));
+            }
         }
     }
 
