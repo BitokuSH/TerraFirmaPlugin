@@ -159,6 +159,7 @@ public final class WindmillDevices {
             DeviceRecord<WindmillSample> next = inventory.record();
             int filled = filled(next);
             update(ctx.block(), ctx.state(), filled);
+            service.bladesChanged(ctx.block());
             if (click == WindmillBlades.Click.INSERT && filled == Windmill.SLOTS) {
                 AdvancementTriggerEvent.publish(player, CriteriaMap.WINDMILL); // TFC MAX_WINDMILL
             }
@@ -227,6 +228,7 @@ public final class WindmillDevices {
                 }
                 index.track(block);
                 service.start(block);
+                service.bladesChanged(block);
                 return true;
             }
             default -> {

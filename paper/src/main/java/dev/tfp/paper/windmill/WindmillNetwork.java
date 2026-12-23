@@ -36,6 +36,10 @@ public interface WindmillNetwork {
     /** The windmill at {@code pos} turns at {@code speed} radians per tick. */
     void source(UUID world, BlockPos pos, ShaftAxis axis, float speed);
 
+    /** PAR-MECH-29: the blades in the windmill's slots changed (they are stored): its spinning displays read them again. */
+    default void bladesChanged(UUID world, BlockPos pos) {
+    }
+
     /** The windmill at {@code pos} is gone or unloaded. */
     void remove(UUID world, BlockPos pos);
 }

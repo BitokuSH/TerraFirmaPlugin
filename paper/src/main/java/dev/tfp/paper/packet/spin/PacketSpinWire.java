@@ -44,6 +44,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>PAR-MECH-26: the crankshaft's parts ({@link CrankWire}) go out the same way, with a full transformation (translation,
  * left rotation, scale, right rotation) per packet.
+ *
+ * <p>PAR-MECH-29: a {@link SpinPart} gives the scale, translation, display context and resting rotation (water wheel, blades).
  */
 public final class PacketSpinWire implements SpinWire, CrankWire {
     public static final int INTERPOLATION_DELAY = 8;
@@ -73,22 +75,22 @@ public final class PacketSpinWire implements SpinWire, CrankWire {
     }
 
     @Override
-    public void spawn(UUID viewer, int entityId, BlockPos pos, String item, RotationAxis axis, double halfAngle) {
+    public void spawn(UUID viewer, int entityId, BlockPos pos, SpinPart part, RotationAxis axis, double halfAngle) {
         User u = users.get(viewer);
         if (u == null) {
             return;
         }
         u.sendPacketSilently(OverlayDisplayPackets.spawn(entityId, new Vector3d(pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5)));
-        List<EntityData<?>> data = new ArrayList<>(full(axis, halfAngle));
-        data.add(new EntityData<>(ITEM, EntityDataTypes.ITEMSTACK, item(item)));
+        List<EntityData<?>> data = new ArrayList<>(full(part, axis, halfAngle));
+        data.add(new EntityData<>(ITEM, EntityDataTypes.ITEMSTACK, item(part.item())));
         u.sendPacketSilently(new WrapperPlayServerEntityMetadata(entityId, data));
     }
 
     @Override
-    public void turn(UUID viewer, int entityId, RotationAxis axis, double halfAngle, int duration) {
+    public void turn(UUID viewer, int entityId, SpinPart part, RotationAxis axis, double halfAngle, int duration) {
         User u = users.get(viewer);
         if (u != null) {
-            u.sendPacketSilently(new WrapperPlayServerEntityMetadata(entityId, segment(axis, halfAngle, duration)));
+            u.sendPacketSilently(new WrapperPlayServerEntityMetadata(entityId, segment(part, axis, halfAngle, duration)));
         }
     }
 
@@ -143,21 +145,22 @@ public final class PacketSpinWire implements SpinWire, CrankWire {
     }
 
     /** A segment: interpolation delay 0, {@code duration} ticks, both rotations at {@code halfAngle}. */
-    public static List<EntityData<?>> segment(RotationAxis axis, double halfAngle, int duration) {
+    public static List<EntityData<?>> segment(SpinPart part, RotationAxis axis, double halfAngle, int duration) {
         return List.of(
             new EntityData<>(INTERPOLATION_DELAY, EntityDataTypes.INT, 0),
             new EntityData<>(INTERPOLATION_DURATION, EntityDataTypes.INT, duration),
             new EntityData<>(LEFT_ROTATION, EntityDataTypes.QUATERNION, quaternion(SpinQuaternions.left(axis, halfAngle))),
-            new EntityData<>(RIGHT_ROTATION, EntityDataTypes.QUATERNION, quaternion(SpinQuaternions.right(axis, halfAngle))));
+            new EntityData<>(RIGHT_ROTATION, EntityDataTypes.QUATERNION,
+                quaternion(SpinQuaternions.right(axis, halfAngle, part.base(axis)))));
     }
 
     /** The spawn metadata other than the item: no interpolation, the transformation, view range and display context. */
-    public static List<EntityData<?>> full(RotationAxis axis, double halfAngle) {
-        List<EntityData<?>> data = new ArrayList<>(segment(axis, halfAngle, 0));
-        data.add(new EntityData<>(TRANSLATION, EntityDataTypes.VECTOR3F, new Vector3f(0f, 0f, 0f)));
-        data.add(new EntityData<>(SCALE, EntityDataTypes.VECTOR3F, new Vector3f(1f, 1f, 1f)));
+    public static List<EntityData<?>> full(SpinPart part, RotationAxis axis, double halfAngle) {
+        List<EntityData<?>> data = new ArrayList<>(segment(part, axis, halfAngle, 0));
+        data.add(new EntityData<>(TRANSLATION, EntityDataTypes.VECTOR3F, vector(part.translation(axis))));
+        data.add(new EntityData<>(SCALE, EntityDataTypes.VECTOR3F, new Vector3f(part.scale(), part.scale(), part.scale())));
         data.add(new EntityData<>(VIEW_RANGE, EntityDataTypes.FLOAT, VIEW_RANGE_VALUE));
-        data.add(new EntityData<>(DISPLAY_CONTEXT, EntityDataTypes.BYTE, (byte) 0));
+        data.add(new EntityData<>(DISPLAY_CONTEXT, EntityDataTypes.BYTE, part.context()));
         return data;
     }
 

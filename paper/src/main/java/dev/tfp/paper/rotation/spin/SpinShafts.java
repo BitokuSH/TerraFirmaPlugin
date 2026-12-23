@@ -12,6 +12,7 @@ package dev.tfp.paper.rotation.spin;
 import dev.tfp.core.machine.RotationAnglesSpin;
 import dev.tfp.core.machine.RotationAnglesSpin.Track;
 import dev.tfp.core.machine.RotationAnglesSpin.Update;
+import dev.tfp.core.rotation.MechanicalBlock;
 import dev.tfp.core.rotation.RotationAxis;
 import dev.tfp.core.world.BlockPos;
 import dev.tfp.core.world.ChunkPos;
@@ -42,6 +43,9 @@ import java.util.function.IntSupplier;
  * <p>Viewers come from the chunk packets (a shaft is seen by every player its chunk was sent to). The item (the axle's wood) is
  * read once per new shaft on its region thread through the {@link ItemResolver}; the shaft is shown once it is known.
  *
+ * <p>PAR-MECH-29: the water wheels and windmills are shafts with another {@link SpinLook}: one display per part (the wheel; the
+ * windmill's shaft and each blade), all turning by the same angle. {@link #refresh} reads the look again when the blades change.
+ *
  * <p>Thread contract: every public method is {@code synchronized}; callers are the rotation actors (reports), the Netty threads
  * (chunk packets), the global scheduler ({@link #tick}) and the resolver callbacks. No world access here; the wire only sends.
  * This is the platform side of the engine PAR-MECH-02 wrote as {@code integration/craftengine/rotation/SpinVisualService}, which
@@ -49,10 +53,10 @@ import java.util.function.IntSupplier;
  */
 public final class SpinShafts {
 
-    /** Reads the display item of the axle at {@code pos} on its region thread; {@code done} gets it, or empty when gone. */
+    /** Reads the look of the block at {@code pos} on its region thread; {@code done} gets it, or empty when gone. */
     @FunctionalInterface
     public interface ItemResolver {
-        void resolve(UUID world, BlockPos pos, Consumer<Optional<String>> done);
+        void resolve(UUID world, BlockPos pos, Consumer<Optional<SpinLook>> done);
     }
 
     private final SpinWire wire;
@@ -117,10 +121,10 @@ public final class SpinShafts {
         return p == null ? Optional.empty() : Optional.of(p.track);
     }
 
-    /** PAR-MECH-26: the display item of the shaft at {@code pos}, empty when unknown or not resolved yet. */
+    /** PAR-MECH-26: the display item of the shaft (of a look's first part) at {@code pos}, empty when unknown or not resolved yet. */
     public synchronized Optional<String> item(UUID world, BlockPos pos) {
         Shaft s = shafts.get(new Key(world, pos));
-        return s == null ? Optional.empty() : Optional.ofNullable(s.item);
+        return s == null || s.look == null ? Optional.empty() : Optional.of(s.look.parts().getFirst().item());
     }
 
     /** One game tick: the clock advances, the delayed first segments and the due segments go out. Global scheduler. */
@@ -130,13 +134,14 @@ public final class SpinShafts {
         while ((p = pending.peek()) != null && p.tick <= now) {
             pending.poll();
             Shaft s = p.shaft;
-            Integer id = s.viewers.get(p.viewer);
-            if (shafts.get(s.key) != s || s.generation != p.generation || id == null || id != p.entityId) {
+            int[] ids = s.viewers.get(p.viewer);
+            if (shafts.get(s.key) != s || s.generation != p.generation || ids == null || p.part >= ids.length
+                || ids[p.part] != p.entityId) {
                 continue;
             }
             int remaining = (int) (s.segment.tick() + s.segment.duration() - now);
             if (remaining > 0) {
-                wire.turn(p.viewer, id, s.axis, s.segment.halfAngle(), remaining);
+                wire.turn(p.viewer, p.entityId, s.look.parts().get(p.part), s.axis, s.segment.halfAngle(), remaining);
                 packets++;
             }
         }
@@ -148,7 +153,7 @@ public final class SpinShafts {
                 continue; // removed or retargeted since: a newer entry exists
             }
             schedule(s);
-            s.viewers.forEach((viewer, id) -> turn(s, viewer, id));
+            s.viewers.forEach((viewer, ids) -> turn(s, viewer, ids));
         }
     }
 
@@ -163,20 +168,28 @@ public final class SpinShafts {
         for (ShaftReport r : changed) {
             Key key = new Key(world, r.pos());
             Shaft s = shafts.get(key);
-            if (s != null && s.axis != r.axis()) {
+            if (s != null && (s.axis != r.axis() || s.block != r.block())) {
                 removeShaft(key); // the block was replaced: a new display
                 s = null;
             }
             if (s == null) {
-                Shaft fresh = new Shaft(key, r.axis(), now);
+                Shaft fresh = new Shaft(key, r.block(), r.axis(), now);
                 shafts.put(key, fresh);
                 byChunk.computeIfAbsent(world, w -> new HashMap<>())
                     .computeIfAbsent(r.pos().chunkKey(), c -> new HashSet<>()).add(r.pos());
                 retarget(fresh, r);
-                items.resolve(world, r.pos(), item -> resolved(fresh, item));
+                items.resolve(world, r.pos(), look -> resolved(fresh, look));
             } else {
                 retarget(s, r);
             }
+        }
+    }
+
+    /** PAR-MECH-29: the look of the block at {@code pos} may have changed (a windmill's blades): reads it again. Any thread. */
+    public synchronized void refresh(UUID world, BlockPos pos) {
+        Shaft s = shafts.get(new Key(world, pos));
+        if (s != null) {
+            items.resolve(world, pos, look -> resolved(s, look));
         }
     }
 
@@ -241,9 +254,9 @@ public final class SpinShafts {
     private void hide(UUID viewer, Viewer v, long chunk, boolean send) {
         for (BlockPos pos : inChunk(v.world, chunk)) {
             Shaft s = shafts.get(new Key(v.world, pos));
-            Integer id = s == null ? null : s.viewers.remove(viewer);
-            if (id != null && send) {
-                wire.remove(viewer, id);
+            int[] ids = s == null ? null : s.viewers.remove(viewer);
+            if (ids != null && send) {
+                wire.remove(viewer, ids);
             }
         }
     }
@@ -254,11 +267,16 @@ public final class SpinShafts {
         return in == null ? Set.of() : Set.copyOf(in);
     }
 
-    private synchronized void resolved(Shaft s, Optional<String> item) {
-        if (shafts.get(s.key) != s || item.isEmpty()) {
+    private synchronized void resolved(Shaft s, Optional<SpinLook> look) {
+        if (shafts.get(s.key) != s || look.isEmpty() || look.get().equals(s.look)) {
             return;
         }
-        s.item = item.get();
+        SpinLook old = s.look;
+        s.look = look.get();
+        if (old != null) {
+            s.viewers.replaceAll((viewer, ids) -> relook(s, viewer, old, ids));
+            return;
+        }
         long chunk = s.key.pos.chunkKey();
         viewers.forEach((viewer, v) -> {
             if (s.key.world.equals(v.world) && v.chunks.contains(chunk)) {
@@ -268,21 +286,51 @@ public final class SpinShafts {
     }
 
     private void addViewer(Shaft s, UUID viewer) {
-        if (s.item == null || s.viewers.containsKey(viewer)) {
+        if (s.look == null || s.viewers.containsKey(viewer)) {
             return;
         }
-        int id = entityIds.getAsInt();
-        s.viewers.put(viewer, id);
-        wire.spawn(viewer, id, s.key.pos, s.item, s.axis, s.track.phiAt(now) / 2);
-        packets++;
-        if (s.segment.duration() > 0) {
-            pending.add(new Pending(now + 1, s, s.generation, viewer, id));
+        int[] ids = new int[s.look.parts().size()];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = spawn(s, viewer, i);
         }
+        s.viewers.put(viewer, ids);
     }
 
-    private void turn(Shaft s, UUID viewer, int id) {
-        wire.turn(viewer, id, s.axis, s.segment.halfAngle(), s.segment.duration());
+    /** Spawns one part at the angle of now; its first segment follows one tick later. */
+    private int spawn(Shaft s, UUID viewer, int part) {
+        int id = entityIds.getAsInt();
+        wire.spawn(viewer, id, s.key.pos, s.look.parts().get(part), s.axis, s.track.phiAt(now) / 2);
         packets++;
+        if (s.segment.duration() > 0) {
+            pending.add(new Pending(now + 1, s, s.generation, viewer, part, id));
+        }
+        return id;
+    }
+
+    /** The viewer's displays after the look changed: a part that stays keeps its display, the others are replaced. */
+    private int[] relook(Shaft s, UUID viewer, SpinLook old, int[] ids) {
+        List<SpinPart> parts = s.look.parts();
+        int[] next = new int[parts.size()];
+        for (int i = 0; i < Math.max(next.length, ids.length); i++) {
+            if (i < next.length && i < ids.length && parts.get(i).equals(old.parts().get(i))) {
+                next[i] = ids[i];
+                continue;
+            }
+            if (i < ids.length) {
+                wire.remove(viewer, ids[i]);
+            }
+            if (i < next.length) {
+                next[i] = spawn(s, viewer, i);
+            }
+        }
+        return next;
+    }
+
+    private void turn(Shaft s, UUID viewer, int[] ids) {
+        for (int i = 0; i < ids.length; i++) {
+            wire.turn(viewer, ids[i], s.look.parts().get(i), s.axis, s.segment.halfAngle(), s.segment.duration());
+            packets++;
+        }
     }
 
     private void retarget(Shaft s, ShaftReport r) {
@@ -308,7 +356,7 @@ public final class SpinShafts {
         s.network = r.network();
         s.generation++;
         schedule(s);
-        s.viewers.forEach((viewer, id) -> turn(s, viewer, id));
+        s.viewers.forEach((viewer, ids) -> turn(s, viewer, ids));
     }
 
     private void leave(NetKey key) {
@@ -364,16 +412,19 @@ public final class SpinShafts {
 
     private static final class Shaft {
         final Key key;
+        final MechanicalBlock block;
         final RotationAxis axis;
-        final Map<UUID, Integer> viewers = new HashMap<>();
+        /** The entity ids per viewer, one per part of {@link #look}. */
+        final Map<UUID, int[]> viewers = new HashMap<>();
         Track track;
         Update segment;
         long network = ShaftReport.NO_NETWORK;
         int generation;
-        String item;
+        SpinLook look;
 
-        Shaft(Key key, RotationAxis axis, long now) {
+        Shaft(Key key, MechanicalBlock block, RotationAxis axis, long now) {
             this.key = key;
+            this.block = block;
             this.axis = axis;
             this.track = Track.rest(now, 0);
             this.segment = RotationAnglesSpin.plan(track, now);
@@ -389,7 +440,7 @@ public final class SpinShafts {
         }
     }
 
-    private record Pending(long tick, Shaft shaft, int generation, UUID viewer, int entityId) {
+    private record Pending(long tick, Shaft shaft, int generation, UUID viewer, int part, int entityId) {
     }
 
     private record Due(long tick, long seq, Shaft shaft, int generation) implements Comparable<Due> {

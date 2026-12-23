@@ -18,6 +18,7 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.NettyManager;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.util.Quaternion4f;
+import com.github.retrooper.packetevents.util.Vector3f;
 import dev.tfp.core.rotation.RotationAxis;
 import dev.tfp.paper.rotation.spin.SpinQuaternions;
 import java.util.List;
@@ -32,6 +33,7 @@ import org.junit.jupiter.params.provider.EnumSource;
  * item stack and the bytes need a live Netty allocator, the in-game check covers them), as {@code OverlayDisplayPacketsTest}.
  */
 class SpinPacketsTest {
+    private static final SpinPart SHAFT = SpinPart.shaft("tfp:render/rotation/wood/axle/oak");
     private PacketEventsAPI<?> previous;
 
     private void install(ServerVersion version) {
@@ -108,7 +110,7 @@ class SpinPacketsTest {
     @EnumSource(Version.class)
     void theSegmentCarriesDelayZeroTheDurationAndBothRotations(Version version) {
         install(version.server);
-        List<EntityData<?>> data = PacketSpinWire.segment(RotationAxis.Z, 1.2, 37);
+        List<EntityData<?>> data = PacketSpinWire.segment(SHAFT, RotationAxis.Z, 1.2, 37);
         Map<Integer, Object> byIndex = data.stream().collect(Collectors.toMap(EntityData::getIndex, EntityData::getValue));
         assertThat(byIndex).containsEntry(PacketSpinWire.INTERPOLATION_DELAY, 0).containsEntry(PacketSpinWire.INTERPOLATION_DURATION, 37);
         Quaternion4f left = (Quaternion4f) byIndex.get(PacketSpinWire.LEFT_ROTATION);
@@ -117,10 +119,27 @@ class SpinPacketsTest {
         Quaternion4f right = (Quaternion4f) byIndex.get(PacketSpinWire.RIGHT_ROTATION);
         float[] r = SpinQuaternions.right(RotationAxis.Z, 1.2);
         assertThat(new float[] {right.getX(), right.getY(), right.getZ(), right.getW()}).containsExactly(r);
-        List<Integer> spawn = PacketSpinWire.full(RotationAxis.Z, 0).stream().map(EntityData::getIndex).toList();
+        List<Integer> spawn = PacketSpinWire.full(SHAFT, RotationAxis.Z, 0).stream().map(EntityData::getIndex).toList();
         assertThat(spawn).contains(8, 9, 11, 12, 13, 14, 17, 24);
-        assertThat(PacketSpinWire.full(RotationAxis.Z, 0).stream().filter(d -> d.getIndex() == 9).findFirst().orElseThrow()
+        assertThat(PacketSpinWire.full(SHAFT, RotationAxis.Z, 0).stream().filter(d -> d.getIndex() == 9).findFirst().orElseThrow()
             .getValue()).isEqualTo(0);
+    }
+
+    /** PAR-MECH-29: a blade's scale 4, TFC's nudge and the fixed context (its cubes' turns); a shaft keeps context none. */
+    @ParameterizedTest
+    @EnumSource(Version.class)
+    void aBladeCarriesItsScaleNudgeAndContext(Version version) {
+        install(version.server);
+        Map<Integer, Object> blade = PacketSpinWire.full(SpinPart.blade("tfp:b", 2, 5), RotationAxis.X, 0).stream()
+            .collect(Collectors.toMap(EntityData::getIndex, EntityData::getValue));
+        assertThat(((Vector3f) blade.get(PacketSpinWire.SCALE)).getX()).isEqualTo(4f);
+        Vector3f at = (Vector3f) blade.get(PacketSpinWire.TRANSLATION);
+        assertThat(new float[] {at.getX(), at.getY(), at.getZ()}).containsExactly(new float[] {0.0002f, 0.0002f, -0.0002f}, within(1e-7f));
+        assertThat(blade).containsEntry(PacketSpinWire.DISPLAY_CONTEXT, (byte) 8);
+        Map<Integer, Object> shaft = PacketSpinWire.full(SHAFT, RotationAxis.X, 0).stream()
+            .collect(Collectors.toMap(EntityData::getIndex, EntityData::getValue));
+        assertThat(shaft).containsEntry(PacketSpinWire.DISPLAY_CONTEXT, (byte) 0);
+        assertThat(((Vector3f) shaft.get(PacketSpinWire.SCALE)).getX()).isEqualTo(1f);
     }
 
 }

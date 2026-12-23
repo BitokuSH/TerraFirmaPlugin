@@ -76,18 +76,10 @@ public final class CrankFeed {
 
     /**
      * The stub's item for an axle's spinning display item: the plain axle of the same wood (TFC draws the extension with the
-     * axle's texture, also next to a bladed axle); empty for anything else.
+     * axle's texture, also next to a bladed axle, and since PAR-MECH-29 a windmill or water wheel); empty for anything else.
      */
     public static Optional<String> stubItem(String axleDisplayItem) {
-        if (axleDisplayItem == null) {
-            return Optional.empty();
-        }
-        if (axleDisplayItem.startsWith(SpinVisuals.BLADED_RENDER_PREFIX)
-            && axleDisplayItem.length() > SpinVisuals.BLADED_RENDER_PREFIX.length()) {
-            return Optional.of(SpinVisuals.RENDER_PREFIX + axleDisplayItem.substring(SpinVisuals.BLADED_RENDER_PREFIX.length()));
-        }
-        return axleDisplayItem.startsWith(SpinVisuals.RENDER_PREFIX) && axleDisplayItem.length() > SpinVisuals.RENDER_PREFIX.length()
-            ? Optional.of(axleDisplayItem) : Optional.empty();
+        return SpinLook.plainAxle(axleDisplayItem);
     }
 
     /** The listed bases of a loaded chunk. Region thread of the chunk. */

@@ -89,6 +89,11 @@ class WindmillMockBukkitTest extends MockServerTest {
         public void remove(UUID w, BlockPos pos) {
             reports.add("remove");
         }
+
+        @Override
+        public void bladesChanged(UUID w, BlockPos pos) {
+            reports.add("blades");
+        }
     };
 
     private static String key(Block b) {
@@ -165,6 +170,16 @@ class WindmillMockBukkitTest extends MockServerTest {
         assertThat(reports).last().asString().startsWith("source Z 0.0785");
     }
 
+    /** PAR-MECH-29: a started windmill is in the network with its stored speed at once (TFC onLoad ADD_SOURCE), so it is drawn. */
+    @Test
+    void aStartedWindmillIsReportedAtOnce() {
+        Block b = windmill(5, "z");
+        stored.put("8,100,8", new WindmillSample(0.02f, false));
+        service.start(b);
+        service.start(b);
+        assertThat(reports).containsExactly("source Z 0.02");
+    }
+
     /** No wind (below sea level, another dimension): the windmill does not turn. */
     @Test
     void noWindNoTurn() {
@@ -207,6 +222,7 @@ class WindmillMockBukkitTest extends MockServerTest {
         assertThat(firstBlade.get("8,100,8").getAmount()).isEqualTo(1);
         assertThat(player.getInventory().getItemInMainHand().getAmount()).isEqualTo(2);
         assertThat(service.running()).isEqualTo(1);
+        assertThat(reports).containsExactly("source Z 0.0", "blades"); // PAR-MECH-29: drawn with its blade
     }
 
     @Test
@@ -261,6 +277,7 @@ class WindmillMockBukkitTest extends MockServerTest {
             assertThat(r.consumed()).isTrue();
             record = r.updated().orElseThrow();
             assertThat(blocks.stateAt(b).orElseThrow().properties().get("count")).isEqualTo(Integer.toString(expected));
+            assertThat(reports).hasSize(expected - 1).containsOnly("blades"); // PAR-MECH-29: the displays read the slots again
         }
         assertThat(player.getInventory().getItemInMainHand().getAmount()).isEqualTo(6);
         // at five: a click with blades in hand takes one out

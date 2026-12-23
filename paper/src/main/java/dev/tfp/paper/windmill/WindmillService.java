@@ -95,16 +95,32 @@ public final class WindmillService {
         return new BlockPos(block.getX(), block.getY(), block.getZ());
     }
 
-    /** Starts the windmill at {@code block} (a second start is ignored). Region thread. */
+    /**
+     * Starts the windmill at {@code block} (a second start is ignored) and reports it to the network at its stored speed at once
+     * (TFC {@code onLoadAdditional}: ADD_SOURCE), so it is drawn before its first check. That check reports again. Region thread.
+     */
     public void start(Block block) {
         World world = block.getWorld();
         BlockPos pos = pos(block);
+        boolean[] fresh = new boolean[1];
         running.computeIfAbsent(key(world.getUID(), pos), k -> {
+            fresh[0] = true;
             Running r = new Running();
             r.handle = scheduler.regionRepeating(world, pos.x() >> 4, pos.z() >> 4, Windmill.SAMPLE_INTERVAL_TICKS,
                 Windmill.SAMPLE_INTERVAL_TICKS, () -> run(world, pos));
             return r;
         });
+        if (fresh[0]) {
+            blocks.stateAt(block).filter(s -> WindmillBlocks.isWindmill(s.id())).flatMap(WindmillBlocks::axis)
+                .ifPresent(axis -> network.get().source(world.getUID(), pos, axis, records.load(block).speed()));
+        }
+    }
+
+    /** PAR-MECH-29: tells the network's displays about new blades on the next tick, when the record is stored. Region thread. */
+    public void bladesChanged(Block block) {
+        World world = block.getWorld();
+        BlockPos pos = pos(block);
+        scheduler.regionDelayed(world, pos.x() >> 4, pos.z() >> 4, 1, () -> network.get().bladesChanged(world.getUID(), pos));
     }
 
     /** Stops the windmill at {@code pos} and removes it from the network. Any thread. */

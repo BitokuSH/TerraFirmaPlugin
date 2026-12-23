@@ -17,13 +17,13 @@ import java.util.UUID;
 public interface SpinWire {
 
     /**
-     * Spawns the shaft's {@code item_display} at the block centre showing {@code halfAngle} (left and right rotation each turn
+     * Spawns the {@code item_display} of one part (the shaft, the wheel, a blade) at the block centre showing {@code halfAngle} (left and right rotation each turn
      * that much about the axis), with no interpolation.
      */
-    void spawn(UUID viewer, int entityId, BlockPos pos, String item, RotationAxis axis, double halfAngle);
+    void spawn(UUID viewer, int entityId, BlockPos pos, SpinPart part, RotationAxis axis, double halfAngle);
 
     /** Sends the next segment: both rotations at {@code halfAngle}, interpolation delay 0 and {@code duration} ticks. */
-    void turn(UUID viewer, int entityId, RotationAxis axis, double halfAngle, int duration);
+    void turn(UUID viewer, int entityId, SpinPart part, RotationAxis axis, double halfAngle, int duration);
 
     /** Destroys the viewer's displays. */
     void remove(UUID viewer, int... entityIds);

@@ -10,11 +10,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.tfp.core.power.ShaftAxis;
 import dev.tfp.core.power.Windmill;
 import dev.tfp.paper.integration.BlockStateRef;
+import dev.tfp.paper.rotation.spin.SpinLook;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -79,6 +82,24 @@ class WindmillContentTest {
         resolve(tags, "windmill_blades", blades);
         assertThat(blades).hasSize(18).contains("tfp:windmill_blade/white", "tfp:lattice_windmill_blade", "tfp:rustic_windmill_blade");
         assertThat(items.keySet()).containsExactlyInAnyOrderElementsOf(blades);
+    }
+
+    /** PAR-MECH-29: every render item the spinning displays use for a windmill or a water wheel is generated. */
+    @Test
+    void everyLookIsGenerated() throws Exception {
+        Set<String> items = new HashSet<>(section("power/windmill.yml", "items").keySet());
+        items.addAll(section("power/water_wheel.yml", "items").keySet());
+        Set<String> blocks = new HashSet<>(section("power/windmill.yml", "blocks").keySet());
+        blocks.addAll(section("power/water_wheel.yml", "blocks").keySet());
+        for (String blade : section("power/windmill_blade.yml", "items").keySet()) {
+            List<Optional<String>> five = Collections.nCopies(Windmill.SLOTS, Optional.of(blade));
+            for (String block : blocks) {
+                for (SpinLook look : List.of(SpinLook.of(block, five).orElseThrow(), SpinLook.of(block, five.subList(0, 1)).orElseThrow())) {
+                    assertThat(look.parts()).hasSizeBetween(1, 6)
+                        .allSatisfy(p -> assertThat(items).as(block + " with " + blade).contains(p.item()));
+                }
+            }
+        }
     }
 
     private static void resolve(Path tags, String name, Set<String> out) throws Exception {

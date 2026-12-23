@@ -12,16 +12,18 @@
 package dev.tfp.paper.rotation;
 
 import dev.tfp.core.device.DeviceRecord;
+import dev.tfp.core.power.Windmill;
 import dev.tfp.core.world.BlockPos;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.BlockVisuals;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.integration.CustomItems;
-import dev.tfp.paper.rotation.spin.SpinVisuals;
+import dev.tfp.paper.rotation.spin.SpinLook;
 import dev.tfp.paper.scheduler.Scheduler;
 import dev.tfp.paper.waterwheel.WaterWheelBlocks;
 import dev.tfp.paper.windmill.WindmillBlocks;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -215,10 +217,11 @@ public final class PaperRotationWorld implements RotationDevices.Ops, RotationSe
     }
 
     /**
-     * PAR-MECH-12: the spinning display's item of the axle at {@code pos} ({@link SpinVisuals#renderItem} of its block id), read
-     * on the block's region thread; empty when the world or chunk is gone or the block is no axle. Any thread (it only schedules).
+     * PAR-MECH-12, PAR-MECH-29: the look of the spinning block at {@code pos} ({@link SpinLook#of} its block id and, for a
+     * windmill, the blades in its slots), read on the block's region thread; empty when the world or chunk is gone or the block
+     * does not spin. Any thread (it only schedules).
      */
-    public void axleItem(UUID worldId, BlockPos pos, Consumer<Optional<String>> done) {
+    public void spinLook(UUID worldId, BlockPos pos, Consumer<Optional<SpinLook>> done) {
         World world = worlds.apply(worldId);
         if (world == null) {
             done.accept(Optional.empty());
@@ -229,9 +232,23 @@ public final class PaperRotationWorld implements RotationDevices.Ops, RotationSe
                 done.accept(Optional.empty());
                 return;
             }
-            done.accept(blocks.stateAt(world.getBlockAt(pos.x(), pos.y(), pos.z()))
-                .flatMap(state -> SpinVisuals.renderItem(state.id())));
+            Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
+            done.accept(blocks.stateAt(block)
+                .flatMap(state -> SpinLook.of(state.id(), SpinLook.isWindmill(state.id()) ? blades(block) : List.of())));
         });
+    }
+
+    /** The windmill's filled slots in order, each the blade's item id (empty when unknown). Region thread. */
+    private List<Optional<String>> blades(Block block) {
+        DeviceService d = devices;
+        DeviceRecord<?> record = d == null ? null : d.inspect(block).flatMap(DeviceService.Inspection::record).orElse(null);
+        List<Optional<String>> out = new ArrayList<>();
+        for (int i = 0; record != null && i < Windmill.SLOTS; i++) {
+            if (!record.slot(i).isEmpty()) {
+                out.add(items.idOf(d.stacks().decode(record.slot(i))));
+            }
+        }
+        return out;
     }
 
     /** The creative motor's stored step at {@code block}, 0 when none. Region thread. */

@@ -22,6 +22,7 @@ package dev.tfp.datagen.power;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.tfp.core.fluid.TfcFluids;
 import dev.tfp.datagen.DatagenException;
 import dev.tfp.datagen.Json;
 import dev.tfp.datagen.OutputTree;
@@ -41,7 +42,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,12 +61,14 @@ import javax.imageio.ImageIO;
  *       named axis crashes CraftEngine's placement, PAR-MECH-24; the device turns a y placement to the player's horizontal
  *       axis), the {@code tfp:device} behaviour (the waterwheel module's kind), TFC's settings and loot. A barrier carrier
  *       (TFC's outline {@code box(0, 0.125, 0, 16, 15.875, 16)} is all but a full cube) expanded from
- *       {@code tfp:block/rendered_cube}, drawn by an item display of TFC's {@code WaterWheelModel} baked into an item model
+ *       {@code tfp:block/rendered_cube}; the render item is TFC's {@code WaterWheelModel} baked into an item model
  *       ({@link EntityModelBaker}) with the wood's {@code textures/entity/water_wheel/<wood>} texture.</li>
  *   <li>{@code tfp:wood/windmill/<wood>}: {@code axis} and {@code count} 1..5, the axle's transparent carrier (TFC's outline
- *       is the axle's), the device behaviour, TFC's loot (the axle; the blades drop from the device inventory). It is drawn by
- *       the axle's shaft and {@code count} default blades ({@code WindmillBladeModel}, white) evenly spaced as TFC's renderer
- *       spaces them, at rest: the spinning and the per-slot blade kind need the spin service (follow-up item).</li>
+ *       is the axle's), the device behaviour, TFC's loot (the axle; the blades drop from the device inventory).</li>
+ *   <li>PAR-MECH-29: neither block has a static element. The plugin's spinning displays ({@code dev.tfp.paper.rotation.spin})
+ *       draw the wheel, the windmill's shaft and one blade per filled slot with the render items declared here: the default
+ *       blade ({@code WindmillBladeModel}) white and tinted by the 15 other dyes, the lattice blade, and the rustic blade
+ *       ({@code WindmillBladeRusticModel}, a composite of one model per cube group) without and with TFC's windmill extras.</li>
  *   <li>The blade items {@code tfp:windmill_blade/<colour>}, {@code tfp:lattice_windmill_blade},
  *       {@code tfp:rustic_windmill_blade} with TFC's item models; the water wheel's item; the names from every TFC locale.</li>
  * </ul>
@@ -77,6 +79,7 @@ public final class PowerBlocks {
     static final String WHEEL_MODEL = MODEL_JAVA + "WaterWheelModel.java";
     static final String BLADE_MODEL = MODEL_JAVA + "WindmillBladeModel.java";
     static final String LATTICE_MODEL = MODEL_JAVA + "WindmillBladeLatticeModel.java";
+    static final String RUSTIC_MODEL = MODEL_JAVA + "WindmillBladeRusticModel.java";
     static final String WHEEL_RENDERER = "src/main/java/net/dries007/tfc/client/render/blockentity/WaterWheelBlockEntityRenderer.java";
     static final String WINDMILL_RENDERER = "src/main/java/net/dries007/tfc/client/render/blockentity/WindmillBlockEntityRenderer.java";
     static final String BLOCKSTATES = TfcCheckout.ASSETS + "blockstates/";
@@ -104,6 +107,12 @@ public final class PowerBlocks {
     static final String AXLE_RENDER = RENDER + "windmill_axle/";
     public static final String BLADE_RENDER = RENDER + "windmill_blade";
     public static final String LATTICE_RENDER = RENDER + "windmill_blade_lattice";
+    public static final String RUSTIC_RENDER = RENDER + "windmill_blade_rustic";
+    public static final String RUSTIC_FULL_RENDER = RENDER + "windmill_blade_rustic_full";
+    /** The rustic spars are 97 px long: written 5 times smaller to stay in the element range. */
+    static final double RUSTIC_SCALE = 5;
+    /** The rustic spars' {@code texOffs(-2, -2)} wraps round TFC's texture; an atlas sprite does not: a copy rolled by 2 px. */
+    static final int RUSTIC_ROLL = 2;
     static final String MODEL_DIR = "block/power/";
     public static final int MAX_BLADES = 5;
     public static final List<String> AXES = List.of("x", "y", "z");
@@ -117,7 +126,8 @@ public final class PowerBlocks {
     /** True when the checkout has both block families and the models (the small test fixtures do not). */
     public static boolean available(TfcCheckout tfc) {
         return tfc.isDirectory(BLOCKSTATES + "wood/water_wheel") && tfc.isDirectory(BLOCKSTATES + "wood/windmill")
-            && tfc.exists(WHEEL_MODEL) && tfc.exists(BLADE_MODEL) && tfc.exists(LATTICE_MODEL);
+            && tfc.exists(WHEEL_MODEL) && tfc.exists(BLADE_MODEL) && tfc.exists(LATTICE_MODEL)
+            && tfc.exists(RUSTIC_MODEL);
     }
 
     /** Writes everything; returns the number of server states. */
@@ -144,8 +154,9 @@ public final class PowerBlocks {
             items.putAll(e.items());
             states += e.states();
         }
-        out.put(WINDMILL_FILE, Yaml.write(HEADER, root(blocks, items)));
         List<String> colours = colours(tfc);
+        items.putAll(bladeRenderItems(tfc, colours));
+        out.put(WINDMILL_FILE, Yaml.write(HEADER, root(blocks, items)));
         out.put(BLADE_FILE, Yaml.write(HEADER, root(Map.of(), bladeItems(tfc, out, colours))));
         writeLang(tfc, out, woods, colours);
         return states;
@@ -221,7 +232,9 @@ public final class PowerBlocks {
         for (String need : List.of("stack.mulPose(Axis.YN.rotationDegrees(90f)); stack.mulPose(Axis.XN.rotationDegrees(90f));",
             "else { stack.mulPose(Axis.XN.rotationDegrees(90f)); }", "stack.translate(0.5f, axisX ? -2 : -1, 0.5f);",
             "final float offsetAngle = Mth.TWO_PI / bladeCount;", "textures/entity/misc/windmill_blade.png",
-            "textures/entity/misc/windmill_blade_lattice.png")) {
+            "textures/entity/misc/windmill_blade_lattice.png", "textures/entity/misc/windmill_blade_rustic.png",
+            "stack.translate(0.0001f * i, 0.0001f * i, 0.0001f * i);", "boolean hasFullIdenticalSet = bladeCount == 5;",
+            "provider.color == DyeColor.WHITE ? -1 : provider.color.getTextureDiffuseColor()")) {
             if (!mill.contains(need)) {
                 throw new DatagenException(WINDMILL_RENDERER + " no longer contains \"" + need + "\"");
             }
@@ -262,15 +275,101 @@ public final class PowerBlocks {
         EntityModelBaker.Affine frame = EntityModelBaker.Affine.rotX(-90).after(EntityModelBaker.Affine.translate(8, -32, 8));
         need(tfc, BLADE_MODEL, "main.xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);");
         need(tfc, BLADE_MODEL, "blade.xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);");
-        bladeModel(tfc, out, BLADE_MODEL, "windmill_blade", frame);
-        bladeModel(tfc, out, LATTICE_MODEL, "windmill_blade_lattice", frame);
+        // renderToBuffer: main with -1 (white), blade with the colour
+        need(tfc, BLADE_MODEL, "blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);");
+        bladeModel(tfc, out, BLADE_MODEL, "windmill_blade", frame, List.of("blade"));
+        bladeModel(tfc, out, LATTICE_MODEL, "windmill_blade_lattice", frame, List.of()); // only ever white
+        rusticModels(tfc, out, frame);
     }
 
-    private static void bladeModel(TfcCheckout tfc, OutputTree out, String file, String name, EntityModelBaker.Affine frame) {
+    static EntityModelBaker rustic(TfcCheckout tfc) {
+        return EntityModelBaker.read(RUSTIC_MODEL, tfc.readString(RUSTIC_MODEL));
+    }
+
+    static String rusticModel(String part) {
+        return MODEL_DIR + "windmill_blade_rustic/" + part;
+    }
+
+    /** One model per cube part of the rustic blade, with its own turn ({@link EntityModelBaker#bakeTurned}). */
+    private static void rusticModels(TfcCheckout tfc, OutputTree out, EntityModelBaker.Affine frame) {
+        for (String part : List.of("main", "blade", "extras")) {
+            need(tfc, RUSTIC_MODEL, part + ".xRot = -(windmill.getRotationAngle(partialTick) + offsetAngle);");
+        }
+        String src = "entity/misc/windmill_blade_rustic";
+        String texture = MODEL_DIR + "windmill_blade_rustic";
+        copy(tfc, out, TEXTURES + src + ".png", RP + "textures/" + texture + ".png");
+        BufferedImage img = image(tfc, src);
+        BufferedImage rolled = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                rolled.setRGB((x + RUSTIC_ROLL) % img.getWidth(), (y + RUSTIC_ROLL) % img.getHeight(), img.getRGB(x, y));
+            }
+        }
+        out.put(RP + "textures/" + texture + "_spar.png", png(rolled, "rustic spar"));
+        EntityModelBaker rustic = rustic(tfc);
+        List<String> spars = rustic.cubeParts(List.of("main"));
+        for (String part : rustic.cubeParts(List.of("main", "blade", "extras"))) {
+            boolean spar = spars.contains(part);
+            out.put(RP + "models/" + rusticModel(part) + ".json", Json.write(rustic.bakeTurned(part, frame, RUSTIC_SCALE, SCALE,
+                Json.TO_NS + ":" + texture + (spar ? "_spar" : ""), spar ? RUSTIC_ROLL : 0)));
+        }
+    }
+
+    /** The render items of TFC's {@code BLADE_MODELS}, drawn by the spinning displays. */
+    static Map<String, Object> bladeRenderItems(TfcCheckout tfc, List<String> colours) {
+        Map<String, Object> items = new LinkedHashMap<>();
+        items.put(BLADE_RENDER, renderItem(modelRef(MODEL_DIR + "windmill_blade")));
+        for (String c : colours) {
+            if (!c.equals("white")) { // TFC: white is -1, untinted
+                Map<String, Object> model = modelRef(MODEL_DIR + "windmill_blade");
+                Map<String, Object> tint = new LinkedHashMap<>();
+                tint.put("type", "minecraft:constant");
+                tint.put("value", dyeRgb(c));
+                model.put("tints", List.of(tint));
+                items.put(BLADE_RENDER + "/" + c, renderItem(model));
+            }
+        }
+        items.put(LATTICE_RENDER, renderItem(modelRef(MODEL_DIR + "windmill_blade_lattice")));
+        EntityModelBaker rustic = rustic(tfc);
+        items.put(RUSTIC_RENDER, renderItem(composite(rustic.cubeParts(List.of("main", "blade")))));
+        items.put(RUSTIC_FULL_RENDER, renderItem(composite(rustic.cubeParts(List.of("main", "blade", "extras")))));
+        return items;
+    }
+
+    /** {@code DyeColor.getTextureDiffuseColor()} without alpha. */
+    static int dyeRgb(String colour) {
+        return TfcFluids.get(Json.TO_NS + ":" + colour + "_dye")
+            .orElseThrow(() -> new DatagenException("no dye colour " + colour)).rgb();
+    }
+
+    private static Map<String, Object> composite(List<String> parts) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("type", "minecraft:composite");
+        m.put("models", parts.stream().map(p -> modelRef(rusticModel(p))).toList());
+        return m;
+    }
+
+    private static Map<String, Object> modelRef(String path) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("type", "minecraft:model");
+        m.put("path", Json.TO_NS + ":" + path);
+        return m;
+    }
+
+    private static Map<String, Object> renderItem(Map<String, Object> model) {
+        Map<String, Object> e = new LinkedHashMap<>();
+        e.put("material", "paper");
+        e.put("model", model);
+        return e;
+    }
+
+    private static void bladeModel(TfcCheckout tfc, OutputTree out, String file, String name, EntityModelBaker.Affine frame,
+            List<String> tinted) {
         EntityModelBaker blade = EntityModelBaker.read(file, tfc.readString(file));
         String texture = Json.TO_NS + ":" + MODEL_DIR + name;
         copy(tfc, out, TEXTURES + "entity/misc/" + name + ".png", RP + "textures/" + MODEL_DIR + name + ".png");
-        out.put(RP + "models/" + MODEL_DIR + name + ".json", Json.write(blade.bake(List.of("blade", "main"), frame, SCALE, texture)));
+        out.put(RP + "models/" + MODEL_DIR + name + ".json", Json.write(blade.bake(List.of("blade", "main"), tinted, frame, SCALE,
+            texture)));
     }
 
     private static void need(TfcCheckout tfc, String file, String needle) {
@@ -316,11 +415,15 @@ public final class PowerBlocks {
                 }
             }
         }
+        return png(img, wood + " water wheel icon");
+    }
+
+    private static byte[] png(BufferedImage img, String what) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try {
             ImageIO.write(img, "png", bytes);
         } catch (IOException e) {
-            throw new DatagenException("cannot encode the " + wood + " water wheel icon: " + e.getMessage());
+            throw new DatagenException("cannot encode the " + what + ": " + e.getMessage());
         }
         return bytes.toByteArray();
     }
@@ -389,12 +492,6 @@ public final class PowerBlocks {
         return found;
     }
 
-    /** The wheel display: TFC's model at the block centre, turned to the axis ({@code YN 90} for z), drawn 4 times larger. */
-    static DeviceAppearance.Renderer wheelRenderer(String wood, String axis) {
-        return DeviceAppearance.Renderer.item(WHEEL_RENDER + wood).scaled(BigDecimal.valueOf(SCALE).stripTrailingZeros())
-            .rotated(RotationBlocks.rotation(0, "z".equals(axis) ? 90 : 0));
-    }
-
     static Entry wheel(TfcCheckout tfc, OutputTree out, String wood, String hardness) {
         String id = WHEEL + wood;
         DeviceBlockSpec.Settings settings = DeviceBlockSpec.Settings.of(hardness, hardness, DeviceSound.WOOD,
@@ -405,53 +502,13 @@ public final class PowerBlocks {
             .renderItem(WHEEL_RENDER + wood, Json.TO_NS + ":" + wheelModel(wood));
         for (String axis : List.of("x", "z")) {
             b.appearance(DeviceAppearance.rendered(axis, DeviceAppearance.Carrier.state(RenderedTemplates.CARRIER),
-                List.of(wheelRenderer(wood, axis))));
+                List.of(DeviceAppearance.Renderer.item(WHEEL_RENDER + wood))));
         }
         // CraftEngine's axis type has y; the device turns a y placement to the player's horizontal axis at once
         b.everyState(s -> "z".equals(s.get("axis")) ? "z" : "x", null);
         itemModel(tfc, out, "wood/water_wheel/" + wood);
         DeviceBlockSpec spec = b.build();
         return finish(spec, true, settings);
-    }
-
-    /**
-     * The display rotation of blade {@code i} of {@code count} about the windmill's axis: TFC turns blade i by
-     * {@code -(2 pi / count) * i} about x in the blade frame, which for axis z is turned by {@code YN 90}; the display's own
-     * half turn about y is undone last (as {@link RotationBlocks#rotation}).
-     */
-    public static String bladeRotation(String axis, int i, int count) {
-        double[] q = mul(axis(1, 0, 0, -360.0 * i / count), axis(0, 1, 0, 180));
-        if ("z".equals(axis)) {
-            q = mul(axis(0, 1, 0, -90), q);
-        }
-        StringBuilder sb = new StringBuilder();
-        for (int k = 0; k < 4; k++) {
-            BigDecimal v = BigDecimal.valueOf(q[k]).setScale(6, RoundingMode.HALF_EVEN).stripTrailingZeros();
-            if (v.signum() == 0) {
-                v = BigDecimal.ZERO;
-            }
-            sb.append(k == 0 ? "" : ",").append(v.toPlainString());
-        }
-        return sb.toString();
-    }
-
-    static double[] axis(double ax, double ay, double az, double degrees) {
-        double h = Math.toRadians(degrees) / 2;
-        double s = Math.sin(h);
-        return new double[] {ax * s, ay * s, az * s, Math.cos(h)};
-    }
-
-    /** The Hamilton product {@code a * b} (b applied first). */
-    static double[] mul(double[] a, double[] b) {
-        return new double[] {
-            a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
-            a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
-            a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
-            a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]};
-    }
-
-    static String appearanceName(String axis, int count) {
-        return axis + "_" + count;
     }
 
     static Entry windmill(TfcCheckout tfc, String wood, String hardness) {
@@ -464,30 +521,20 @@ public final class PowerBlocks {
             .property(DeviceProperty.names("axis", AXES, "x"))
             .property(DeviceProperty.range("count", 1, MAX_BLADES, 1))
             // the shaft model the axle block's spinning display draws (PAR-MECH-01), as our own render item
-            .renderItem(axleItem, Json.TO_NS + ":block/rotation/wood/axle/" + wood)
-            .renderItem(BLADE_RENDER, Json.TO_NS + ":" + MODEL_DIR + "windmill_blade")
-            .renderItem(LATTICE_RENDER, Json.TO_NS + ":" + MODEL_DIR + "windmill_blade_lattice");
+            .renderItem(axleItem, Json.TO_NS + ":block/rotation/wood/axle/" + wood);
         for (String axis : List.of("x", "z")) {
-            for (int count = 1; count <= MAX_BLADES; count++) {
-                List<DeviceAppearance.Renderer> r = new ArrayList<>();
-                // AxleBlockEntityRenderer.renderAxle: the shaft model along z, turned to x
-                r.add(DeviceAppearance.Renderer.item(axleItem).rotated(RotationBlocks.rotation(0, "x".equals(axis) ? 90 : 0)));
-                for (int i = 0; i < count; i++) {
-                    r.add(DeviceAppearance.Renderer.item(BLADE_RENDER).scaled(BigDecimal.valueOf(SCALE).stripTrailingZeros())
-                        .rotated(bladeRotation(axis, i, count)));
-                }
-                b.appearance(DeviceAppearance.rendered(appearanceName(axis, count),
-                    DeviceAppearance.Carrier.state(RotationBlocks.axleCarrier(axis).state()), r));
-            }
+            b.appearance(DeviceAppearance.rendered(axis, DeviceAppearance.Carrier.state(RotationBlocks.axleCarrier(axis).state()),
+                List.of(DeviceAppearance.Renderer.item(axleItem))));
         }
-        b.everyState(s -> appearanceName("z".equals(s.get("axis")) ? "z" : "x", Integer.parseInt(s.get("count"))), null);
+        b.everyState(s -> "z".equals(s.get("axis")) ? "z" : "x", null);
         return finish(b.build(), false, settings);
     }
 
     /**
      * The block entry: the device spec's literal YAML; for the wheel's barrier cube the settings and events are the expanded
      * {@code tfp:block/rendered_cube} template (sounds with TFC's SoundType volume and pitch, cracks, break particles), as
-     * {@code RotationBlocks} writes its cubes; every display gets the cube's view range (the models are blocks wide).
+     * {@code RotationBlocks} writes its cubes. PAR-MECH-29: the appearances keep only their carrier, the spinning displays draw
+     * the block (as the axle's, PAR-MECH-12); the render items stay declared.
      */
     @SuppressWarnings("unchecked")
     static Entry finish(DeviceBlockSpec spec, boolean cube, DeviceBlockSpec.Settings settings) {
@@ -517,9 +564,7 @@ public final class PowerBlocks {
             if (RenderedTemplates.CARRIER.equals(appearance.get("state"))) {
                 appearance.remove("transparent"); // as tfp:block/rendered_cube: the barrier has no model to hide
             }
-            for (Object r : (List<Object>) appearance.get("entity_renderer")) {
-                ((Map<String, Object>) r).put("view_range", new BigDecimal(RenderedTemplates.CUBE_VIEW_RANGE));
-            }
+            appearance.remove("entity_renderer");
         }
         Map<String, Object> items = (Map<String, Object>) root.getOrDefault("items", Map.of());
         return new Entry(blocks, items, spec.stateCount());

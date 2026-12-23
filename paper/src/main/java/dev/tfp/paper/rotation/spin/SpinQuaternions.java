@@ -45,7 +45,12 @@ public final class SpinQuaternions {
 
     /** The right rotation: {@code halfAngle} radians about the positive axis after {@link #base}. */
     public static float[] right(RotationAxis axis, double halfAngle) {
-        return floats(mul(about(axis, halfAngle), base(axis)));
+        return right(axis, halfAngle, base(axis));
+    }
+
+    /** PAR-MECH-29: the right rotation of a part that lies on the axis by {@code base}. */
+    static float[] right(RotationAxis axis, double halfAngle, double[] base) {
+        return floats(mul(about(axis, halfAngle), base));
     }
 
     static double[] about(RotationAxis axis, double radians) {

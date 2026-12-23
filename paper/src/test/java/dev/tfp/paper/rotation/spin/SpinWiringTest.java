@@ -70,6 +70,30 @@ class SpinWiringTest {
         return found;
     }
 
+    /** PAR-MECH-29: a water wheel and a windmill are reported with their own speed, as sources, and when they go. */
+    @Test
+    void theActorReportsWaterWheelsAndWindmills() {
+        List<Report> reports = new ArrayList<>();
+        RotationService service = new RotationService(Runnable::run, (w, p) -> { }, Logger.getAnonymousLogger());
+        service.shaftHook((w, changed, removed) -> reports.add(new Report(changed, removed)));
+        BlockPos wheel = new BlockPos(0, 64, 0);
+        BlockPos axle = new BlockPos(1, 64, 0);
+        BlockPos mill = new BlockPos(0, 64, 9);
+        service.put(WORLD, wheel, MechanicalBlock.State.source(MechanicalBlock.WATER_WHEEL, RotationAxis.X, -0.03f));
+        service.put(WORLD, axle, MechanicalBlock.State.axle(MechanicalBlock.AXLE, RotationAxis.X));
+        ShaftReport w = last(reports, wheel);
+        assertThat(w.block()).isEqualTo(MechanicalBlock.WATER_WHEEL);
+        assertThat(w.speed()).isEqualTo(-0.03f);
+        assertThat(w.network()).isEqualTo(last(reports, axle).network()).isNotEqualTo(ShaftReport.NO_NETWORK);
+        assertThat(w.direction()).as("in step with its axle").isEqualTo(last(reports, axle).direction());
+        service.put(WORLD, mill, MechanicalBlock.State.source(MechanicalBlock.WINDMILL, RotationAxis.Z, 0f));
+        assertThat(last(reports, mill).axis()).isEqualTo(RotationAxis.Z);
+        service.put(WORLD, mill, MechanicalBlock.State.source(MechanicalBlock.WINDMILL, RotationAxis.Z, 0.05f));
+        assertThat(last(reports, mill).speed()).isEqualTo(0.05f);
+        service.remove(WORLD, mill);
+        assertThat(reports.getLast().removed()).containsExactly(mill);
+    }
+
     @Test
     void theRenderItemOfAnAxleIsItsWoodsShaftModel() {
         assertThat(SpinVisuals.renderItem("tfp:wood/axle/oak")).hasValue("tfp:render/rotation/wood/axle/oak");

@@ -6,6 +6,7 @@
 package dev.tfp.datagen.power;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -21,6 +22,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -89,10 +91,7 @@ class PowerBlocksTest {
         assertThat(props.get("axis")).isEqualTo(Map.of("type", "axis", "default", "x"));
         Map<String, Object> x = (Map<String, Object>) ((Map<String, Object>) states(wheel).get("appearances")).get("x");
         assertThat(x.get("state")).isEqualTo(RenderedTemplates.CARRIER);
-        Map<String, Object> r = ((List<Map<String, Object>>) x.get("entity_renderer")).getFirst();
-        assertThat(r.get("item")).isEqualTo("tfp:render/power/water_wheel/oak");
-        assertThat(r.get("scale")).isEqualTo(4.0);
-        assertThat(r.get("rotation")).isEqualTo(RotationBlocks.rotation(0, 0));
+        assertThat(x).as("PAR-MECH-29: drawn by the spinning display").doesNotContainKey("entity_renderer");
         Map<String, Object> variants = (Map<String, Object>) states(wheel).get("variants");
         assertThat(variants.get("axis=y")).isEqualTo(Map.of("appearance", "x"));
         assertThat(variants.get("axis=z")).isEqualTo(Map.of("appearance", "z"));
@@ -104,36 +103,145 @@ class PowerBlocksTest {
         assertThat(out.contains(RP + "textures/block/power/water_wheel/oak.png")).isTrue();
     }
 
-    /** WindmillBlock: the axle's outline and loot, count 1..5, the shaft and count evenly spaced default blades. */
+    /** WindmillBlock: the axle's outline and loot, count 1..5; PAR-MECH-29: only the carrier, the shaft and blades spin. */
     @Test
     @SuppressWarnings("unchecked")
-    void theWindmillDrawsItsShaftAndBlades() {
+    void theWindmillIsACarrierWithItsRenderItems() {
         Map<String, Object> mill = block(PowerBlocks.WINDMILL_FILE, "tfp:wood/windmill/oak");
         assertThat(mill.get("loot").toString()).contains("tfp:wood/axle/oak").doesNotContain("windmill_blade");
         Map<String, Object> props = (Map<String, Object>) states(mill).get("properties");
         assertThat(props.get("count")).isEqualTo(Map.of("type", "int", "range", "1~5", "default", 1));
         Map<String, Object> appearances = (Map<String, Object>) states(mill).get("appearances");
-        assertThat(appearances).hasSize(10);
-        Map<String, Object> z3 = (Map<String, Object>) appearances.get("z_3");
-        assertThat(z3.get("state")).isEqualTo(RotationBlocks.axleCarrier("z").state());
-        List<Map<String, Object>> r = (List<Map<String, Object>>) z3.get("entity_renderer");
-        assertThat(r).hasSize(4);
-        assertThat(r.getFirst().get("item")).isEqualTo("tfp:render/power/windmill_axle/oak");
-        assertThat(r.get(1).get("item")).isEqualTo(PowerBlocks.BLADE_RENDER);
-        assertThat(r.stream().skip(1).map(m -> m.get("rotation")).distinct()).hasSize(3);
+        assertThat(appearances).containsOnlyKeys("x", "z");
+        Map<String, Object> z = (Map<String, Object>) appearances.get("z");
+        assertThat(z.get("state")).isEqualTo(RotationBlocks.axleCarrier("z").state());
+        assertThat(z.get("transparent")).isEqualTo(true);
+        assertThat(z).doesNotContainKey("entity_renderer");
         Map<String, Object> variants = (Map<String, Object>) states(mill).get("variants");
-        assertThat(variants.get("axis=y,count=5")).isEqualTo(Map.of("appearance", "x_5"));
+        assertThat(variants.get("axis=y,count=5")).isEqualTo(Map.of("appearance", "x"));
         Map<String, Object> items = (Map<String, Object>) yaml(PowerBlocks.WINDMILL_FILE).get("items");
         assertThat(items).doesNotContainKey("tfp:wood/windmill/oak"); // TFC registers no windmill item
-        assertThat(items).containsKeys("tfp:render/power/windmill_axle/oak", PowerBlocks.BLADE_RENDER, PowerBlocks.LATTICE_RENDER);
+        assertThat(items).containsKeys("tfp:render/power/windmill_axle/oak", PowerBlocks.BLADE_RENDER,
+            PowerBlocks.LATTICE_RENDER, PowerBlocks.RUSTIC_RENDER, PowerBlocks.RUSTIC_FULL_RENDER);
     }
 
-    /** TFC's renderer: blade i at -(2 pi / count) i about x; the display's half turn about y undone last. */
+    /** PAR-MECH-29: the 15 dyed blades tint the default model's sail, white is untinted (TFC {@code -1}). */
     @Test
-    void bladeRotationsSpaceTheBladesEvenly() {
-        assertThat(PowerBlocks.bladeRotation("x", 0, 1)).isEqualTo("0,1,0,0");
-        assertThat(PowerBlocks.bladeRotation("x", 1, 2)).isEqualTo(RotationBlocks.rotation(180, 0));
-        assertThat(PowerBlocks.bladeRotation("z", 0, 4)).isEqualTo(RotationBlocks.rotation(0, 90));
+    @SuppressWarnings("unchecked")
+    void theDyedBladesTintTheSail() {
+        Map<String, Object> items = (Map<String, Object>) yaml(PowerBlocks.WINDMILL_FILE).get("items");
+        assertThat(items.keySet().stream().filter(k -> k.startsWith(PowerBlocks.BLADE_RENDER + "/"))).hasSize(15);
+        Map<String, Object> white = (Map<String, Object>) ((Map<String, Object>) items.get(PowerBlocks.BLADE_RENDER)).get("model");
+        assertThat(white).isEqualTo(Map.of("type", "minecraft:model", "path", "tfp:block/power/windmill_blade"));
+        // vanilla DyeColor.getTextureDiffuseColor
+        Map.of("red", 0xB02E26, "blue", 0x3C44AA, "black", 0x1D1D21, "light_gray", 0x9D9D97).forEach((colour, rgb) -> {
+            Map<String, Object> model = (Map<String, Object>) ((Map<String, Object>) items.get(PowerBlocks.BLADE_RENDER + "/" + colour))
+                .get("model");
+            assertThat(model.get("path")).isEqualTo("tfp:block/power/windmill_blade");
+            assertThat(model.get("tints")).isEqualTo(List.of(Map.of("type", "minecraft:constant", "value", rgb)));
+        });
+        JsonArray elements = model("block/power/windmill_blade").getAsJsonArray("elements");
+        for (JsonElement f : elements.get(0).getAsJsonObject().getAsJsonObject("faces").asMap().values()) { // blade: the sail
+            assertThat(f.getAsJsonObject().get("tintindex").getAsInt()).isZero();
+        }
+        for (JsonElement f : elements.get(1).getAsJsonObject().getAsJsonObject("faces").asMap().values()) { // main: the spar
+            assertThat(f.getAsJsonObject().has("tintindex")).isFalse();
+        }
+        assertThat(new String(out.get(RP + "models/block/power/windmill_blade_lattice.json"), StandardCharsets.UTF_8))
+            .doesNotContain("tintindex");
+    }
+
+    /** PAR-MECH-29: the rustic blade is a composite of one model per cube part; a full set adds TFC's two extras. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void theRusticBladeIsAComposite() {
+        Map<String, Object> items = (Map<String, Object>) yaml(PowerBlocks.WINDMILL_FILE).get("items");
+        List<String> plain = paths(items, PowerBlocks.RUSTIC_RENDER);
+        assertThat(plain).containsExactly("cube_r1", "cube_r2", "cube_r3", "cube_r4", "cube_r5", "cube_r6");
+        assertThat(paths(items, PowerBlocks.RUSTIC_FULL_RENDER)).startsWith(plain.toArray(String[]::new)).hasSize(8)
+            .endsWith("cube_r7", "cube_r8");
+        assertThat(out.contains(RP + "textures/block/power/windmill_blade_rustic.png")).isTrue();
+        assertThat(out.contains(RP + "textures/block/power/windmill_blade_rustic_spar.png")).isTrue();
+        // the spar's texOffs(-2, -2) lands inside the rolled copy
+        for (int r = 1; r <= 8; r++) {
+            for (JsonElement e : model("block/power/windmill_blade_rustic/cube_r" + r).getAsJsonArray("elements")) {
+                for (JsonElement f : e.getAsJsonObject().getAsJsonObject("faces").asMap().values()) {
+                    f.getAsJsonObject().getAsJsonArray("uv").forEach(v -> assertThat(v.getAsDouble()).isBetween(0.0, 16.0));
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> paths(Map<String, Object> items, String id) {
+        Map<String, Object> model = (Map<String, Object>) ((Map<String, Object>) items.get(id)).get("model");
+        assertThat(model.get("type")).isEqualTo("minecraft:composite");
+        String dir = "tfp:block/power/windmill_blade_rustic/";
+        return ((List<Map<String, Object>>) model.get("models")).stream().map(m -> (String) m.get("path"))
+            .peek(p -> assertThat(p).startsWith(dir)).map(p -> p.substring(dir.length())).toList();
+    }
+
+    /**
+     * WindmillBladeRusticModel: the corners of its cubes, turned part by part as ModelPart does and put in the blade frame
+     * (XN 90, translate(0.5, -2, 0.5)), are where the baked model with its {@code fixed} transform and the display scale puts them.
+     */
+    @Test
+    void theRusticCubesLandWhereTfcDrawsThem() {
+        // cube_r1: main (0, 24, 0), x 0.3142; box (-0.5, -1, -97) + (1, 2, 98)
+        assertCorners("cube_r1", 0, new double[] {-0.5, -1, -97}, new double[] {1, 2, 98}, p -> turnX(p, 0.3142));
+        // cube_r3: blade1 (0, 0, 1) x -0.3142; x 0.096 then z 0.3491; box (-1, -9, -97) + (1, 15, 71)
+        assertCorners("cube_r3", 0, new double[] {-1, -9, -97}, new double[] {1, 15, 71},
+            p -> move(turnX(turnZ(turnX(p, 0.096), 0.3491), -0.3142), 0, 0, 1));
+        // cube_r6: blade2 x 0.3142; (0, 0, 1) x -0.096 then z 0.3491; box (-1, -5, -97) + (1, 15, 71)
+        assertCorners("cube_r6", 0, new double[] {-1, -5, -97}, new double[] {1, 15, 71},
+            p -> turnX(move(turnZ(turnX(p, -0.096), 0.3491), 0, 0, 1), 0.3142));
+        // cube_r7's second box: extras1 x -0.3142; (0.5, 21.5, -17) x -0.3142; box (-0.5, -49, -64) + (1, 47, 2)
+        assertCorners("cube_r7", 1, new double[] {-0.5, -49, -64}, new double[] {1, 47, 2},
+            p -> turnX(move(turnX(p, -0.3142), 0.5, 21.5, -17), -0.3142));
+    }
+
+    private static void assertCorners(String part, int element, double[] from, double[] size, UnaryOperator<double[]> pose) {
+        JsonObject m = model("block/power/windmill_blade_rustic/" + part);
+        JsonObject e = m.getAsJsonArray("elements").get(element).getAsJsonObject();
+        JsonObject fixed = m.getAsJsonObject("display").getAsJsonObject("fixed");
+        double[] rot = vec(fixed.getAsJsonArray("rotation"));
+        double scale = vec(fixed.getAsJsonArray("scale"))[0] * PowerBlocks.SCALE;
+        double[] lo = vec(e.getAsJsonArray("from"));
+        double[] hi = vec(e.getAsJsonArray("to"));
+        for (int i = 0; i < 8; i++) {
+            double[] p = new double[3];
+            double[] q = new double[3];
+            for (int k = 0; k < 3; k++) {
+                boolean far = (i >> k & 1) != 0;
+                p[k] = from[k] + (far ? size[k] : 0);
+                q[k] = ((far ? hi[k] : lo[k]) - 8) * scale;
+            }
+            // the top part 24 px up, translate(8, -32, 8), XN 90; relative to the block centre
+            double[] tfc = move(turnX(move(pose.apply(p), 8, 24 - 32, 8), -Math.PI / 2), -8, -8, -8);
+            // ItemTransform: rotationXYZ, z first
+            double[] ours = turnX(turnY(turnZ(q, Math.toRadians(rot[2])), Math.toRadians(rot[1])), Math.toRadians(rot[0]));
+            assertThat(ours).as(part + " corner " + i).containsExactly(tfc, within(0.01));
+        }
+    }
+
+    private static double[] vec(JsonArray a) {
+        return new double[] {a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()};
+    }
+
+    private static double[] move(double[] p, double x, double y, double z) {
+        return new double[] {p[0] + x, p[1] + y, p[2] + z};
+    }
+
+    private static double[] turnX(double[] p, double r) {
+        return new double[] {p[0], p[1] * Math.cos(r) - p[2] * Math.sin(r), p[1] * Math.sin(r) + p[2] * Math.cos(r)};
+    }
+
+    private static double[] turnY(double[] p, double r) {
+        return new double[] {p[0] * Math.cos(r) + p[2] * Math.sin(r), p[1], -p[0] * Math.sin(r) + p[2] * Math.cos(r)};
+    }
+
+    private static double[] turnZ(double[] p, double r) {
+        return new double[] {p[0] * Math.cos(r) - p[1] * Math.sin(r), p[0] * Math.sin(r) + p[1] * Math.cos(r), p[2]};
     }
 
     @Test

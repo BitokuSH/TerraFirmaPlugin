@@ -10,20 +10,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.tfp.core.persist.DataMap;
 import dev.tfp.core.power.ShaftAxis;
 import dev.tfp.core.power.WaterWheel;
+import dev.tfp.core.waterwheel.WaterWheelSample;
+import dev.tfp.core.windmill.WindmillSample;
 import dev.tfp.core.world.BlockPos;
 import dev.tfp.core.world.Direction;
 import dev.tfp.paper.blockdata.PdcChunkDataStore;
+import dev.tfp.paper.device.DeviceKind;
 import dev.tfp.paper.device.DeviceKinds;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.device.StackCodec;
 import dev.tfp.paper.integration.BlockStateRef;
+import dev.tfp.paper.integration.CustomItems;
 import dev.tfp.paper.integration.FakeCustomBlocks;
 import dev.tfp.paper.integration.FakeCustomItems;
+import dev.tfp.paper.rotation.spin.SpinLook;
+import dev.tfp.paper.rotation.spin.SpinPart;
 import dev.tfp.paper.testing.MockServerTest;
+import dev.tfp.paper.waterwheel.WaterWheelBlocks;
+import dev.tfp.paper.waterwheel.WaterWheelChunkIndex;
 import dev.tfp.paper.waterwheel.WaterWheelNetwork;
+import dev.tfp.paper.windmill.WindmillBlocks;
 import dev.tfp.paper.windmill.WindmillNetwork;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 import org.assertj.core.data.Offset;
@@ -140,6 +151,72 @@ class RotationSourcesMockBukkitTest extends MockServerTest {
         Block other = world.getBlockAt(5, 64, 5);
         mills.remove(world.getUID(), RotationDevices.pos(other));
         assertThat(networks.report(world.getUID(), RotationDevices.pos(other)).join()).isEmpty();
+    }
+
+    /** PAR-MECH-29: the look of a windmill is read from its stored slots; the wheel's from its id. */
+    @Test
+    void theLookReadsTheBladesOfTheRecord() {
+        Map<Material, String> ids = Map.of(Material.RED_WOOL, "tfp:windmill_blade/red", Material.OAK_PLANKS, "tfp:rustic_windmill_blade");
+        CustomItems items = new CustomItems() { // by content: the record's stacks are decoded copies
+            @Override
+            public boolean exists(String id) {
+                return ids.containsValue(id);
+            }
+
+            @Override
+            public Optional<ItemStack> create(String id, int amount) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<String> idOf(ItemStack stack) {
+                return Optional.ofNullable(ids.get(stack.getType()));
+            }
+        };
+        world.loadChunk(0, 0);
+        DeviceKind<WindmillSample> kind = DeviceKind.builder(WindmillBlocks.KIND, WindmillBlocks.CODEC, WindmillSample.FRESH)
+            .slots(5).build();
+        devices.register(kind);
+        PaperRotationWorld reader = new PaperRotationWorld(scheduler, blocks, () -> null, items, uid -> world);
+        reader.bind(networks, devices);
+        Block mill = world.getBlockAt(0, 64, 0);
+        blocks.place(mill, BlockStateRef.of(WINDMILL).with("axis", "z").with("count", "2"), true);
+        store.data.put(FakeCustomBlocks.at(mill), new DataMap());
+        devices.edit(mill, kind, (r, now) -> r
+            .withSlot(0, devices.stacks().encode(new ItemStack(Material.RED_WOOL)))
+            .withSlot(1, devices.stacks().encode(new ItemStack(Material.OAK_PLANKS))));
+        List<Optional<SpinLook>> looks = new ArrayList<>();
+        reader.spinLook(world.getUID(), RotationDevices.pos(mill), looks::add);
+        assertThat(looks.getFirst().orElseThrow().parts()).extracting(SpinPart::item).containsExactly(
+            "tfp:render/power/windmill_axle/oak", "tfp:render/power/windmill_blade/red", "tfp:render/power/windmill_blade_rustic");
+        Block wheel = world.getBlockAt(5, 64, 0);
+        blocks.place(wheel, BlockStateRef.of(WHEEL).with("axis", "x"), true);
+        reader.spinLook(world.getUID(), RotationDevices.pos(wheel), looks::add);
+        assertThat(looks.get(1).orElseThrow().parts()).extracting(SpinPart::item).containsExactly("tfp:render/power/water_wheel/oak");
+        reader.spinLook(world.getUID(), new BlockPos(9, 64, 9), looks::add);
+        assertThat(looks.get(2)).isEmpty();
+    }
+
+    /** PAR-MECH-29: a listed wheel of a loaded chunk joins the network with its stored speed at once. */
+    @Test
+    void aLoadedWheelJoinsTheNetworkBeforeItsFirstSample() {
+        DeviceKind<WaterWheelSample> kind = DeviceKind.builder(WaterWheelBlocks.KIND, WaterWheelBlocks.CODEC, WaterWheelSample.FRESH)
+            .build();
+        devices.register(kind);
+        WaterWheelChunkIndex wheels = new WaterWheelChunkIndex(new PdcChunkDataStore());
+        WaterWheelStarts starts = new WaterWheelStarts(scheduler, blocks, devices, wheels, RotationSources.waterWheel(networks));
+        Block wheel = world.getBlockAt(3, 64, 3);
+        blocks.place(wheel, BlockStateRef.of(WHEEL).with("axis", "z"), true);
+        store.data.put(FakeCustomBlocks.at(wheel), new DataMap());
+        devices.edit(wheel, kind, (r, now) -> r.withState(new WaterWheelSample(-0.02f, -0.02f, false)));
+        wheels.track(wheel);
+        starts.chunkLoaded(wheel.getChunk());
+        assertThat(report(wheel).target().incoming().orElseThrow().speed()).isEqualTo(-0.02f);
+        // a listed place that holds no wheel any more reports nothing
+        blocks.remove(wheel);
+        networks.remove(world.getUID(), RotationDevices.pos(wheel));
+        starts.chunkLoaded(wheel.getChunk());
+        assertThat(networks.report(world.getUID(), RotationDevices.pos(wheel)).join()).isEmpty();
     }
 
     /** TFC destroyIfInvalid on a water wheel whose source was rejected: it drops itself and is removed. */

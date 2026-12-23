@@ -26,6 +26,7 @@ in_game_steps:
   - "a water wheel in a river with an axle line (as PAR-MECH-03's step): the wheel turns about its axis in step with the axles; screenshots 1 s apart"
   - "a windmill with 5 blades of different kinds (white, red, lattice, rustic, blue): each blade shows its kind and colour and they all turn; with 3 blades they are 120 degrees apart; screenshots"
 plan:
+  - "2026-12-23: code and tests done (packet displays per wheel and blade, per-slot blade looks, rustic model; paper rotation/windmill/waterwheel/crankshaft and PowerBlocksTest pass). Pending in-game check."
   - "PAR-MECH-18 generates the blocks with static displays (configuration/power/): the wheel is TFC's WaterWheelModel baked into tfp:block/power/water_wheel (render items tfp:render/power/water_wheel/<wood>, drawn at scale 4), the windmill draws the axle's shaft and count white default blades (tfp:render/power/windmill_blade, scale 4, blade i at 360 / count * i) at rest; tfp:render/power/windmill_blade_lattice exists but is unused; the rustic model (rotations about x and z at 18 and 20 degrees, not one element axis) is not baked."
   - "Spin: let the spinning visuals (SpinShafts or a sibling like SpinCranks) take water wheel and windmill sources: RotationService reports them (MechanicalBlock WATER_WHEEL / WINDMILL source states, their speed and network), the item resolver reads the wheel's render item / the windmill's slots (the device record) on the region thread, and one display per blade turns about the axis with TFC's angle (-getRotationAngle + 2 pi / count * i); the CE appearances then keep only the carrier (as the axle's, PAR-MECH-12)."
   - "Blade looks: 16 dye render items (the default blade with a constant tint of DyeColor.getTextureDiffuseColor, white untinted), lattice, and rustic (WindmillBladeRusticModel: several displays, or a rotation-free approximation recorded as a divergence); TFC's renderWindmillExtras for a full set of 5 identical blades."
@@ -37,7 +38,5 @@ done_criteria:
 ---
 
 # PAR-MECH-29: Water wheel and windmill spin
-
-> Claimed: claude MECH B session 011osUp893, 2026-12-22 (took over the idle 011osUp7 claim)
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

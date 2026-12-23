@@ -57,6 +57,13 @@ public final class RotationSources {
      * @param afterRemove called after a windmill left the network (its axle may be back: {@link PaperRotationWorld#reAddAfterSource})
      */
     public static WindmillNetwork windmill(RotationService networks, BiConsumer<UUID, BlockPos> afterRemove) {
+        return windmill(networks, afterRemove, (world, pos) -> { });
+    }
+
+    /** As {@link #windmill(RotationService, BiConsumer)}; {@code bladesChanged} redraws the blades (PAR-MECH-29). */
+    public static WindmillNetwork windmill(RotationService networks, BiConsumer<UUID, BlockPos> afterRemove,
+            BiConsumer<UUID, BlockPos> bladesChanged) {
+        Objects.requireNonNull(bladesChanged, "bladesChanged");
         Objects.requireNonNull(networks, "networks");
         Objects.requireNonNull(afterRemove, "afterRemove");
         return new WindmillNetwork() {
@@ -69,6 +76,11 @@ public final class RotationSources {
             public void remove(UUID world, BlockPos pos) {
                 networks.remove(world, pos);
                 afterRemove.accept(world, pos);
+            }
+
+            @Override
+            public void bladesChanged(UUID world, BlockPos pos) {
+                bladesChanged.accept(world, pos);
             }
         };
     }

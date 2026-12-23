@@ -19,6 +19,7 @@ import dev.tfp.paper.rotation.spin.SpinShafts;
 import dev.tfp.paper.rotation.spin.SpinVisuals;
 import dev.tfp.paper.scheduler.Scheduler;
 import dev.tfp.paper.tags.Tags;
+import dev.tfp.paper.waterwheel.WaterWheelChunkIndex;
 import dev.tfp.paper.waterwheel.WaterWheelNetwork;
 import dev.tfp.paper.windmill.WindmillNetwork;
 import java.util.ArrayList;
@@ -33,8 +34,8 @@ import org.bukkit.entity.Player;
  * PAR-MECH-01: the rotation network blocks (axles, encased axles, clutches, gearboxes, the creative motor), and the water wheel
  * and windmill sources (PAR-MECH-17: the {@link WaterWheelNetwork} and {@link WindmillNetwork} services). Registers their
  * device kinds, runs the per-world networks ({@link RotationService}), re-adds a chunk's blocks when it loads and removes them
- * when it unloads, and adds {@code /tfp debug rotation}: the speeds of the network of the block the player looks at. The axles
- * are drawn by the spinning shafts ({@link SpinVisuals}, PAR-MECH-12). PAR-MECH-21: the crankshaft base is a network sink
+ * when it unloads, and adds {@code /tfp debug rotation}: the speeds of the network of the block the player looks at. The axles,
+ * water wheels and windmills are drawn by the spinning shafts ({@link SpinVisuals}, PAR-MECH-12). PAR-MECH-21: the crankshaft base is a network sink
  * ({@link CrankSinks}, provided as the crankshaft module's {@link CrankRotation}).
  * Needs the device and tags modules before it in the service file.
  */
@@ -71,9 +72,20 @@ public final class RotationModule implements FeatureModule {
         devices.kinds().forEach(deviceService::register);
         context.services().provide(RotationService.class, networks);
         // PAR-MECH-17: the water wheels and windmills report their speed here (their modules look the services up lazily).
-        context.services().provide(WaterWheelNetwork.class, RotationSources.waterWheel(networks));
+        WaterWheelNetwork wheels = RotationSources.waterWheel(networks);
+        context.services().provide(WaterWheelNetwork.class, wheels);
         context.services().provide(WindmillNetwork.class, RotationSources.windmill(networks,
-            (w, p) -> world.reAddAfterSource(w, p, index, devices)));
+            (w, p) -> world.reAddAfterSource(w, p, index, devices), (w, p) -> {
+                SpinShafts s = spin;
+                if (s != null) {
+                    s.refresh(w, p);
+                }
+            }));
+        // PAR-MECH-29: a placed or loaded wheel joins the network (and is drawn) before its first 40-tick sample.
+        WaterWheelStarts wheelStarts = new WaterWheelStarts(scheduler, blocks, deviceService,
+            new WaterWheelChunkIndex(context.chunkData()), wheels);
+        context.listen(wheelStarts);
+        blocks.onChunkLoad(wheelStarts::chunkLoaded);
         // PAR-MECH-21: the crankshaft base as a sink (its device kind is the crankshaft module's).
         cranks = new CrankSinks(networks, blocks, CrankSinks.visualsWriter(() -> context.integrations().blockVisuals()),
             scheduler, uid -> context.plugin().getServer().getWorld(uid));
@@ -88,13 +100,16 @@ public final class RotationModule implements FeatureModule {
         });
         // PAR-MECH-12: the spinning shafts (packet-only displays fed by the network actors), before the re-add so it reports them.
         try {
-            spin = SpinVisuals.start(context, networks, world::axleItem).orElse(null);
+            spin = SpinVisuals.start(context, networks, world::spinLook).orElse(null);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            context.logger().warning("Rotation: the spinning shafts failed to start (" + e + "); axles are not drawn");
+            context.logger().warning("Rotation: the spinning shafts failed to start (" + e + "); axles, water wheels and windmills are not drawn");
         }
         // PAR-MECH-11: chunks loaded before this module enabled get no chunk load event; re-add their blocks once the server
         // is up (CraftEngine has restored them by then).
-        scheduler.global(() -> context.plugin().getServer().getWorlds().forEach(w -> world.reAddLoaded(w, index, devices)));
+        scheduler.global(() -> context.plugin().getServer().getWorlds().forEach(w -> {
+            world.reAddLoaded(w, index, devices);
+            wheelStarts.addLoaded(w);
+        }));
     }
 
     /** PAR-MECH-12: the spinning shafts, or null when they are off (no PacketEvents). */

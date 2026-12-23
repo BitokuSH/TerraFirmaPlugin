@@ -65,12 +65,12 @@ public final class SpinVisuals {
     /**
      * Wires the spinning shafts, or returns empty with a log line when PacketEvents is not installed.
      *
-     * @param items reads an axle's render item on its region thread
+     * @param items reads a spinning block's look on its region thread
      */
     public static Optional<SpinShafts> start(ModuleContext context, RotationService networks, SpinShafts.ItemResolver items)
             throws ReflectiveOperationException {
         if (context.plugin().getServer().getPluginManager().getPlugin(PacketLayers.PACKETEVENTS) == null) {
-            context.logger().warning("Rotation: PacketEvents is not installed; axles are not drawn");
+            context.logger().warning("Rotation: PacketEvents is not installed; axles, water wheels and windmills are not drawn");
             return Optional.empty();
         }
         Class<?> wireClass = Class.forName(WIRE_CLASS, true, SpinVisuals.class.getClassLoader());

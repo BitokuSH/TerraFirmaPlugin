@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,6 +57,10 @@ public final class RotationService {
     public interface ShaftHook {
         void shafts(UUID world, List<ShaftReport> changed, List<BlockPos> removed);
     }
+
+    /** The blocks the spinning displays draw. */
+    private static final Set<MechanicalBlock> SPINNING = Set.of(MechanicalBlock.AXLE, MechanicalBlock.BLADED_AXLE,
+        MechanicalBlock.WATER_WHEEL, MechanicalBlock.WINDMILL);
 
     private final Executor executor;
     private final BreakSink sink;
@@ -152,19 +157,20 @@ public final class RotationService {
 
     /**
      * PAR-MECH-12: the turning of every axle and bladed axle (PAR-MECH-20; TFC draws only the axle's shaft spinning, the
-     * bladed axle's with its blade; the encased axle, clutch and gearbox are closed cubes): its hand and speed from the incoming rotation, at rest when disconnected or invalid.
+     * bladed axle's with its blade; the encased axle, clutch and gearbox are closed cubes) and, since PAR-MECH-29, of every
+     * water wheel and windmill (sources: their own speed, the positive hand of their axis): its hand and speed from the incoming rotation, at rest when disconnected or invalid.
      */
     static Map<BlockPos, ShaftReport> shafts(RotationWorld state) {
         Map<BlockPos, ShaftReport> now = new HashMap<>();
         for (BlockPos pos : state.positions()) {
             MechanicalBlock.State s = state.state(pos).orElse(null);
-            if (s == null || (s.block() != MechanicalBlock.AXLE && s.block() != MechanicalBlock.BLADED_AXLE)) {
+            if (s == null || !SPINNING.contains(s.block())) {
                 continue;
             }
             RotationWorld.Readout r = state.readout(pos).orElse(null);
             Rotation in = r == null || r.invalid() ? null : r.incoming().orElse(null);
-            now.put(pos, in == null || r.network().isEmpty() ? ShaftReport.resting(pos, s.axis())
-                : new ShaftReport(pos, s.axis(), in.direction(), in.speed(), r.network().getAsLong()));
+            now.put(pos, in == null || r.network().isEmpty() ? ShaftReport.resting(pos, s.block(), s.axis())
+                : new ShaftReport(pos, s.block(), s.axis(), in.direction(), in.speed(), r.network().getAsLong()));
         }
         return now;
     }

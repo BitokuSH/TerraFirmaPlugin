@@ -5,7 +5,7 @@
  *
  * Ported from TerraFirmaCraft (https://github.com/TerraFirmaCraft/TerraFirmaCraft),
  * file: src/main/java/net/dries007/tfc/client/model/entity/WaterWheelModel.java @ c3b4d9536 (primary; full list below)
- * file: src/main/java/net/dries007/tfc/client/model/entity/{WaterWheelModel,WindmillBladeModel,WindmillBladeLatticeModel}.java
+ * file: src/main/java/net/dries007/tfc/client/model/entity/{WaterWheelModel,WindmillBladeModel,WindmillBladeLatticeModel,WindmillBladeRusticModel}.java
  *       @ c3b4d9536 (the cube lists, read from the pinned sources)
  */
 package dev.tfp.datagen.power;
@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 /**
  * PAR-MECH-18: a TFC Java entity model ({@code LayerDefinition} cube list) baked into the elements of a vanilla item model.
  *
- * <p>Every rotation on the way from the root to a cube must be about x (TFC's water wheel and windmill blades are), so a
+ * <p>{@link #bake}: every rotation on the way from the root to a cube must be about x (TFC's water wheel and windmill blades are), so a
  * cube's total angle is the sum of its parts' {@code xRot}. A vanilla element turns about one axis by -45 to 45 degrees in
  * 22.5 degree steps, so the angle is split into a multiple of 90 degrees (baked into the axis-aligned box, its faces
  * re-labelled and their UVs turned) and that remainder (the element's own rotation, about the line through the cube's part
@@ -37,6 +37,10 @@ import java.util.regex.Pattern;
  * per-vertex assignment ({@code Polygon}: vertex 0 gets (u2, v1), 1 (u1, v1), 2 (u1, v2), 3 (u2, v2)) are matched to a vanilla
  * block face ({@code FaceInfo} corner order and {@code BlockFaceUV} rotation), so the texture lands on the same corners as in
  * TFC's renderer (which draws these models without the entity flip).
+ *
+ * <p>PAR-MECH-29, {@link #bakeTurned}: a part turned by any angles (the rustic blade) becomes a model of its own with straight
+ * elements; its whole rotation is the model's {@code fixed} display transform, which an item model applies per model of a
+ * composite. The displays draw these in the fixed context.
  */
 final class EntityModelBaker {
     private static final Pattern PART = Pattern.compile("PartDefinition\\s+(\\w+)\\s*=\\s*(\\w+)\\.addOrReplaceChild\\(\"(\\w+)\","
@@ -114,6 +118,14 @@ final class EntityModelBaker {
      * @param texture the texture reference of every face ({@code #0})
      */
     JsonObject bake(List<String> tops, Affine outer, double scale, String texture) {
+        return bake(tops, List.of(), outer, scale, texture);
+    }
+
+    /**
+     * As {@link #bake(List, Affine, double, String)}; the faces of the parts under {@code tinted} take the item model's first
+     * tint (TFC renders them with the blade's colour).
+     */
+    JsonObject bake(List<String> tops, List<String> tinted, Affine outer, double scale, String texture) {
         JsonArray elements = new JsonArray();
         for (Part p : parts.values()) {
             if (p.boxes().isEmpty() || tops.stream().noneMatch(t -> under(p, t))) {
@@ -135,12 +147,74 @@ final class EntityModelBaker {
             // the straight part: the outer frame and the quarter turns; the element turns by rest about x through the pivot
             Affine straight = g.after(Affine.rotX(-rest));
             for (Box b : p.boxes()) {
-                elements.add(element(straight, rest, b, scale));
+                JsonObject e = element(straight, rest, b, scale);
+                if (tinted.stream().anyMatch(t -> under(p, t))) {
+                    e.getAsJsonObject("faces").asMap().values().forEach(f -> f.getAsJsonObject().addProperty("tintindex", 0));
+                }
+                elements.add(e);
             }
         }
         if (elements.isEmpty()) {
             throw new DatagenException(file + ": no cubes under " + tops);
         }
+        return model(elements, texture);
+    }
+
+    /** The parts under {@code tops} that have cubes, in source order. */
+    List<String> cubeParts(List<String> tops) {
+        return parts.values().stream().filter(p -> !p.boxes().isEmpty() && tops.stream().anyMatch(t -> under(p, t)))
+            .map(Part::var).toList();
+    }
+
+    /**
+     * The model of one part's cubes at rest, whatever angles it and its parents turn by. With R the part's rotation in the block
+     * and t the place of its pivot relative to the block centre, a cube point p lands on R p + t = R (p + R^-1 t): the elements
+     * are the straight cubes moved by R^-1 t, and R is the {@code fixed} display transform (which turns about the block centre).
+     *
+     * @param modelScale   the elements are written this many times smaller about the block centre
+     * @param displayScale the item display's scale; the transform makes up the difference
+     * @param uvShift      added to every cube's texture offset (a rolled texture, {@code PowerBlocks})
+     */
+    JsonObject bakeTurned(String part, Affine outer, double modelScale, double displayScale, String texture, int uvShift) {
+        Part p = parts.get(part);
+        Affine g = Affine.IDENTITY;
+        for (Part c = p; c != null; c = parts.get(c.parent())) {
+            // PartPose: ModelPart.translateAndRotate, rotationZYX: z after y after x
+            Affine turn = Affine.rot(2, c.rot()[2]).after(Affine.rot(1, c.rot()[1])).after(Affine.rot(0, c.rot()[0]));
+            g = Affine.translate(c.offset()[0], c.offset()[1], c.offset()[2]).after(turn).after(g);
+        }
+        g = outer.after(g);
+        double[] m = g.m();
+        double[] shift = new double[3];
+        for (int i = 0; i < 3; i++) {
+            for (int k = 0; k < 3; k++) {
+                shift[i] += m[3 * k + i] * (g.t()[k] - 8);
+            }
+        }
+        Affine straight = Affine.translate(8 + shift[0], 8 + shift[1], 8 + shift[2]);
+        JsonArray elements = new JsonArray();
+        for (Box b : p.boxes()) {
+            elements.add(element(straight, 0, new Box(b.u() + uvShift, b.v() + uvShift, b.x(), b.y(), b.z(), b.w(), b.h(), b.d()),
+                modelScale));
+        }
+        JsonObject model = model(elements, texture);
+        JsonObject fixed = new JsonObject();
+        fixed.add("rotation", vec(eulerXyz(m)));
+        double s = modelScale / displayScale;
+        fixed.add("scale", vec(new double[] {s, s, s}));
+        JsonObject display = new JsonObject();
+        display.add("fixed", fixed);
+        model.add("display", display);
+        return model;
+    }
+
+    /** The degrees {x, y, z} of an item transform ({@code Quaternionf.rotationXYZ}: Rx Ry Rz) that make the rotation {@code m}. */
+    static double[] eulerXyz(double[] m) {
+        return new double[] {Math.toDegrees(Math.atan2(-m[5], m[8])), Math.toDegrees(Math.asin(Math.clamp(m[2], -1, 1))),
+            Math.toDegrees(Math.atan2(-m[1], m[0]))};
+    }
+
+    private static JsonObject model(JsonArray elements, String texture) {
         JsonObject model = new JsonObject();
         JsonObject textures = new JsonObject();
         textures.addProperty("0", texture);
@@ -345,10 +419,18 @@ final class EntityModelBaker {
 
         /** The right-handed turn about x ({@code Axis.XP}, {@code ModelPart.xRot}, a model element's x rotation). */
         static Affine rotX(double deg) {
-            double r = Math.toRadians(deg);
+            return rot(0, Math.toRadians(deg));
+        }
+
+        /** The right-handed turn about axis 0 (x), 1 (y) or 2 (z), in radians. */
+        static Affine rot(int axis, double r) {
             double c = clean(Math.cos(r));
             double s = clean(Math.sin(r));
-            return new Affine(new double[] {1, 0, 0, 0, c, -s, 0, s, c}, new double[3]);
+            return new Affine(switch (axis) {
+                case 0 -> new double[] {1, 0, 0, 0, c, -s, 0, s, c};
+                case 1 -> new double[] {c, 0, s, 0, 1, 0, -s, 0, c};
+                default -> new double[] {c, -s, 0, s, c, 0, 0, 0, 1};
+            }, new double[3]);
         }
 
         private static double clean(double v) {
