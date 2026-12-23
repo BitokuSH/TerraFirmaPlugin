@@ -2,7 +2,7 @@
 id: PAR-DECO-41
 title: "Rack extras: shelf placed items, lectern book, bookshelf power and signal, better carriers, waterlogging (follow-up of PAR-DECO-05)"
 area: DECO
-status: open
+status: done
 wave: 47
 deps: [PAR-DECO-05]
 size: M
@@ -29,4 +29,5 @@ done_criteria:
 
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
 
-> Claimed: DECO B session, 2026-12-23
+Done: the shelf holds an item per quadrant, the lectern a book (written books open), lectern and bookshelf give a comparator signal. Waterlogging, better carriers, TFC's rack sound and enchanting power are left as ledger divergences. Test: `RackMockBukkitTest`.
+Pending in-game check (container cannot run client).

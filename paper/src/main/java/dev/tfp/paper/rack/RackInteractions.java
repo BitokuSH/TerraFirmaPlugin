@@ -43,7 +43,10 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * PAR-DECO-05: a right click on a tool rack (TFC {@code ToolRackBlock.useItemOn}: the slot of the hit quadrant, a tool in, the
@@ -61,6 +64,8 @@ public final class RackInteractions implements Listener {
     private final Predicate<ItemStack> isTool;
     private final Predicate<ItemStack> isBook;
     private final BiConsumer<Block, BlockStateRef> writer;
+    private final DeviceKind<RackState> shelf;
+    private final DeviceKind<RackState> lectern;
 
     /**
      * @param isTool whether an item is on TFC's {@code usable_on_tool_rack} tag
@@ -69,7 +74,9 @@ public final class RackInteractions implements Listener {
      */
     public RackInteractions(DeviceService devices, DeviceKind<RackState> toolRack, DeviceKind<RackState> bookshelf,
             CustomBlocks blocks, Scheduler scheduler, Predicate<ItemStack> isTool, Predicate<ItemStack> isBook,
-            BiConsumer<Block, BlockStateRef> writer) {
+            BiConsumer<Block, BlockStateRef> writer, DeviceKind<RackState> shelf, DeviceKind<RackState> lectern) {
+        this.shelf = Objects.requireNonNull(shelf, "shelf");
+        this.lectern = Objects.requireNonNull(lectern, "lectern");
         this.devices = Objects.requireNonNull(devices, "devices");
         this.toolRack = Objects.requireNonNull(toolRack, "toolRack");
         this.bookshelf = Objects.requireNonNull(bookshelf, "bookshelf");
@@ -106,7 +113,7 @@ public final class RackInteractions implements Listener {
      */
     public boolean click(Player player, Block block, ChestSide face, Vector relative) {
         Optional<RackBlocks.Found> found = blocks.stateAt(block).flatMap(RackBlocks::parse);
-        if (found.isEmpty() || !(found.get().is(RackBlocks.TOOL_RACK) || found.get().is(RackBlocks.BOOKSHELF))) {
+        if (found.isEmpty()) {
             return false;
         }
         // vanilla: a sneaking player with an item in either hand uses the item, not the block
@@ -114,8 +121,115 @@ public final class RackInteractions implements Listener {
                 || !StackCodec.isEmpty(player.getInventory().getItemInOffHand()))) {
             return false;
         }
-        return found.get().is(RackBlocks.TOOL_RACK) ? toolRack(player, block, found.get(), relative)
-            : bookshelf(player, block, found.get(), face, relative);
+        if (found.get().is(RackBlocks.TOOL_RACK)) {
+            return toolRack(player, block, found.get(), relative);
+        }
+        if (found.get().is(RackBlocks.SHELF)) {
+            return shelf(player, block, relative);
+        }
+        if (found.get().is(RackBlocks.LECTERN)) {
+            return lectern(player, block, found.get());
+        }
+        return found.get().is(RackBlocks.BOOKSHELF) && bookshelf(player, block, found.get(), face, relative);
+    }
+
+    // ---- the shelf and the lectern (PAR-DECO-41) -----------------------------------------------------------
+
+    /** The quadrant of a point inside the block: west before east, then north before south. */
+    static int quadrant(double x, double z) {
+        return (x >= 0.5 ? 1 : 0) + (z >= 0.5 ? 2 : 0);
+    }
+
+    private boolean shelf(Player player, Block block, Vector at) {
+        int slot = quadrant(at.getX(), at.getZ());
+        ItemStack held = player.getInventory().getItemInMainHand();
+        ItemStack taken = swapOne(player, block, shelf, slot, held);
+        if (taken == null) {
+            return false;
+        }
+        ToolRackDisplays.show(block, slot, stored(block, shelf, slot),
+            block.getLocation().clone().add(slot % 2 == 0 ? 0.25 : 0.75, 1.25, slot < 2 ? 0.25 : 0.75),
+            new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.5f), new Quaternionf()));
+        player.swingMainHand();
+        return true;
+    }
+
+    private boolean lectern(Player player, Block block, RackBlocks.Found found) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        ItemStack stored = stored(block, lectern, 0);
+        if (!StackCodec.isEmpty(stored) && !player.isSneaking() && StackCodec.isEmpty(held)) {
+            if (stored.getType() == Material.WRITTEN_BOOK) {
+                player.openBook(stored);
+                return true;
+            }
+            return false; // vanilla opens only written books for reading; sneak to take it
+        }
+        ItemStack taken = swapOne(player, block, lectern, 0, held);
+        if (taken == null) {
+            return false;
+        }
+        ToolRackDisplays.show(block, 0, stored(block, lectern, 0), block.getLocation().clone().add(0.5, 1.05, 0.5),
+            new Transformation(new Vector3f(),
+                new Quaternionf().rotateY((float) Math.toRadians(ToolRackDisplays.angle(found.facing()) + 180f))
+                    .rotateX((float) Math.toRadians(67.5)),
+                new Vector3f(0.5f), new Quaternionf()));
+        player.swingMainHand();
+        return true;
+    }
+
+    private ItemStack stored(Block block, DeviceKind<RackState> kind, int slot) {
+        AtomicReference<ItemStack> out = new AtomicReference<>(ItemStack.empty());
+        devices.edit(block, kind, (record, now) -> {
+            out.set(new DeviceInventory<>(kind, record, devices.stacks()).get(slot));
+            return record;
+        });
+        return out.get();
+    }
+
+    /**
+     * Puts one of the held item into an empty slot, or takes what the slot holds.
+     *
+     * @return the taken stack (empty after an insert), or null when nothing happened
+     */
+    private ItemStack swapOne(Player player, Block block, DeviceKind<RackState> kind, int slot, ItemStack held) {
+        AtomicReference<ItemStack> taken = new AtomicReference<>();
+        AtomicReference<Boolean> inserted = new AtomicReference<>(false);
+        devices.edit(block, kind, (record, now) -> {
+            DeviceInventory<RackState> inv = new DeviceInventory<>(kind, record, devices.stacks());
+            ItemStack current = inv.get(slot);
+            if (!StackCodec.isEmpty(current)) {
+                taken.set(current);
+                return inv.set(slot, ItemStack.empty()).record();
+            }
+            if (!StackCodec.isEmpty(held) && kind.filter().canInsert(slot, held)) {
+                ItemStack one = held.clone();
+                one.setAmount(1);
+                inserted.set(true);
+                taken.set(ItemStack.empty());
+                return inv.set(slot, one).record();
+            }
+            return record;
+        });
+        if (inserted.get() && player.getGameMode() != GameMode.CREATIVE) {
+            if (held.getAmount() > 1) {
+                held.setAmount(held.getAmount() - 1);
+                player.getInventory().setItemInMainHand(held);
+            } else {
+                player.getInventory().setItemInMainHand(ItemStack.empty());
+            }
+        }
+        if (inserted.get()) {
+            block.getWorld().playSound(center(block), Sound.BLOCK_WOOD_PLACE, SoundCategory.BLOCKS, 1f, 1f);
+        }
+        ItemStack out = taken.get();
+        if (out != null && !StackCodec.isEmpty(out)) {
+            if (StackCodec.isEmpty(player.getInventory().getItemInMainHand())) {
+                player.getInventory().setItemInMainHand(out);
+            } else {
+                give(player, out);
+            }
+        }
+        return out;
     }
 
     // ---- the tool rack --------------------------------------------------------------------------------------

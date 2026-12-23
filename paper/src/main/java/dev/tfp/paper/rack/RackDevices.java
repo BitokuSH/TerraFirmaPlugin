@@ -46,6 +46,39 @@ public final class RackDevices {
             .slotLimit(1)
             .filter((slot, stack) -> isBook.test(stack))
             .removal(DeviceKind.RemoveBehaviour.DROP)
+            // PAR-DECO-41: vanilla's chiseled bookshelf reads the last touched slot; here the highest occupied one
+            .comparator(record -> record.nonEmptySlots().isEmpty() ? 0 : highest(record) + 1)
+            .build();
+    }
+
+    private static int highest(dev.tfp.core.device.DeviceRecord<RackState> record) {
+        for (int i = BookshelfRules.SLOTS - 1; i >= 0; i--) {
+            if (!record.slot(i).isEmpty()) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    /** PAR-DECO-41: TFC's shelf holds one item on each quadrant. */
+    public static DeviceKind<RackState> shelf(Consumer<Block> removed) {
+        return DeviceKind.builder(RackBlocks.SHELF, RackState.CODEC, RackState.INSTANCE)
+            .slots(4)
+            .slotLimit(1)
+            .removal(DeviceKind.RemoveBehaviour.DROP)
+            .handler(new Removal(removed))
+            .build();
+    }
+
+    /** PAR-DECO-41: the lectern holds one book and powers a comparator while it does. */
+    public static DeviceKind<RackState> lectern(Predicate<ItemStack> isReadable, Consumer<Block> removed) {
+        return DeviceKind.builder(RackBlocks.LECTERN, RackState.CODEC, RackState.INSTANCE)
+            .slots(1)
+            .slotLimit(1)
+            .filter((slot, stack) -> isReadable.test(stack))
+            .removal(DeviceKind.RemoveBehaviour.DROP)
+            .comparator(record -> record.nonEmptySlots().isEmpty() ? 0 : 1)
+            .handler(new Removal(removed))
             .build();
     }
 

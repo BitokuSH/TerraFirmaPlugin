@@ -21,6 +21,8 @@ import dev.tfp.paper.tags.Tags;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 
 /**
@@ -55,12 +57,19 @@ public final class RackModule implements FeatureModule {
         };
         DeviceKind<RackState> toolRack = devices.register(RackDevices.toolRack(stack -> tags.is(stack, TOOL_TAG), ToolRackDisplays::clear));
         DeviceKind<RackState> bookshelf = devices.register(RackDevices.bookshelf(stack -> tags.is(stack, BOOK_TAG)));
+        DeviceKind<RackState> shelf = devices.register(RackDevices.shelf(ToolRackDisplays::clear));
+        DeviceKind<RackState> lectern = devices.register(RackDevices.lectern(RackModule::readable, ToolRackDisplays::clear));
         context.listen(new RackInteractions(devices, toolRack, bookshelf, blocks, context.scheduler(),
-            stack -> tags.is(stack, TOOL_TAG), stack -> tags.is(stack, BOOK_TAG), writer));
+            stack -> tags.is(stack, TOOL_TAG), stack -> tags.is(stack, BOOK_TAG), writer, shelf, lectern));
         context.listen(new RackPlacement(blocks, context.scheduler(), writer,
             (n, face) -> n.getBlockData().isFaceSturdy(face, org.bukkit.block.BlockSupport.FULL)));
         context.services().get(NeighbourService.class)
             .ifPresent(n -> registrations.add(n.register(new RackSupport(RackSupport::solidId))));
+    }
+
+    /** A book a lectern takes. */
+    static boolean readable(ItemStack stack) {
+        return stack.getType() == Material.WRITTEN_BOOK || stack.getType() == Material.WRITABLE_BOOK;
     }
 
     @Override

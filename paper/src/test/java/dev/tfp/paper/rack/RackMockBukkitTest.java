@@ -111,7 +111,9 @@ class RackMockBukkitTest extends MockServerTest {
         rackKind = service.register(RackDevices.toolRack(s -> TOOLS.contains(s.getType()), ToolRackDisplays::clear));
         shelfKind = service.register(RackDevices.bookshelf(s -> BOOKS.contains(s.getType())));
         interactions = new RackInteractions(service, rackKind, shelfKind, blocks, scheduler, s -> TOOLS.contains(s.getType()),
-            s -> BOOKS.contains(s.getType()), (b, s) -> blocks.place(b, s, false));
+            s -> BOOKS.contains(s.getType()), (b, s) -> blocks.place(b, s, false),
+            service.register(RackDevices.shelf(ToolRackDisplays::clear)),
+            service.register(RackDevices.lectern(RackModule::readable, ToolRackDisplays::clear)));
         placement = new RackPlacement(blocks, scheduler, (b, s) -> blocks.place(b, s, false), (n, face) -> n.getType().isSolid());
         player = server.addPlayer();
         player.teleport(new Location(world, 5.5, 64, 5.5));
@@ -426,5 +428,33 @@ class RackMockBukkitTest extends MockServerTest {
         assertThat(f.state().properties()).containsEntry("slot_3_occupied", "true").containsEntry("facing", "east");
         assertThat(RackBlocks.parse(BlockStateRef.of("tfp:wood/chest/oak"))).isEmpty();
         assertThat(RackBlocks.parse(BlockStateRef.of("tfp:wood/lectern/oak")).orElseThrow().facing()).isEqualTo(ChestSide.NORTH);
+    }
+
+    // ---- PAR-DECO-41: the shelf and the lectern ----------------------------------------------------------
+
+    @Test
+    void aShelfTakesOneItemPerQuadrantAndGivesItBack() {
+        Block b = rack(5, "north");
+        blocks.place(b, BlockStateRef.of("tfp:wood/shelf/oak").with("facing", "north"), false);
+        player.getInventory().setItemInMainHand(new ItemStack(Material.APPLE, 2));
+        assertThat(interactions.click(player, b, null, new Vector(0.2, 1, 0.8))).isTrue();
+        assertThat(player.getInventory().getItemInMainHand().getAmount()).isEqualTo(1);
+        assertThat(displays(b)).hasSize(1);
+
+        player.getInventory().setItemInMainHand(null);
+        assertThat(interactions.click(player, b, null, new Vector(0.2, 1, 0.8))).isTrue();
+        assertThat(player.getInventory().getItemInMainHand().getType()).isEqualTo(Material.APPLE);
+        assertThat(displays(b)).isEmpty();
+    }
+
+    @Test
+    void aLecternTakesABookAndNothingElse() {
+        Block b = rack(6, "north");
+        blocks.place(b, BlockStateRef.of("tfp:wood/lectern/oak").with("facing", "north"), false);
+        player.getInventory().setItemInMainHand(new ItemStack(Material.APPLE));
+        assertThat(interactions.click(player, b, null, new Vector(0.5, 1, 0.5))).isFalse();
+        player.getInventory().setItemInMainHand(new ItemStack(Material.WRITABLE_BOOK));
+        assertThat(interactions.click(player, b, null, new Vector(0.5, 1, 0.5))).isTrue();
+        assertThat(displays(b)).hasSize(1);
     }
 }

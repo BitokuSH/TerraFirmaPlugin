@@ -83,6 +83,13 @@ public final class ToolRackDisplays {
     }
 
     private static void draw(Block rack, ChestSide facing, int slot, ItemStack stack) {
+        float[] at = location(facing, slot);
+        show(rack, slot, stack, new Location(rack.getWorld(), rack.getX() + at[0], rack.getY() + at[1], rack.getZ() + at[2]),
+            transformation(facing));
+    }
+
+    /** One persistent item display of a rack-like block ({@code slot}); an empty stack removes it. Region thread. */
+    static void show(Block rack, int slot, ItemStack stack, Location where, Transformation turn) {
         List<ItemDisplay> found = displays(rack, slot);
         if (StackCodec.isEmpty(stack)) {
             found.forEach(Entity::remove);
@@ -90,13 +97,11 @@ public final class ToolRackDisplays {
         }
         ItemStack shown = stack.clone();
         shown.setAmount(1);
-        float[] at = location(facing, slot);
-        Location where = new Location(rack.getWorld(), rack.getX() + at[0], rack.getY() + at[1], rack.getZ() + at[2]);
         if (found.isEmpty()) {
             rack.getWorld().spawn(where, ItemDisplay.class, d -> {
                 d.setItemStack(shown);
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                d.setTransformation(transformation(facing));
+                d.setTransformation(turn);
                 d.setPersistent(true);
                 d.getPersistentDataContainer().set(MARKER, PersistentDataType.STRING, marker(rack, slot));
             });
@@ -106,7 +111,7 @@ public final class ToolRackDisplays {
         if (!shown.equals(kept.getItemStack())) {
             kept.setItemStack(shown);
         }
-        kept.setTransformation(transformation(facing));
+        kept.setTransformation(turn);
         if (kept.getLocation().distanceSquared(where) > 1e-6) {
             kept.teleport(where);
         }
@@ -123,7 +128,7 @@ public final class ToolRackDisplays {
     static List<ItemDisplay> displays(Block rack, int slot) {
         String key = marker(rack, slot);
         List<ItemDisplay> out = new ArrayList<>();
-        for (Entity e : rack.getWorld().getNearbyEntities(BoundingBox.of(rack), ItemDisplay.class::isInstance)) {
+        for (Entity e : rack.getWorld().getNearbyEntities(BoundingBox.of(rack).expand(0, 0, 0, 0, 0.5, 0), ItemDisplay.class::isInstance)) {
             if (key.equals(e.getPersistentDataContainer().get(MARKER, PersistentDataType.STRING))) {
                 out.add((ItemDisplay) e);
             }
