@@ -140,16 +140,10 @@ class CreativeTabsTest {
                 }
             }
             assertThat(listed).containsExactlyElementsOf(expected.stream().distinct().toList());
-            for (var e : unmapped.entrySet()) {
-                String owner = e.getValue().getAsString();
-                assertThat(owner).as(e.getKey()).matches("(PAR-[A-Z]+-\\d+|np:.+)");
-                if (owner.startsWith("PAR-")) {
-                    assertThat(Path.of("../../plans/parity/items", owner.split("-")[1], owner + ".md")).exists();
-                }
-                // PAR-DATA-26: the only member left without an item is the thatch bed, owned by its follow-up
-                assertThat(e.getKey() + " " + owner).isEqualTo("thatch_bed PAR-DECO-42");
-            }
+            // PAR-DECO-42: every member of every tab has an item
+            assertThat(unmapped.entrySet()).as(tab.getKey()).isEmpty();
         }
+        assertThat(list(categories.get("tfp:04_tfc_functional_blocks"))).contains("tfp:thatch_bed");
     }
 
     /** An item from the browser is built by CraftEngine, so a food needs the stamp processor to get its creation date. */

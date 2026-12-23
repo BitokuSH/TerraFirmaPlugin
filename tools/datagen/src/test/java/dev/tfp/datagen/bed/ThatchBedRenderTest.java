@@ -32,4 +32,21 @@ class ThatchBedRenderTest {
         assertThat(out.get(ThatchBedRender.RP + "textures/block/thatch_bed/head_top.png")).isNotEmpty();
         assertThat(out.get(ThatchBedRender.RP + "textures/block/thatch_bed/foot_side.png")).isNotEmpty();
     }
+
+    @Test
+    void writesTheBedItemWithTfcsIconAndName() {
+        String dir = System.getProperty("tfc.checkout", "/opt/tfc");
+        assumeTrue(Files.isDirectory(Path.of(dir)), "no TFC checkout");
+        TfcCheckout tfc = TfcCheckout.open(Path.of(dir), TfcCheckout.PINNED_COMMIT);
+        OutputTree out = new OutputTree();
+
+        ThatchBedRender.run(tfc, out);
+
+        String yaml = new String(out.get(ThatchBedRender.OUTPUT), StandardCharsets.UTF_8);
+        assertThat(yaml).contains("tfp:thatch_bed:", "tfp:item/thatch_bed", "item.tfp.thatch_bed", "max_stack_size: 32");
+        assertThat(new String(out.get(ThatchBedRender.RP + "models/item/thatch_bed.json"), StandardCharsets.UTF_8))
+            .contains("tfp:item/thatch_bed").doesNotContain("tfc:");
+        assertThat(out.get(ThatchBedRender.RP + "textures/item/thatch_bed.png")).isNotEmpty();
+        assertThat(new String(out.get(ThatchBedRender.LANG_RP + "en_us.json"), StandardCharsets.UTF_8)).contains("Thatch Bed");
+    }
 }

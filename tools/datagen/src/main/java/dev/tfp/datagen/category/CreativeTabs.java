@@ -55,7 +55,7 @@ public final class CreativeTabs {
         "09_tfc_spawn_eggs", "spawn_egg/caribou");
 
     /** Members whose coverage value names no open owner: the item that will add their CE item. */
-    static final Map<String, String> FOLLOW_UPS = Map.of("thatch_bed", "PAR-DECO-42");
+    static final Map<String, String> FOLLOW_UPS = Map.of();
 
     /** One category: TFC's tab name, the CE id of its icon, its CE (or vanilla) ids and the members we lack. */
     record Tab(String name, String icon, List<String> items, List<String> unmapped) {

@@ -26,11 +26,14 @@ import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Bed;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -45,12 +48,19 @@ import org.bukkit.event.player.PlayerBedEnterEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.BoundingBox;
 
 /**
- * PAR-DECO-34: the thatch bed. The server block is a vanilla white bed (only a real bed block can be slept in) marked by
+ * PAR-DECO-34 (and the bed item, PAR-DECO-42): the thatch bed. The server block is a vanilla white bed (only a real bed block can be slept in) marked by
  * {@link BedStore} and drawn over with TFC's model. Events run on the bed's region thread; the two halves are neighbours.
  */
 final class BedListener implements Listener {
+    /** PAR-DECO-42: TFC's {@code BedItem} of the thatch bed. */
+    static final String BED_ITEM = "tfp:thatch_bed";
+    /** What a bed placed from the item is made of ({@code ThatchBedBlock.setPlacedBy}). */
+    static final String DEFAULT_THATCH = "tfp:thatch";
+    static final String DEFAULT_HIDE = "tfp:large_raw_hide";
+
     private final ThatchBedRules.Config config;
     private final BedStore store;
     private final BedDisplays displays;
@@ -87,7 +97,7 @@ final class BedListener implements Listener {
     public void onUse(PlayerInteractEvent event) {
         Block clicked = event.getClickedBlock();
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || clicked == null || event.getHand() == null
-                || event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) {
+                || event.useInteractedBlock() == Event.Result.DENY) {
             return;
         }
         Player player = event.getPlayer();
@@ -152,19 +162,74 @@ final class BedListener implements Listener {
         ItemStack top = held.clone();
         top.setAmount(1);
         BedStore.Bed record = new BedStore.Bed(thatchId(head), thatchId(base), codec.encode(top).bytes());
-        base.setBlockData(bedData(Bed.Part.FOOT, dir), false);
+        place(head, base, dir, record);
+        consumeOne(player, event.getHand(), held);
+    }
+
+    /**
+     * The thatch bed item, placed like vanilla's {@code BedItem}: the foot in the clicked spot (or against the clicked
+     * face), the head one further in the player's direction. After the other listeners, so a click that a device or a
+     * protection plugin took places nothing; a block with a use of its own takes the click unless the player sneaks.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    @SuppressWarnings("deprecation") // Material.isInteractable: the closest Bukkit answer to "the block has a use"
+    public void onPlaceItem(PlayerInteractEvent event) {
+        Block clicked = event.getClickedBlock();
+        ItemStack held = event.getItem();
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || clicked == null || event.getHand() == null
+                || StackCodec.isEmpty(held) || !items.idOf(held).map(BED_ITEM::equals).orElse(false)
+                || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) {
+            return;
+        }
+        Player player = event.getPlayer();
+        GameMode mode = player.getGameMode();
+        if (mode != GameMode.SURVIVAL && mode != GameMode.CREATIVE
+                || !player.isSneaking() && blocks.stateAt(clicked).isEmpty() && clicked.getType().isInteractable()) {
+            return;
+        }
+        event.setUseInteractedBlock(Event.Result.DENY);
+        event.setUseItemInHand(Event.Result.DENY);
+        Block foot = free(clicked) ? clicked : clicked.getRelative(event.getBlockFace());
+        BlockFace dir = face(facing(player.getLocation().getYaw()));
+        Block head = foot.getRelative(dir);
+        if (!free(foot) || !free(head) || obstructed(foot) || obstructed(head)) {
+            return;
+        }
+        byte[] top = items.create(DEFAULT_HIDE, 1).map(hideStack -> codec.encode(hideStack).bytes()).orElse(new byte[0]);
+        place(head, foot, dir, new BedStore.Bed(DEFAULT_THATCH, DEFAULT_THATCH, top));
+        head.getWorld().playSound(head.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_GRASS_PLACE, 1f, 0.8f);
+        consumeOne(player, event.getHand(), held);
+    }
+
+    private boolean free(Block block) {
+        return block.isReplaceable() && blocks.stateAt(block).isEmpty();
+    }
+
+    /** Vanilla's placement check: no living entity inside the bed's 9/16 high box. */
+    private static boolean obstructed(Block block) {
+        BoundingBox box = new BoundingBox(block.getX(), block.getY(), block.getZ(),
+            block.getX() + 1, block.getY() + 9 / 16.0, block.getZ() + 1);
+        return !block.getWorld().getNearbyEntities(box, e -> e instanceof LivingEntity
+            && !(e instanceof Player p && p.getGameMode() == GameMode.SPECTATOR) && e.getBoundingBox().overlaps(box)).isEmpty();
+    }
+
+    private void place(Block head, Block foot, BlockFace dir, BedStore.Bed record) {
+        foot.setBlockData(bedData(Bed.Part.FOOT, dir), false);
         head.setBlockData(bedData(Bed.Part.HEAD, dir), false);
         store.put(head, record);
-        displays.show(head, base, dir);
-        if (mode != GameMode.CREATIVE) {
+        displays.show(head, foot, dir);
+    }
+
+    private static void consumeOne(Player player, EquipmentSlot hand, ItemStack held) {
+        if (player.getGameMode() != GameMode.CREATIVE) {
             held.setAmount(held.getAmount() - 1);
-            player.getInventory().setItem(event.getHand(), held.getAmount() <= 0 ? null : held);
+            player.getInventory().setItem(hand, held.getAmount() <= 0 ? null : held);
         }
-        player.swingHand(event.getHand());
+        player.swingHand(hand);
     }
 
     private String thatchId(Block block) {
-        return blocks.stateAt(block).map(BlockStateRef::id).orElse("tfp:thatch");
+        return blocks.stateAt(block).map(BlockStateRef::id).orElse(DEFAULT_THATCH);
     }
 
     private static Bed bedData(Bed.Part part, BlockFace facing) {

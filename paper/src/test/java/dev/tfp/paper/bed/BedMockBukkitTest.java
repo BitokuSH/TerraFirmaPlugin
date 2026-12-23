@@ -89,6 +89,9 @@ class BedMockBukkitTest extends MockServerTest {
 
     final MemoryChunks chunks = new MemoryChunks();
     final List<String> messages = new ArrayList<>();
+    final TableCodec codec = new TableCodec();
+    final ItemStack bedItem = new ItemStack(Material.PAPER, 2);
+    FakeCustomItems items;
     BedListener listener;
     World world;
     PlayerMock player;
@@ -97,10 +100,12 @@ class BedMockBukkitTest extends MockServerTest {
     @BeforeEach
     void build() {
         world = server.addSimpleWorld("bed");
-        FakeCustomItems items = new FakeCustomItems();
+        items = new FakeCustomItems()
+            .define(BedListener.BED_ITEM, n -> bedItem.clone())
+            .define(BedListener.DEFAULT_HIDE, n -> new ItemStack(Material.LEATHER, n));
         listener = new BedListener(ThatchBedRules.Config.DEFAULTS, new BedStore(chunks), new BedDisplays(items), items,
             new FakeCustomBlocks(), b -> b.getType() == Material.HAY_BLOCK, s -> s.getType() == Material.LEATHER,
-            new TableCodec(), (p, key) -> messages.add(key));
+            codec, (p, key) -> messages.add(key));
         player = server.addPlayer();
         player.setGameMode(GameMode.SURVIVAL);
         base = world.getBlockAt(3, 70, 3);
@@ -190,6 +195,54 @@ class BedMockBukkitTest extends MockServerTest {
 
         Files.writeString(file, "enable-sleeping: true\n");
         assertThat(BedSettings.load(file)).isEqualTo(new ThatchBedRules.Config(true, true, true));
+    }
+
+    /** A stack the fake knows as the bed item (it remembers stacks by identity, the inventory copies them). */
+    private PlayerInteractEvent place(Block block, BlockFace face) {
+        ItemStack held = items.create(BedListener.BED_ITEM, 2).orElseThrow();
+        PlayerInteractEvent e = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, held, block, face,
+            EquipmentSlot.HAND);
+        listener.onUse(e);
+        listener.onPlaceItem(e);
+        return e;
+    }
+
+    @Test
+    void theBedItemPlacesATrackedThatchBedInThePlayersDirection() {
+        base.getRelative(BlockFace.SOUTH).setType(Material.AIR);
+
+        place(base, BlockFace.UP);
+
+        Block foot = base.getRelative(BlockFace.UP);
+        Block head = foot.getRelative(BlockFace.SOUTH);
+        assertThat(((Bed) foot.getBlockData()).getPart()).isEqualTo(Bed.Part.FOOT);
+        assertThat(((Bed) head.getBlockData()).getPart()).isEqualTo(Bed.Part.HEAD);
+        assertThat(listener.headOf(foot)).contains(head);
+        BedStore.Bed record = new BedStore(chunks).get(head).orElseThrow();
+        assertThat(record.headThatch()).isEqualTo("tfp:thatch");
+        assertThat(record.footThatch()).isEqualTo("tfp:thatch");
+        assertThat(codec.table).extracting(ItemStack::getType).containsExactly(Material.LEATHER);
+        assertThat(player.getInventory().getItemInMainHand().getAmount()).isEqualTo(1);
+    }
+
+    @Test
+    void theBedItemNeedsTwoFreeBlocksAndAPlayerWhoMayBuild() {
+        Block foot = base.getRelative(BlockFace.UP);
+        foot.getRelative(BlockFace.SOUTH).setType(Material.STONE);
+        place(base, BlockFace.UP);
+        assertThat(foot.getType()).isEqualTo(Material.AIR);
+
+        foot.getRelative(BlockFace.SOUTH).setType(Material.AIR);
+        player.setGameMode(GameMode.ADVENTURE);
+        place(base, BlockFace.UP);
+        player.setGameMode(GameMode.SPECTATOR);
+        place(base, BlockFace.UP);
+        assertThat(foot.getType()).isEqualTo(Material.AIR);
+        assertThat(chunks.data).isEmpty();
+
+        player.setGameMode(GameMode.CREATIVE);
+        place(base, BlockFace.UP);
+        assertThat(foot.getType()).isEqualTo(Material.WHITE_BED);
     }
 
     @Test
