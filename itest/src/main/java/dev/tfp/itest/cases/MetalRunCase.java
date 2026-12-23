@@ -20,9 +20,11 @@ import dev.tfp.core.anvil.AnvilSlots;
 import dev.tfp.core.anvil.AnvilState;
 import dev.tfp.core.anvil.AnvilTiers;
 import dev.tfp.core.anvil.ForgingProgress;
+import dev.tfp.core.blastfurnace.BlastFurnaceData;
 import dev.tfp.core.calendar.TimeCommand;
 import dev.tfp.core.casting.CastingRecipe;
 import dev.tfp.core.casting.CastingRules;
+import dev.tfp.core.charcoalforge.BellowsRules;
 import dev.tfp.core.crucible.CrucibleData;
 import dev.tfp.core.crucible.CrucibleRules;
 import dev.tfp.core.device.DeviceRecord;
@@ -45,6 +47,9 @@ import dev.tfp.paper.anvil.plan.ForgingPdc;
 import dev.tfp.paper.anvil.plan.PlanBook;
 import dev.tfp.paper.anvil.weld.WeldBook;
 import dev.tfp.paper.anvil.weld.Welder;
+import dev.tfp.paper.bellows.BellowsConsumers;
+import dev.tfp.paper.blastfurnace.BlastFurnaceDevice;
+import dev.tfp.paper.blastfurnace.PaperBlastFurnaceProbe;
 import dev.tfp.paper.bloomery.BloomDevice;
 import dev.tfp.paper.bloomery.BloomeryDevice;
 import dev.tfp.paper.crucible.CrucibleDevice;
@@ -84,8 +89,8 @@ import org.bukkit.inventory.ItemStack;
 /**
  * {@code metal.run_rules} (M4; PAR-REL-05 extends it to the full metal run). First the ported pure metal rules, compared
  * with the values the core golden tests pin; then the metal chain of TFC's progression on real CraftEngine blocks: a
- * {@code tfp:crucible}, a {@code tfp:bloomery} chimney and a {@code tfp:metal/anvil/red_steel}, driven through the device
- * records (the self-test server has no player to click).
+ * {@code tfp:crucible}, a {@code tfp:bloomery} chimney, a {@code tfp:blast_furnace} (PAR-REL-13) and a
+ * {@code tfp:metal/anvil/red_steel}, driven through the device records (the self-test server has no player to click).
  *
  * <p>Rules, each against its golden source in {@code core/src/test/resources}:
  * <ul>
@@ -106,6 +111,9 @@ import org.bukkit.inventory.ItemStack;
  *   <li><b>wrought iron</b>: four cast iron ingots and eight charcoal dropped into a lit three-high bloomery become a bloom
  *       after the 14400 tick burn; its raw iron bloom is forged on the anvil to a refined bloom, and that to a wrought iron
  *       ingot;</li>
+ *   <li><b>pig iron</b>: a one-level reinforced fire brick chimney stands on a blast furnace over the crucible, with a
+ *       wrought iron tuyere; four cast iron ingots, four flux and charcoal dropped into it are taken in, the furnace is lit and
+ *       blown, and 400 mB of pig iron drip into the crucible; two pig iron ingots are cast;</li>
  *   <li><b>steel</b>: a pig iron ingot is forged to high carbon steel, that to steel;</li>
  *   <li><b>black steel</b>: that steel ingot with four more, two nickel and two black bronze melt to weak steel (5/2/2);
  *       a cast weak steel ingot is welded with pig iron (flux on the anvil) to high carbon black steel, forged to black
@@ -119,10 +127,9 @@ import org.bukkit.inventory.ItemStack;
  * fewest steps that meet its rules and target (a search over TFC's step offsets). Substitutes, as the self-test needs no
  * player: the crucible is heated at {@value #CRUCIBLE_HEAT} C the way a heat source below hands it runs
  * ({@link CrucibleDevice#heat}, a charcoal forge with bellows in TFC); items for the anvil get their working heat written
- * directly (the forge's heating is {@code forge.continuous}); the crucible is emptied between two alloys; the side metals
- * (tin, nickel, black bronze, brass, rose gold, bismuth bronze, sterling silver), the cast iron and the pig iron are stock
- * ingots. The pig iron should come from a blast furnace, whose chimney needs {@code tfp:reinforced_fire_bricks}
- * (PAR-DECO-16, open): that step is PAR-REL-13.
+ * directly (the forge's heating is {@code forge.continuous}); the crucible is emptied between two alloys; the blast furnace's
+ * air is what a {@code tfp:bellows} push hands its consumer ({@link BellowsConsumers}); the side metals (tin, nickel, black
+ * bronze, brass, rose gold, bismuth bronze, sterling silver) and the cast iron are stock ingots.
  *
  * <p>Any difference fails the case with an {@link AssertionError}; nothing is skipped.
  */
@@ -140,17 +147,21 @@ public final class MetalRunCase implements SelfTestCase {
     static final String CHARCOAL = "minecraft:charcoal";
     static final String RAW_BLOOM = "tfp:raw_iron_bloom";
     static final int BURN_TICKS = 14_400;
+    static final String BRICKS = "tfp:reinforced_fire_bricks";
+    static final String TUYERE = "tfp:metal/tuyere/wrought_iron";
+    /** Ticks between two pumpings of the blast furnace (less than the air it stores). */
+    static final int BLAST_STEP = 150;
     private static final Duration STEP = Duration.ofSeconds(20);
 
     @Override
     public String name() {
         return "metal.run_rules: the core metal golden values, then copper -> bronze -> bloomery wrought iron -> steel -> black "
-            + "steel -> red and blue steel on a real crucible, bloomery and anvil (M4, PAR-REL-05)";
+            + "steel -> red and blue steel on a real crucible, bloomery, blast furnace and anvil (M4, PAR-REL-05, PAR-REL-13)";
     }
 
     @Override
     public Duration timeout() {
-        return CraftEngineBlockRoundTripCase.REBUILD.plusSeconds(120 + 20 * STEP.toSeconds());
+        return CraftEngineBlockRoundTripCase.REBUILD.plusSeconds(120 + 30 * STEP.toSeconds());
     }
 
     @Override
@@ -163,7 +174,8 @@ public final class MetalRunCase implements SelfTestCase {
         if (services == null) {
             throw new Skip("the feature modules are not enabled");
         }
-        for (Class<?> c : List.of(DeviceService.class, BloomeryDevice.class, BloomDevice.class, Recipes.class, AlloyRecipes.class,
+        for (Class<?> c : List.of(DeviceService.class, BloomeryDevice.class, BloomDevice.class, BlastFurnaceDevice.class,
+                BellowsConsumers.class, Recipes.class, AlloyRecipes.class,
                 MoldItems.class, Tags.class, ItemHeatHooks.class, ItemHeatDefinitionsCache.class)) {
             if (services.get(c).isEmpty()) {
                 throw new Skip(c.getSimpleName() + " is not provided (its module is not enabled)");
@@ -277,6 +289,8 @@ public final class MetalRunCase implements SelfTestCase {
         private final ItemHeatDefinitionsCache definitions;
         private final BloomeryDevice bloomery;
         private final BloomDevice bloom;
+        private final BlastFurnaceDevice blast;
+        private final BellowsConsumers bellows;
         private final World world;
         private final int cx;
         private final int cz;
@@ -317,6 +331,8 @@ public final class MetalRunCase implements SelfTestCase {
             this.definitions = services.require(ItemHeatDefinitionsCache.class);
             this.bloomery = services.require(BloomeryDevice.class);
             this.bloom = services.require(BloomDevice.class);
+            this.blast = services.require(BlastFurnaceDevice.class);
+            this.bellows = services.require(BellowsConsumers.class);
             this.world = Bukkit.getWorlds().getFirst();
             Location spawn = world.getSpawnLocation();
             this.cx = (spawn.getBlockX() >> 4) + CHUNK_OFFSET;
@@ -326,7 +342,8 @@ public final class MetalRunCase implements SelfTestCase {
         }
 
         String run() throws Exception {
-            for (String id : List.of(CrucibleDevice.ID, ANVIL, BloomeryDevice.ID, BloomDevice.ID)) {
+            for (String id : List.of(CrucibleDevice.ID, ANVIL, BloomeryDevice.ID, BloomDevice.ID,
+                    BlastFurnaceDevice.ID, BRICKS)) {
                 check(blocks.exists(id), id + " is not a loaded CraftEngine block");
             }
             OnThread.await(world.getChunkAtAsync(cx, cz), STEP, "loading chunk " + cx + "," + cz);
@@ -347,7 +364,8 @@ public final class MetalRunCase implements SelfTestCase {
                 ItemStack wrought = forge(refined, ingot("wrought_iron"));
                 check(wrought.getAmount() == 1, "the wrought iron forging gave " + wrought.getAmount() + " ingots");
 
-                ItemStack highCarbon = forge(stock(ingot("pig_iron")), ingot("high_carbon_steel"));
+                List<ItemStack> pigIron = blastFurnace();
+                ItemStack highCarbon = forge(pigIron.get(0), ingot("high_carbon_steel"));
                 ItemStack steel = forge(highCarbon, ingot("steel"));
 
                 List<ItemStack> weakIn = new ArrayList<>(List.of(steel));
@@ -355,7 +373,7 @@ public final class MetalRunCase implements SelfTestCase {
                 weakIn.addAll(repeat(ingot("nickel"), 2));
                 weakIn.addAll(repeat(ingot("black_bronze"), 2));
                 ItemStack weak = melt("weak steel", weakIn, "tfp:metal/weak_steel", 900, "weak_steel");
-                ItemStack blackHigh = weld(weak, stock(ingot("pig_iron")), ingot("high_carbon_black_steel"));
+                ItemStack blackHigh = weld(weak, pigIron.get(1), ingot("high_carbon_black_steel"));
                 ItemStack black = forge(blackHigh, ingot("black_steel"));
 
                 for (String colour : List.of("red", "blue")) {
@@ -466,13 +484,7 @@ public final class MetalRunCase implements SelfTestCase {
          * casts it: returns the {@code tfp:metal/ingot/<metal>}.
          */
         private ItemStack melt(String what, List<ItemStack> inputs, String fluid, int amount, String metal) throws Exception {
-            region(() -> edit(crucible, crucibleKind, r -> {
-                DeviceRecord<CrucibleData> out = r.withState(r.state().withAlloy(FluidAlloy.empty()));
-                for (int slot = 0; slot < CrucibleDevice.SLOTS; slot++) {
-                    out = out.withSlot(slot, stacks.encode(ItemStack.empty()));
-                }
-                return out;
-            }));
+            emptyCrucible();
             ArrayDeque<ItemStack> queue = new ArrayDeque<>(inputs);
             int rounds = 0;
             while (true) {
@@ -505,6 +517,27 @@ public final class MetalRunCase implements SelfTestCase {
             check(melted.state().degrees() >= MoldItems.meltTemperature(fluid),
                 what + ": the crucible is at " + melted.state().degrees() + " C, below the melt of " + fluid);
 
+            ItemStack one = castIngot(what, fluid, amount, metal);
+            log.add(what + ": " + inputs.size() + " items -> " + amount + " mB " + result + " (" + rounds + " heat runs) -> "
+                + ingot(metal));
+            return one;
+        }
+
+        private void emptyCrucible() throws Exception {
+            region(() -> edit(crucible, crucibleKind, r -> {
+                DeviceRecord<CrucibleData> out = r.withState(r.state().withAlloy(FluidAlloy.empty()));
+                for (int slot = 0; slot < CrucibleDevice.SLOTS; slot++) {
+                    out = out.withSlot(slot, stacks.encode(ItemStack.empty()));
+                }
+                return out;
+            }));
+        }
+
+        /**
+         * Pours 100 mB of the crucible's {@code amount} mB of {@code fluid} into a fired ingot mold in the output slot, cools
+         * the mold and casts it: returns the {@code tfp:metal/ingot/<metal>}.
+         */
+        private ItemStack castIngot(String what, String fluid, int amount, String metal) throws Exception {
             ItemStack empty = stock(MOLD);
             region(() -> edit(crucible, crucibleKind, r -> r.withSlot(CrucibleDevice.SLOT_OUTPUT, stacks.encode(empty))));
             heatCrucible(200);
@@ -531,8 +564,7 @@ public final class MetalRunCase implements SelfTestCase {
             String want = ingot(metal);
             check(items.idOf(ingot).filter(want::equals).isPresent(), what + ": the mold cast " + items.idOf(ingot) + ", expected "
                 + want);
-            log.add(what + ": " + inputs.size() + " items -> " + amount + " mB " + result + " (" + rounds + " heat runs), mold "
-                + Math.round(hot) + " C cooled in " + cooled + " skips -> " + want);
+            log.add(what + " mold " + Math.round(hot) + " C cooled in " + cooled + " skips");
             ItemStack one = ingot.clone();
             one.setAmount(1);
             return one;
@@ -596,6 +628,104 @@ public final class MetalRunCase implements SelfTestCase {
             one.setAmount(1);
             log.add("bloomery: 4 cast iron + 8 charcoal, +" + skipped + " ticks -> " + RAW_BLOOM);
             return one;
+        }
+
+        // ---- blast furnace ----------------------------------------------------------------------------------------
+
+        /**
+         * A blast furnace on the crucible with a one-level reinforced fire brick chimney and a tuyere: four cast iron ingots,
+         * four flux and charcoal thrown in, lit and blown until 400 mB of pig iron dripped into the crucible; two ingots.
+         */
+        private List<ItemStack> blastFurnace() throws Exception {
+            emptyCrucible();
+            Block furnace = crucible.getRelative(0, 1, 0);
+            ItemStack iron = items.create(ingot("cast_iron"), 4)
+                .orElseThrow(() -> new AssertionError(ingot("cast_iron") + " is not a CraftEngine item"));
+            ItemStack flux = items.create(FLUX, 4).orElseThrow(() -> new AssertionError(FLUX + " is not a CraftEngine item"));
+            ItemStack coal = items.create(CHARCOAL, 4).orElse(new ItemStack(Material.CHARCOAL, 4));
+            ItemStack tuyere = stock(TUYERE);
+            DeviceKind<BlastFurnaceData> blastKind = blast.kind();
+            BellowsConsumers.Consumer air = bellows.find(BlastFurnaceDevice.ID)
+                .orElseThrow(() -> new AssertionError("bellows do not feed " + BlastFurnaceDevice.ID));
+            region(() -> {
+                check(blocks.place(furnace, BlastFurnaceDevice.state(false), false), "place(blast furnace) returned false");
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx != 0 || dz != 0) {
+                            Block wall = furnace.getRelative(dx, 1, dz);
+                            check(blocks.place(wall, BlockStateRef.of(BRICKS), false), "place(" + BRICKS + ") returned false");
+                            check(tags.is(wall, PaperBlastFurnaceProbe.INSULATION),
+                                BRICKS + " is not in #" + PaperBlastFurnaceProbe.INSULATION);
+                        }
+                    }
+                }
+                devices.neighbourChanged(furnace);
+                check(!air.canAcceptAir(furnace), "the blast furnace takes air without a tuyere");
+                check(blastKind.filter().canInsert(BlastFurnaceDevice.TUYERE, tuyere), "the blast furnace refuses " + TUYERE);
+                edit(furnace, blastKind, r -> r.withSlot(BlastFurnaceDevice.TUYERE, stacks.encode(tuyere)));
+                check(air.canAcceptAir(furnace), "the blast furnace takes no air with a tuyere");
+                for (ItemStack thrown : List.of(iron, flux, coal)) {
+                    world.dropItem(furnace.getLocation().add(0.5, 1.5, 0.5), thrown);
+                }
+                return null;
+            });
+            pollRegion(() -> {
+                devices.neighbourChanged(furnace);
+                var r = edit(furnace, blastKind, rec -> rec);
+                return blast.group(r, BlastFurnaceDevice.INPUT).size() == 4 && blast.group(r, BlastFurnaceDevice.CATALYST).size() == 4
+                    && blast.group(r, BlastFurnaceDevice.FUEL).size() == 4;
+            }, "the blast furnace took 4 cast iron, 4 flux and 4 charcoal");
+            check(region(() -> blast.lightAt(devices, furnace)), "the blast furnace did not light");
+
+            int rounds = 0;
+            float hottest = 0f;
+            DeviceRecord<CrucibleData> below;
+            do {
+                check(++rounds <= 30, "the blast furnace gave no 400 mB of pig iron after " + (rounds - 1) + " pumpings: "
+                    + region(() -> {
+                        var f = edit(furnace, blastKind, r -> r);
+                        return f.state() + ", " + blast.group(f, BlastFurnaceDevice.INPUT).size() + " inputs, "
+                            + blast.group(f, BlastFurnaceDevice.FUEL).size() + " fuel";
+                    }) + ", crucible "
+                    + region(() -> edit(crucible, crucibleKind, r -> r)).state().alloy().contents());
+                region(() -> {
+                    for (int i = 0; i * BellowsRules.BELLOWS_AIR < 600; i++) {
+                        air.intakeAir(furnace, BellowsRules.BELLOWS_AIR);
+                    }
+                    return null;
+                });
+                skip(BLAST_STEP);
+                region(() -> {
+                    // stoke: throw in what burnt, as a player would
+                    int burnt = 4 - blast.group(edit(furnace, blastKind, r -> r), BlastFurnaceDevice.FUEL).size();
+                    for (int i = 0; i < burnt; i++) {
+                        world.dropItem(furnace.getLocation().add(0.5, 1.5, 0.5),
+                            items.create(CHARCOAL, 1).orElse(new ItemStack(Material.CHARCOAL)));
+                    }
+                    devices.neighbourChanged(furnace);
+                    return null;
+                });
+                hottest = Math.max(hottest, region(() -> edit(furnace, blastKind, r -> r)).state().state().temperature());
+                below = region(() -> edit(crucible, crucibleKind, r -> r));
+            } while (below.state().alloy().amount() < 400);
+
+            FluidAlloy alloy = below.state().alloy();
+            check(alloy.amount() == 400, "pig iron: the crucible holds " + alloy.amount() + " mB, expected 400");
+            String result = alloy.result(alloys.get());
+            check(result.equals("tfp:metal/pig_iron"), "the crucible holds " + alloy.contents() + ", expected pig iron");
+            log.add("blast furnace: 4 cast iron + 4 flux -> 400 mB " + result + " in the crucible (" + rounds
+                + " pumpings, " + Math.round(hottest) + " C)");
+            region(() -> {
+                blocks.remove(furnace);
+                furnace.setType(Material.AIR, false);
+                return null;
+            });
+            List<ItemStack> out = new ArrayList<>(2);
+            for (int i = 0; i < 2; i++) {
+                heatCrucible(200);
+                out.add(castIngot("pig iron", "tfp:metal/pig_iron", 400 - 100 * i, "pig_iron"));
+            }
+            return out;
         }
 
         // ---- anvil: forge and weld ------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 id: PAR-REL-13
 title: "Metal run self-test: pig iron from a real blast furnace"
 area: REL
-status: open
+status: done
 wave: 54
 deps: [PAR-REL-05, PAR-DECO-16, PAR-METAL-15]
 size: S
@@ -18,6 +18,7 @@ in_game_steps: []
 plan:
   - "PAR-REL-05's metal.run_rules case uses stock pig iron ingots: the tfp:blast_furnace chimney needs #tfc:blast_furnace_insulation (tfp:reinforced_fire_bricks), which PAR-DECO-16 (open) adds."
   - "Once it exists: in MetalRunCase build a one-level reinforced fire brick chimney on the tfp:blast_furnace, a tuyere in its slot, a crucible below; drop cast iron (melted from the bloomery's cast iron ingots or stock) and flux, light it, pass time with air from tfp:bellows or the calendar, drip pig iron into the crucible, cast a pig iron ingot and feed it to the existing steel and black steel steps in place of the stock ingots."
+  - "Done: MetalRunCase makes both pig iron ingots in a real blast furnace; metal.run_rules PASSED on Paper and Folia 1.21.11 (second start of each run dir). Other cases still fail (ce.pack_issues, forge.continuous, kiln.fire, worldgen.cave, worldgen.terrain_generates on Folia, husbandry.load_200)."
 tests:
   - "itest"
 done_criteria:
@@ -25,7 +26,5 @@ done_criteria:
 ---
 
 # PAR-REL-13: Metal run self-test: pig iron from a real blast furnace
-
-> Claimed: agent session_011osUp7HQecRq5FGnD5Lu9X, 2026-12-23
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
