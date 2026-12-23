@@ -2,7 +2,7 @@
 id: PAR-SURV-16
 title: "Food items and food tooltip in-game verification: the checks PAR-SURV-01 and PAR-SURV-02 closed without (sampled gives, TFC tooltip lines)"
 area: SURV
-status: open
+status: done
 wave: 17
 deps: [PAR-SURV-01, PAR-SURV-02, PAR-INFRA-05]
 size: S
@@ -24,6 +24,7 @@ in_game_steps:
   - "tfp time add 30d; hover the plain beef: Rotten in red and no nutrition block"
   - "hover tfp:jar/plum_jam: grey italic Sealed line"
 plan:
+  - "Done 2026-12-23: in-game check passed with notes, docs/verification/PAR-SURV-16/verdict.md."
   - "Pending in-game check (container cannot run client), retried 2026-12-22 on HEAD 3 commits past 7bc608f: datagen linked, jar built, Paper 1.21.11 + TFC world started and the headless client joined (the earlier VolcanoBlocks chunk crash no longer shows), but the shared 16 GB container (other agents at 12 to 14 GB) ran the server out of heap at -Xmx1400M and the OOM killer ended the 3 GB retry before Done; no screenshots. Needs a quiet machine (about 5 GB free) and /opt/jdk/25 (server.sh and mcclient.py hardcode it; here only /opt/jdk exists)."
   - "Pending in-game check (container cannot run client): headless probe 2026-11-25 reached the server login but the bot never joined (server log: TFC worldgen refused chunk, ArrayIndexOutOfBoundsException at VolcanoBlocks.rockBlockId:59, outside this area). Re-run the in_game_steps once chunk generation is fixed."
   - "PAR-SURV-01 (food items) and PAR-SURV-02 (food tooltip) were set done with the in-game step marked 'the workflow's screenshot step'; no evidence exists (PAR-INFRA-05's verdict even notes ce item give not stamping food while PAR-SURV-01 was open). Run the steps on Paper 1.21.11 with the headless client (docs/testing/headless.md), compare every line with TFC (FoodCapability.addTooltipInfo order: expiry, traits, nutrition with TFC's colours) and write verdict.md under docs/verification/PAR-SURV-16/ (copy the crops for the old ids into their folders so the items' paths resolve)."

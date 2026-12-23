@@ -271,6 +271,19 @@ public class FireboxCrucibleCase implements SelfTestCase {
         check(OnThread.poll(STEP, () -> comparatorPower(site) == expected), "the comparator gives " + comparatorPower(site)
             + ", the firebox signal is " + expected);
         log.add("comparator " + expected);
+        // the other order: a crucible put onto the firebox while it already burns is supplied too
+        site.on(() -> {
+            site.set(above, Material.AIR.createBlockData());
+            return null;
+        });
+        Thread.sleep(2_000);
+        site.on(() -> {
+            site.set(above, CrucibleDevice.ID);
+            return null;
+        });
+        check(OnThread.poll(STEP, () -> degrees(site, above) >= 40f), "a crucible put onto the burning firebox stayed at "
+            + degrees(site, above) + " C");
+        log.add("placed onto the burning firebox: " + degrees(site, above) + " C");
         return String.join("; ", log);
     }
 

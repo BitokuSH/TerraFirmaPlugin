@@ -2,7 +2,7 @@
 id: PAR-SURV-11
 title: "Item size in-game check: anvil refused by a chest, two anvils overburden, size tooltip"
 area: SURV
-status: open
+status: blocked
 wave: 29
 deps: [PAR-METAL-03]
 size: S
@@ -22,6 +22,7 @@ in_game_steps:
   - "place a chest, open it, try to put the anvil in by click, shift-click and number key: it stays in the player inventory (screenshot of the open chest); a copper ingot goes in"
   - "switch to creative with both anvils: walking works at once; back to survival: overburdened again"
 plan:
+  - "BLOCKED 2026-12-23: chest and tooltip pass, two anvils do not overburden because CE block items lack TFC stack sizes (PAR-SURV-18, not finished); docs/verification/PAR-SURV-06/verdict.md."
   - "Pending in-game check (container cannot run client), retried 2026-12-22 on HEAD 3 commits past 7bc608f: datagen linked, jar built, Paper 1.21.11 + TFC world started and the headless client joined (the earlier VolcanoBlocks chunk crash no longer shows), but the shared 16 GB container (other agents at 12 to 14 GB) ran the server out of heap at -Xmx1400M and the OOM killer ended the 3 GB retry before Done; no screenshots. Needs a quiet machine (about 5 GB free) and /opt/jdk/25 (server.sh and mcclient.py hardcode it; here only /opt/jdk exists)."
   - "Pending in-game check (container cannot run client): headless probe 2026-11-25 reached the server login but the bot never joined (server log: TFC worldgen refused chunk, ArrayIndexOutOfBoundsException at VolcanoBlocks.rockBlockId:59, outside this area). Re-run the in_game_steps once chunk generation is fixed."
   - "Deferred from PAR-SURV-06 (PROTOCOL §6.5): the runtime and its MockBukkit tests are done there (paper/itemsize, core/item); the anvil items (tfp:metal/anvil/*) come with PAR-METAL-03, so the in-game steps cannot run before it."
