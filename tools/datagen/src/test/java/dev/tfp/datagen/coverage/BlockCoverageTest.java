@@ -66,18 +66,17 @@ class BlockCoverageTest {
         JsonObject counts = report.getAsJsonObject("counts");
         assertThat(counts.get("unowned").getAsInt()).isZero();
         assertThat(counts.get("generated").getAsInt() + counts.get("family").getAsInt() + counts.get("owned").getAsInt()
-            + counts.get("not_parity").getAsInt()).isEqualTo(ids.size());
+            + counts.get("not_parity").getAsInt() + counts.get("vanilla").getAsInt()).isEqualTo(ids.size());
         JsonObject blocks = report.getAsJsonObject("blocks");
         assertThat(blocks.size()).isEqualTo(ids.size());
         assertThat(blocks.get("tfc:quern").getAsString()).startsWith("ce:configuration/");
         assertThat(blocks.get("tfc:firepit").getAsString()).isEqualTo("ce:configuration/devices/firepit.yml");
         assertThat(blocks.get("tfc:grill").getAsString()).isEqualTo("ce:configuration/devices/grill.yml"); // PAR-HEAT-24
-        // PAR-DECO-01/02: the wood stairs, slabs, fences, log fences, fence gates, doors, trapdoors, buttons and pressure plates
-        // are CE blocks; the other wood kinds stay family data.
+        // PAR-DECO-01/02 (wood shapes), PAR-DECO-25 (signs) and PAR-DECO-17 (workbenches): wood kinds as CE blocks.
         assertThat(blocks.get("tfc:wood/planks/oak_stairs").getAsString()).isEqualTo("ce:configuration/woodfamily/oak.yml");
         assertThat(blocks.get("tfc:wood/fence_gate/oak").getAsString()).isEqualTo("ce:configuration/woodfamily/oak.yml");
-        assertThat(blocks.get("tfc:wood/sign/oak").getAsString()).isEqualTo("family:families/wood.yml");
-        assertThat(blocks.get("tfc:wood/workbench/oak").getAsString()).isEqualTo("PAR-DECO-17");
+        assertThat(blocks.get("tfc:wood/sign/oak").getAsString()).isEqualTo("ce:configuration/sign/oak.yml");
+        assertThat(blocks.get("tfc:wood/workbench/oak").getAsString()).isEqualTo("ce:configuration/workbench/workbench.yml");
         assertThat(blocks.get("tfc:fluid/river_water").getAsString()).isEqualTo("np:NP-FLUID-01");
         assertThat(blocks.get("tfc:fluid/spring_water").getAsString()).isEqualTo("np:NP-FLUID-01");
         assertThat(report.get("comment").getAsString()).contains("ownership, not parity");
@@ -88,11 +87,14 @@ class BlockCoverageTest {
     void generatedIdsAreNeverShadowedByARule() {
         Map<String, String> loaded = BlockCoverage.blockKeys(full.tree(), BlockCoverage.CONFIG);
         for (BlockCoverage.Coverage c : rows) {
-            boolean isLoaded = loaded.containsKey("tfp:" + c.id());
+            boolean isLoaded = loaded.containsKey("tfp:" + BlockCoverage.ceId(c.id()));
             assertThat(c.kind() == BlockCoverage.Kind.GENERATED).as(c.id()).isEqualTo(isLoaded);
         }
         assertThat(rows.stream().filter(c -> c.kind() == BlockCoverage.Kind.GENERATED)).hasSizeGreaterThan(1300);
-        assertThat(rows.stream().filter(c -> c.kind() == BlockCoverage.Kind.FAMILY)).hasSizeGreaterThan(1500); // PAR-DECO-01 moved 80 wood blocks to CE blocks
+        // nearly every family entry is a loaded CE block now; only the potted fruit tree saplings are still family data
+        assertThat(rows.stream().filter(c -> c.kind() == BlockCoverage.Kind.FAMILY).map(BlockCoverage.Coverage::id))
+            .containsExactlyInAnyOrder(Stream.of("cherry", "green_apple", "lemon", "olive", "orange", "peach", "plum", "red_apple")
+                .map(t -> "plant/potted/" + t + "_sapling").toArray(String[]::new));
     }
 
     /** Every owner names an existing, not-done parity item while it still owns ids, and no rule is stale. */

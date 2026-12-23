@@ -71,19 +71,46 @@ public final class BlockCoverage {
     }
 
     /**
+     * The CE id path of a TFC block we generate under another one: the spreading-crop fruit is {@code fruit/<name>}
+     * (PAR-FARM-23), the stationary berry bushes are {@code berry_bush/<name>} (PAR-FARM-06), the spreading bushes, canes
+     * and cranberries {@code spreading_bush/<name>} (PAR-FARM-07).
+     */
+    static String ceId(String id) {
+        if (id.matches("(rotten_)?(melon|pumpkin)")) {
+            return "fruit/" + id;
+        }
+        if (id.equals("plant/dead_berry_bush")) {
+            return "berry_bush/dead";
+        }
+        if (id.equals("plant/dead_cane")) {
+            return "spreading_bush/dead_cane";
+        }
+        Matcher stationary = STATIONARY_BUSH.matcher(id);
+        if (stationary.matches()) {
+            return "berry_bush/" + stationary.group(1);
+        }
+        Matcher spreading = SPREADING_BUSH.matcher(id);
+        if (spreading.matches()) {
+            return "spreading_bush/" + spreading.group(1) + (spreading.group(2) == null ? "" : "_cane");
+        }
+        return id;
+    }
+
+    private static final Pattern STATIONARY_BUSH =
+        Pattern.compile("plant/(snowberry|bunchberry|gooseberry|cloudberry|strawberry|wintergreen_berry)_bush");
+    private static final Pattern SPREADING_BUSH =
+        Pattern.compile("plant/(blackberry|raspberry|blueberry|elderberry|cranberry)_bush(_cane)?");
+
+    /**
      * The parity items that own the TFC blocks no CE file defines yet, matched in order (checked against
      * plans/parity/items by BlockCoverageTest). Built from the item files' titles, plans and tfc_refs on 2026-11-14.
      */
     public static final List<Owner> OWNERS = List.of(
         // farming
         Owner.of("crop/.+|dead_crop/.+|wild_crop/.+", "PAR-FARM-03", "crop blocks, dead crops and wild crops"),
-        Owner.of("melon|pumpkin|rotten_melon|rotten_pumpkin", "PAR-FARM-05", "spreading-crop fruit blocks, rotten fruit"),
         Owner.of("farmland/.+", "PAR-FARM-01", "farmland per soil"),
         Owner.of("plant/(banana_plant|banana_sapling|dead_banana_plant)", "PAR-FARM-09", "banana plant and sapling"),
-        Owner.of("plant/((snowberry|bunchberry|gooseberry|cloudberry|strawberry|wintergreen_berry)_bush|dead_berry_bush)",
-            "PAR-FARM-06", "stationary berry bushes"),
-        Owner.of("plant/((blackberry|raspberry|blueberry|elderberry)_bush(_cane)?|cranberry_bush|dead_cane)", "PAR-FARM-07",
-            "spreading bushes, canes and cranberries"),
+        Owner.of("plant/potted/banana_sapling", "PAR-FARM-31", "the potted banana sapling"),
         Owner.of("plant/.+", "PAR-WORLD-47", "plant blocks of the shapes PAR-WORLD-12 left (water, creeping, epiphytes, columns, cacti, kelp, bamboo)"),
         Owner.of("coral/.+|sea_pickle", "PAR-WORLD-25", "corals, coral fans and sea pickle"),
         // soils and natural blocks
@@ -184,7 +211,7 @@ public final class BlockCoverage {
         Map<String, String> family = familyIds(out);
         List<Coverage> rows = new ArrayList<>();
         for (String id : ids) {
-            String file = loaded.get(Json.TO_NS + ":" + id);
+            String file = loaded.get(Json.TO_NS + ":" + ceId(id));
             if (file != null) {
                 rows.add(new Coverage(id, Kind.GENERATED, file));
             } else if (family.containsKey(id)) {
