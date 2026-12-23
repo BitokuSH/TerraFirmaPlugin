@@ -30,4 +30,6 @@ done_criteria:
 
 # PAR-INFRA-70: Support-loss drops of devices
 
+> Claimed: session_011osUp7HQecRq5FGnD5Lu9X, 2026-12-23
+
 Follow-up created by PAR-INFRA-69. Follow `plans/parity/PROTOCOL.md`.
