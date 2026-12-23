@@ -49,4 +49,12 @@ interface PowerLoomAccess {
 
     /** The reverse of {@link #track}. Region. */
     void untrack(Key key);
+
+    /** Region: makes the loom's displays match what is stored; {@code phase} 0 or 1 is the pose of a turning loom. */
+    default void draw(Key key, int phase) {
+    }
+
+    /** Region: removes the displays of a loom that is gone. */
+    default void erase(Key key) {
+    }
 }

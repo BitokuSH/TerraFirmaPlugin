@@ -24,7 +24,9 @@ import dev.tfp.paper.device.StackCodec;
 import dev.tfp.paper.loom.LoomDevice;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -45,9 +47,14 @@ public final class PowerLoomDevice {
     public static final String FACING = "facing";
 
     /** What the device reads from the rest of the plugin: the recipe of a stack ({@code LoomRecipe.getRecipe}), any thread. */
-    public record Services(Function<ItemStack, Optional<LoomDevice.Recipe>> recipe) {
+    public record Services(Function<ItemStack, Optional<LoomDevice.Recipe>> recipe, Consumer<Block> erase) {
         public Services {
             Objects.requireNonNull(recipe, "recipe");
+            Objects.requireNonNull(erase, "erase");
+        }
+
+        public Services(Function<ItemStack, Optional<LoomDevice.Recipe>> recipe) {
+            this(recipe, block -> { });
         }
     }
 
@@ -69,6 +76,11 @@ public final class PowerLoomDevice {
 
     public DeviceKind<PowerLoomState> kind() {
         return kind;
+    }
+
+    /** What {@code yarn} weaves into, empty without a recipe: the cloth the displays show. */
+    ItemStack product(ItemStack yarn) {
+        return services.recipe().apply(yarn).map(r -> r.assemble().apply(ItemStack.empty())).orElse(ItemStack.empty());
     }
 
     /**
@@ -150,6 +162,11 @@ public final class PowerLoomDevice {
 
         private DeviceResult<PowerLoomState> changed(DeviceRecord<PowerLoomState> record, DeviceContext<PowerLoomState> ctx) {
             return DeviceResult.consume(refresh(record, ctx.stacks()));
+        }
+
+        @Override
+        public void removed(DeviceContext<PowerLoomState> ctx) {
+            services.erase().accept(ctx.block());
         }
 
         @Override

@@ -68,6 +68,9 @@ public final class PowerLoomBlock {
     static final String MODEL_PREFIX = "block/power_loom/";
     public static final List<String> FACINGS = List.of("north", "east", "south", "west");
     static final String RENDER = Json.TO_NS + ":render/power_loom";
+    /** PAR-MECH-30: the unit cubes the paper module stretches into TFC's bars and shaft. */
+    static final String BAR_RENDER = Json.TO_NS + ":render/power_loom_bar";
+    static final String SHAFT_RENDER = Json.TO_NS + ":render/power_loom_shaft";
     private static final Pattern STRENGTH = Pattern.compile("\\.strength\\(([0-9.]+)[fF]\\)");
     private static final Pattern TFC_TEXTURE = Pattern.compile("\"(" + Json.FROM_NS + ":block/[a-z0-9_/]+)\"");
 
@@ -87,11 +90,14 @@ public final class PowerLoomBlock {
         Models models = new Models(tfc, out);
         String model = models.copy("block/power_loom");
         models.itemModel();
+        String bar = models.box("bar_part", "block/devices/power_loom/bar");
+        String shaft = models.box("shaft_part", "block/metal/block/steel");
 
         DeviceBlockSpec.Settings settings = DeviceBlockSpec.Settings.of(hardness, hardness, DeviceSound.METAL, "pickaxe");
         DeviceBlockSpec.Builder b = DeviceBlockSpec.builder(ID).settings(settings).deviceBehaviour().blockItem(langKey())
             .property(DeviceProperty.names("facing", FACINGS, "north"))
-            .renderItem(RENDER, tfp(model));
+            .renderItem(RENDER, tfp(model))
+            .renderItem(BAR_RENDER, tfp(bar)).renderItem(SHAFT_RENDER, tfp(shaft));
         for (String facing : FACINGS) {
             String rot = RotationBlocks.rotation(0, yRotation.get(facing));
             b.appearance(DeviceAppearance.rendered(facing, DeviceAppearance.Carrier.state(RenderedTemplates.CARRIER),
@@ -280,6 +286,19 @@ public final class PowerLoomBlock {
             model.addProperty("parent", tfp(MODEL_PREFIX + "power_loom"));
             model.remove("__comment__");
             out.put(RP + "models/item/power_loom.json", Json.write(Json.rename(model)));
+        }
+
+        /** A unit cube textured with TFC's {@code texture}, as {@code block/power_loom/<name>}. */
+        String box(String name, String texture) {
+            texture(texture);
+            String ours = MODEL_PREFIX + name;
+            JsonObject model = new JsonObject();
+            model.addProperty("parent", "minecraft:block/cube_all");
+            JsonObject textures = new JsonObject();
+            textures.addProperty("all", tfp(texture));
+            model.add("textures", textures);
+            out.put(RP + "models/" + ours + ".json", Json.write(model));
+            return ours;
         }
 
         void texture(String ref) {

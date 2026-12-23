@@ -47,8 +47,9 @@ public final class PowerLoomModule implements FeatureModule {
         DeviceService devices = context.services().require(DeviceService.class);
         Recipes recipes = context.services().require(Recipes.class);
         CustomBlocks blocks = context.integrations().customBlocks();
-        PowerLoomDevice device = new PowerLoomDevice(new PowerLoomDevice.Services(stack -> recipe(recipes, stack)),
-            devices.stacks());
+        PowerLoomDisplays displays = new PowerLoomDisplays(context.integrations().customItems());
+        PowerLoomDevice device = new PowerLoomDevice(new PowerLoomDevice.Services(stack -> recipe(recipes, stack),
+            displays::erase), devices.stacks());
         devices.register(device.kind());
         PaperLoomEffects effects = new PaperLoomEffects(context.scheduler(), blocks, () -> context.integrations().blockVisuals(),
             devices::neighbourChanged);
@@ -63,7 +64,7 @@ public final class PowerLoomModule implements FeatureModule {
         }
         PowerLoomIndex index = new PowerLoomIndex(context.chunkData());
         PaperPowerLoomAccess access = new PaperPowerLoomAccess(context.scheduler(), devices, blocks, networks.get(), device,
-            index, uid -> context.plugin().getServer().getWorld(uid));
+            index, uid -> context.plugin().getServer().getWorld(uid), displays);
         PowerLoomService service = new PowerLoomService(access, context.logger());
         // any access to a loom (a click, a neighbour update such as an axle placed beside it) looks at it
         devices.hook(PowerLoomDevice.ID, new DeviceService.AccessHook() {

@@ -34,6 +34,7 @@ public final class PowerLoomService {
     private final PowerLoomAccess access;
     private final Logger logger;
     private final Map<Key, Object> watched = new ConcurrentHashMap<>();
+    private final Map<Key, Integer> phases = new ConcurrentHashMap<>();
 
     PowerLoomService(PowerLoomAccess access, Logger logger) {
         this.access = Objects.requireNonNull(access, "access");
@@ -60,10 +61,12 @@ public final class PowerLoomService {
     /** Stops watching without touching the persisted list (the chunk unloaded). */
     public void drop(Key key) {
         watched.remove(key);
+        phases.remove(key);
     }
 
     private void unwatch(Key key, Object token) {
         if (watched.remove(key, token)) {
+            phases.remove(key);
             access.untrack(key);
         }
     }
@@ -73,6 +76,7 @@ public final class PowerLoomService {
             return;
         }
         if (access.view(key).isEmpty()) {
+            access.erase(key);
             unwatch(key, token);
             return;
         }
@@ -95,6 +99,7 @@ public final class PowerLoomService {
         }
         Optional<View> before = access.view(key);
         if (before.isEmpty()) {
+            access.erase(key);
             unwatch(key, token);
             return;
         }
@@ -103,6 +108,7 @@ public final class PowerLoomService {
         if (after.pushes() != before.get().pushes()) {
             access.weave(key);
         }
+        access.draw(key, phases.merge(key, 1, (a, b) -> 1 - a));
         if (speed.isPresent() || after.active()) {
             access.later(key, LOOK_PERIOD, () -> look(key, token));
         } else {

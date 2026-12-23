@@ -2,7 +2,7 @@
 id: PAR-MECH-30
 title: "Power loom visuals: the spinning bar, the cloth strips and their weaving motion"
 area: MECH
-status: open
+status: done
 wave: 55
 deps: [PAR-MECH-22, PAR-PROC-48]
 size: M
@@ -20,6 +20,7 @@ in_game_steps:
   - "a powered loom with yarn: the bar turns, the cloth grows, the strips move; unpowered: still"
 plan:
   - "Display entities as the hand loom's cloth (PAR-PROC-48) and the axle shafts (PAR-MECH-12); no per-tick packets (particles and animation only where the lazy design allows)."
+  - "Done 2026-12-23: PowerLoomVisuals/PowerLoomDisplays, two render cubes in datagen; in game on Paper 1.21.11 (docs/verification/PAR-MECH-30/verdict.md)."
 tests:
   - "paper: the display set follows the yarn count and progress"
 done_criteria:
@@ -27,7 +28,5 @@ done_criteria:
 ---
 
 # PAR-MECH-30: Power loom visuals
-
-> Claimed: claude MECH A session 011osUp9, 2026-12-23
 
 Follow-up created by PAR-MECH-22. Follow `plans/parity/PROTOCOL.md`.

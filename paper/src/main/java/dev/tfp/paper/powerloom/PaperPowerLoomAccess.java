@@ -19,6 +19,8 @@ import dev.tfp.paper.powerloom.PowerLoomIndex.Key;
 import dev.tfp.paper.rotation.RotationBlockStates;
 import dev.tfp.paper.rotation.RotationService;
 import dev.tfp.paper.scheduler.Scheduler;
+import dev.tfp.paper.device.StackCodec;
+import org.bukkit.inventory.ItemStack;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -38,9 +40,10 @@ final class PaperPowerLoomAccess implements PowerLoomAccess {
     private final PowerLoomDevice device;
     private final PowerLoomIndex index;
     private final Function<UUID, World> worlds;
+    private final PowerLoomDisplays displays;
 
     PaperPowerLoomAccess(Scheduler scheduler, DeviceService devices, CustomBlocks blocks, RotationService networks,
-            PowerLoomDevice device, PowerLoomIndex index, Function<UUID, World> worlds) {
+            PowerLoomDevice device, PowerLoomIndex index, Function<UUID, World> worlds, PowerLoomDisplays displays) {
         this.scheduler = scheduler;
         this.devices = devices;
         this.blocks = blocks;
@@ -48,6 +51,7 @@ final class PaperPowerLoomAccess implements PowerLoomAccess {
         this.device = device;
         this.index = index;
         this.worlds = worlds;
+        this.displays = displays;
     }
 
     private Optional<Block> block(Key key) {
@@ -112,6 +116,32 @@ final class PaperPowerLoomAccess implements PowerLoomAccess {
             b.getWorld().playSound(new org.bukkit.Location(b.getWorld(), b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5),
                 Sound.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 1f, pitch);
         });
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void draw(Key key, int phase) {
+        Optional<Block> block = block(key);
+        Optional<String> facing = block.flatMap(blocks::stateAt).map(s -> s.properties().get(PowerLoomDevice.FACING));
+        if (block.isEmpty() || facing.isEmpty()) {
+            return;
+        }
+        devices.inspect(block.get()).flatMap(DeviceService.Inspection::record).ifPresent(raw -> {
+            DeviceRecord<PowerLoomState> record = (DeviceRecord<PowerLoomState>) raw;
+            PowerLoomState state = record.state();
+            ItemStack yarn = devices.stacks().decode(record.slot(PowerLoomDevice.SLOT_RECIPE));
+            ItemStack output = devices.stacks().decode(record.slot(PowerLoomDevice.SLOT_OUTPUT));
+            boolean product = !StackCodec.isEmpty(output);
+            int count = StackCodec.isEmpty(yarn) ? 0 : yarn.getAmount();
+            ItemStack cloth = product ? output : device.product(yarn);
+            displays.draw(block.get(), PowerLoomVisuals.parts(new PowerLoomVisuals.Frame(facing.get(), count, state.inputCount(),
+                state.progress(), state.steps(), product, state.speed() != 0f, phase)), yarn, cloth);
+        });
+    }
+
+    @Override
+    public void erase(Key key) {
+        block(key).ifPresent(displays::erase);
     }
 
     @Override
