@@ -20,6 +20,6 @@ Checked 2026-11-19 (PAR-REL-03) against the Modrinth API (`https://api.modrinth.
 | Paper 26.3 | 26.3 | build 256 (the CI matrix does not pin a build) | Keep. |
 | Folia 26.3 | 26.3 | build 26 | Keep. |
 
-Java 25 everywhere (`compat.yml`). The CI matrix (`.github/workflows/ci.yml`) is {Paper, Folia} x {1.21.11, 26.3}, which equals the supported set; no change is needed.
+Java 25 everywhere (`compat.yml`). The local self-test matrix is {Paper, Folia} x {1.21.11, 26.3}, which equals the supported set; no change is needed.
 
 Revisit when BetterModel 3.7.0 has been matrix-tested, a CraftEngine release newer than 26.9.2 or a BetterHud 2.2.0 release appears, or a Minecraft version after 26.3 ships. Update `content/compat.yml` and the CI matrix in the same change.
