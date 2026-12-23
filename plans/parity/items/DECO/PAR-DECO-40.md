@@ -27,4 +27,6 @@ done_criteria:
 
 # PAR-DECO-40: Wattle and daub (follow-up of PAR-DECO-19)
 
+> Claimed: DECO B session, 2026-12-23
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
