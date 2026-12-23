@@ -14,7 +14,7 @@ val neoforgeJar: Configuration by configurations.creating {
 dependencies {
     implementation(project(":core"))
     implementation(libs.gson)
-    testImplementation(libs.snakeyaml)
+    implementation(libs.snakeyaml) // PAR-SURV-18: the stack-size post-pass reads the generated CE YAML back
     neoforgeJar("${libs.neoforge.get()}:universal@jar")
 }
 application { mainClass = "dev.tfp.datagen.Datagen" }
@@ -37,7 +37,7 @@ val contentDir = rootProject.layout.projectDirectory.dir("content/generated/cont
 tasks.test {
     // The full-checkout test holds the whole generated tree (~80 MB) and parses 20 visual allocations. A bounded
     // heap makes the GC collect early instead of growing towards 1/4 of RAM (the CI/container memory limit).
-    maxHeapSize = "1g"
+    maxHeapSize = "3g" // 1g thrashes on the full generated tree (PAR-SURV-18)
     // The full-checkout test runs only when the pinned checkout is present.
     systemProperty("tfc.checkout", tfcCheckout.get())
     systemProperty("tfp.repoRoot", rootProject.layout.projectDirectory.asFile.absolutePath)

@@ -2,7 +2,7 @@
 id: PAR-SURV-18
 title: "CE items carry TFC's item_size stack size (metal anvils stack to 64, TFC limits very heavy items to 1)"
 area: SURV
-status: open
+status: done
 wave: 29
 deps: [PAR-SURV-06]
 size: S
@@ -20,11 +20,12 @@ files_owned:
 ui: false
 in_game_steps: []
 plan:
-  - "Not on the branch yet: a worker was stopped with this unfinished. One central datagen pass should give every emitted CE item TFC's stack size (block items included), keeping deliberate max_stack_size values; then re-run PAR-SURV-11."
+  - "Before: only foods, materials, pottery, drops and a few devices carried max_stack_size; CE block items (anvils included) stacked to 64."
+  - "Done: ItemStackSizes post-pass in Datagen.generate (about 3500 entries gain a size; datagen test heap 3g); ItemSizes reads NeoForge c: members and vanilla parent tags; glass bottles 64 -> 16. Tests: ItemStackSizesTest, GlassBottleItemsTest. In-game anvil check: re-run PAR-SURV-11."
 tests:
-  - "datagen: anvils stack to 1, a normal block to TFC's value"
+  - "datagen: anvils stack to 1, golden rows for blocks, logs, ingots, devices, bottles and unchanged explicit values"
 done_criteria:
-  - "Every datagen CE item has TFC's stack size; two anvils do not stack"
+  - "Every datagen CE item has TFC's stack size; two anvils do not stack (in-game part: PAR-SURV-11)"
 ---
 
 # PAR-SURV-18: TFC stack sizes on CE items

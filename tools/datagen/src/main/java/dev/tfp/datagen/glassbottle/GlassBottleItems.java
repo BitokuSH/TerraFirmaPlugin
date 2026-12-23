@@ -32,7 +32,8 @@ import java.util.TreeMap;
  * with the contained fluid). Here the item model is a {@code minecraft:condition} on {@code custom_model_data} flag 0, which
  * the runtime sets while the container holds fluid ({@code BucketVisuals.sync}): true takes a two-layer model whose mask layer
  * is tinted with colour 0 (the fluid tint), false the base texture, the same as the tank buckets of PAR-FLUID-02.
- * The bottles stack to 64 when empty like TFC's {@code FluidContainerItem} (a filled one to 1: the runtime's {@code FluidPdc}).
+ * The empty bottles stack to 16, TFC's {@code item_size/glass_bottles} weight (medium), which TFC's {@code FluidContainerItem}
+ * reads back from the component (a filled one to 1: the runtime's {@code FluidPdc}).
  * The jug entry is written by {@code PotteryItems} (PAR-POT-02) as a plain item; this pass adds the {@code model} to it.
  */
 public final class GlassBottleItems {
@@ -48,7 +49,7 @@ public final class GlassBottleItems {
     static final String JUG = "ceramic/jug";
     static final String JUG_BASE = "item/ceramic/jug_empty";
     static final String JUG_OVERLAY = "item/ceramic/jug_overlay";
-    static final int STACK = 64;
+    static final int STACK = 16;
     /** TFC's glass types with a bottle ({@code TFCItems.*_GLASS_BOTTLE}). */
     static final List<String> IDS = List.of("silica_glass_bottle", "hematitic_glass_bottle", "volcanic_glass_bottle",
         "olivine_glass_bottle");

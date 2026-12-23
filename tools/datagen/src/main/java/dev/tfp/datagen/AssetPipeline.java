@@ -1276,8 +1276,27 @@ public final class AssetPipeline {
             }
         }
 
+        /**
+         * The vanilla parent tags TFC fills only through their child tag (vanilla nests them; the checkout has no vanilla
+         * data).
+         */
+        private static final Map<String, String> VANILLA_NESTING = Map.of(
+            "minecraft:logs", "minecraft:logs_that_burn",
+            "minecraft:slabs", "minecraft:wooden_slabs",
+            "minecraft:stairs", "minecraft:wooden_stairs",
+            "minecraft:doors", "minecraft:wooden_doors",
+            "minecraft:trapdoors", "minecraft:wooden_trapdoors",
+            "minecraft:boats", "minecraft:chest_boats");
+
+        /** NeoForge's own members of the {@code c:} item tags ({@link CommonTags}); empty without its jar. */
+        private final JsonObject commonTags;
+
         ItemSizes(TfcCheckout tfc) {
             this.tfc = tfc;
+            String jar = System.getProperty(CommonTags.JAR_PROPERTY);
+            commonTags = jar == null || jar.isBlank() ? new JsonObject()
+                : Json.parse(CommonTags.generate(java.nio.file.Path.of(jar)), CommonTags.FILE).getAsJsonObject()
+                    .getAsJsonObject("item");
             String dir = TfcCheckout.GENERATED + "data/" + Json.FROM_NS + "/" + Json.FROM_NS + "/item_size/";
             TreeMap<String, String> sorted = new TreeMap<>();
             for (String f : tfc.list(dir)) {
@@ -1382,6 +1401,19 @@ public final class AssetPipeline {
                 }
                 for (JsonElement v : json.has("remove") ? json.getAsJsonArray("remove") : new JsonArray()) {
                     removed.add(v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString());
+                }
+            }
+            if (VANILLA_NESTING.containsKey(id)) {
+                members.addAll(tag(VANILLA_NESTING.get(id)));
+            }
+            if (commonTags.has(id)) {
+                for (JsonElement v : commonTags.getAsJsonArray(id)) {
+                    String value = v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString();
+                    if (value.startsWith("#")) {
+                        members.addAll(tag(value.substring(1)));
+                    } else {
+                        members.add(value);
+                    }
                 }
             }
             for (String r : removed) {

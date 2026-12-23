@@ -449,6 +449,7 @@ public final class Datagen {
             dev.tfp.datagen.sound.TfcSounds.run(tfc, out);
         }
         out.put("third-party.json", dev.tfp.datagen.sound.TfcSounds.thirdParty(out)); // the CC-BY-4.0 slide ogg (checked by :checkNotice)
+        ItemStackSizes.run(tfc, out, report); // PAR-SURV-18: TFC's stack size on every CE item that sets none; after every CE item
         if (dev.tfp.datagen.coverage.BlockCoverage.available(tfc)) { // PAR-WORLD-69: every model and texture the output names is in the pack; after every generator; fixtures have blockstates without models
             ModelRefGuard.check(out);
         }

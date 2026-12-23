@@ -55,6 +55,7 @@ class GlassBottleItemsTest {
         Map<String, Object> e = (Map<String, Object>) items.get("tfp:olivine_glass_bottle");
         assertThat(((Map<String, Object>) e.get("data")).get("item_name"))
             .isEqualTo("<!i><lang:item.tfp.olivine_glass_bottle>");
+        assertThat(((Map<String, Object>) e.get("data")).get("max_stack_size")).isEqualTo(16); // item_size/glass_bottles
         Map<String, Object> model = (Map<String, Object>) e.get("model");
         assertThat(model.get("property")).isEqualTo("minecraft:custom_model_data");
         assertThat(((Map<String, Object>) model.get("on_true")).get("path")).isEqualTo("tfp:item/olivine_glass_bottle_filled");
