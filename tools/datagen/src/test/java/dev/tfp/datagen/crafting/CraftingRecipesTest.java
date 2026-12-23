@@ -197,10 +197,10 @@ class CraftingRecipesTest {
         Map<String, Object> stairs = recipes.get("tfp:crafting/wood/planks/oak_stairs");
         assertThat(stairs).containsEntry("pattern", List.of("#  ", "## ", "###"))
             .containsEntry("result", Map.of("id", "tfp:wood/planks/oak_stairs", "count", 8));
-        // A recipe on an item that is no CE item yet waits and names the missing item.
-        assertThat(recipes).doesNotContainKey("tfp:crafting/bellows");
-        assertThat(report.getAsJsonObject("pending_recipes").getAsJsonArray("tfp:crafting/bellows").toString())
-            .contains("tfc:wood/lumber/oak");
+        // PAR-DATA-26: lumber is a CE item, so the recipes that waited for it are emitted and nothing is left waiting.
+        assertThat(recipes).containsKey("tfp:crafting/bellows");
+        assertThat(recipes.get("tfp:crafting/bellows").toString()).contains("tfp:wood/lumber/oak");
+        assertThat(report.getAsJsonObject("pending_recipes").size()).isZero();
     }
 
     /** The tag layers: NeoForge's c: members, TFC's additions, vanilla tags kept as server tags. */

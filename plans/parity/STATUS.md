@@ -577,12 +577,13 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-25 | Sign runtime: placement rotation, text editing, text display, sign carriers (follow-up of PAR-DECO-03) | DECO | 47 | done |
 | PAR-DECO-26 | Chest extras: lid animation, trapped chest signal, waterlogging, better carrier, automation, custom names (follow-up of PAR-DECO-04) | DECO | 47 | done |
 | PAR-DECO-41 | Rack extras: shelf placed items, lectern book, bookshelf power and signal, better carriers, waterlogging (follow-up of PAR-DECO-05) | DECO | 47 | done |
+| PAR-DECO-42 | Thatch bed item (follow-up of PAR-DATA-26) | DECO | 59 | open |
 | PAR-DATA-20 | Field guide BOOK tab: the fifth player tab opens the field guide (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-21 | Field guide translations: TFC's nine other book locales as per-player books (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-23 | Advancement triggers left from PAR-DATA-19: events published by the 17 owning features | DATA | 56 | done |
 | PAR-DATA-24 | Advancement triggers left from PAR-DATA-23: glass pour, chisel, fertilizer and rotten compost | DATA | 57 | done |
 | PAR-DATA-25 | Paper 26.3 does not boot: the bootstrap datapack's trim materials and advancements are in the 1.21.11 format | DATA | 58 | done |
-| PAR-DATA-26 | Items for the TFC creative tab members that have no CE item (follow-up of PAR-DATA-15) | DATA | 58 | open |
+| PAR-DATA-26 | Items for the TFC creative tab members that have no CE item (follow-up of PAR-DATA-15) | DATA | 58 | done |
 | PAR-WORLD-69 | Missing models: wood block models and tfc: render models in the pack, and a datagen guard for unresolved references | WORLD | 57 | done |
 | PAR-WORLD-70 | Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states | WORLD | 57 | done |
 | PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | done |

@@ -12,6 +12,7 @@ package dev.tfp.paper.crop.wild;
 import dev.tfp.core.clock.ClockSnapshot;
 import dev.tfp.core.crop.CropType;
 import dev.tfp.core.persist.VersionedCodec;
+import dev.tfp.paper.crop.CropIds;
 import dev.tfp.paper.device.DeviceContext;
 import dev.tfp.paper.device.DeviceHandler;
 import dev.tfp.paper.device.DeviceKind;
@@ -75,7 +76,12 @@ public final class WildCropDevice {
             return false;
         }
         WildWorld world = s.world();
-        if (!world.wildGrowsOn(block.getRelative(BlockFace.DOWN))) {
+        // TFC WildDoubleCropBlock.canSurvive: the top half stands on its own bottom half, the bottom on the ground
+        Block below = block.getRelative(BlockFace.DOWN);
+        boolean survives = CropIds.isTop(state)
+            ? world.state(below).map(b -> b.id().equals(state.id()) && !CropIds.isTop(b)).orElse(false)
+            : world.wildGrowsOn(below);
+        if (!survives) {
             world.remove(block);
             world.untrack(block);
             return false;
@@ -100,7 +106,17 @@ public final class WildCropDevice {
             if (type(ctx.state().id()).isEmpty()) {
                 return DeviceResult.pass();
             }
-            settle(services, ctx.block(), ctx.state());
+            // TFC WildDoubleCropBlock.setPlacedBy: a hand-placed double crop gets its top half (PAR-DATA-26: the item places
+            // the bottom only)
+            Block above = ctx.block().getRelative(BlockFace.UP);
+            if (settle(services, ctx.block(), ctx.state())
+                    && CropIds.BOTTOM.equals(ctx.state().properties().get(CropIds.PART))
+                    && services.world().replaceable(above)) {
+                BlockStateRef top = ctx.state().with(CropIds.PART, CropIds.TOP);
+                if (services.world().place(above, top, false)) {
+                    settle(services, above, top);
+                }
+            }
             return DeviceResult.update(ctx.record().withState(services.clock().get().calendarTicks()));
         }
 

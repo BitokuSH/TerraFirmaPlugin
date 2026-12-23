@@ -146,6 +146,8 @@ class CreativeTabsTest {
                 if (owner.startsWith("PAR-")) {
                     assertThat(Path.of("../../plans/parity/items", owner.split("-")[1], owner + ".md")).exists();
                 }
+                // PAR-DATA-26: the only member left without an item is the thatch bed, owned by its follow-up
+                assertThat(e.getKey() + " " + owner).isEqualTo("thatch_bed PAR-DECO-42");
             }
         }
     }

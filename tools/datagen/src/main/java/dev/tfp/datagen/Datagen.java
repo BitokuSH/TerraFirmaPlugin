@@ -178,6 +178,9 @@ public final class Datagen {
         if (dev.tfp.datagen.beam.BeamBlocks.available(tfc)) { // PAR-PHYS-04: tfp:wood/{vertical,horizontal}_support/<wood> and tfp:wood/support/<wood>; before the coverage gate; fixtures have none
             dev.tfp.datagen.beam.BeamBlocks.run(tfc, out);
         }
+        if (dev.tfp.datagen.blockitems.TabBlockItems.available(tfc)) { // PAR-DATA-26: items of the creative tab members without one; before coverage and recipes
+            dev.tfp.datagen.blockitems.TabBlockItems.run(tfc, out);
+        }
         if (dev.tfp.datagen.material.MaterialItems.available(tfc)) { // PAR-PROC-19: plain TFC material items + TFCItems coverage gate; fixtures have no TFCItems
             dev.tfp.datagen.material.MaterialItems.run(tfc, out);
             dev.tfp.datagen.material.ItemCoverage.run(tfc, out);

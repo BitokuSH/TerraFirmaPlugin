@@ -54,12 +54,8 @@ public final class CreativeTabs {
         "08_tfc_metals_ingredients", "metal/ingot/black_bronze",
         "09_tfc_spawn_eggs", "spawn_egg/caribou");
 
-    /** The follow-up item for members whose block or item work is finished but left them without a CE item. */
-    static final String FOLLOW_UP = "PAR-DATA-26";
-
-    /** Done parity items the coverage reports still name as owner of a member that has no CE item. */
-    static final Set<String> DONE_WITHOUT_ITEM = Set.of("PAR-DECO-01", "PAR-DECO-06", "PAR-DECO-10", "PAR-DECO-11",
-        "PAR-METAL-19", "PAR-WORLD-13");
+    /** Members whose coverage value names no open owner: the item that will add their CE item. */
+    static final Map<String, String> FOLLOW_UPS = Map.of("thatch_bed", "PAR-DECO-42");
 
     /** One category: TFC's tab name, the CE id of its icon, its CE (or vanilla) ids and the members we lack. */
     record Tab(String name, String icon, List<String> items, List<String> unmapped) {
@@ -79,7 +75,7 @@ public final class CreativeTabs {
             return member;
         }
         String path = member;
-        if (member.startsWith("plant/") && member.endsWith("_bush")) {
+        if (member.startsWith("plant/") && member.endsWith("_bush") && !ids.contains(Json.TO_NS + ":" + member)) {
             String bush = member.substring("plant/".length(), member.length() - "_bush".length());
             String spreading = "spreading_bush/" + bush;
             path = ids.contains(Json.TO_NS + ":" + spreading) ? spreading : "berry_bush/" + bush;
@@ -161,7 +157,7 @@ public final class CreativeTabs {
             row.addProperty("items", tab.items().size());
             JsonObject missing = new JsonObject();
             for (String member : tab.unmapped()) {
-                String owner = owner(coverage(items, member), coverage(blocks, member));
+                String owner = owner(member, coverage(items, member), coverage(blocks, member));
                 if (owner == null) {
                     unowned.add(member);
                 } else {
@@ -185,17 +181,19 @@ public final class CreativeTabs {
     }
 
     /**
-     * Who accounts for a member without a CE item, from its item and block coverage values: an unfinished parity item or a
-     * NOT-PARITY entry they name; {@link #FOLLOW_UP} for any other covered member (a block without an item, an unloaded
-     * family block, a vanilla stand-in, a done item); null when neither report knows the member.
+     * Who accounts for a member without a CE item: its follow-up item, else an unfinished parity item or a NOT-PARITY entry
+     * its item or block coverage value names; null (the run fails) otherwise.
      */
-    static String owner(String item, String block) {
+    static String owner(String member, String item, String block) {
+        if (FOLLOW_UPS.containsKey(member)) {
+            return FOLLOW_UPS.get(member);
+        }
         for (String value : new String[] {item, block}) {
-            if (value != null && (value.startsWith("PAR-") || value.startsWith("np:")) && !DONE_WITHOUT_ITEM.contains(value)) {
+            if (value != null && (value.startsWith("PAR-") || value.startsWith("np:"))) {
                 return value;
             }
         }
-        return item == null && block == null ? null : FOLLOW_UP;
+        return null;
     }
 
     /** A coverage report's rows; empty when the run wrote no such report. */
