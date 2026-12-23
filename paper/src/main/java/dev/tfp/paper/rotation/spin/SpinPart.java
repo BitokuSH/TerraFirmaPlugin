@@ -65,7 +65,7 @@ public record SpinPart(String item, Kind kind, int index, int count) {
      * TFC turns by {@code YN 90} onto z; blade {@code index} is {@code -2 pi / count * index} on. The item display's half turn
      * about y is undone first.
      */
-    double[] base(RotationAxis axis) {
+    public double[] base(RotationAxis axis) {
         if (kind == Kind.SHAFT) {
             return SpinQuaternions.base(axis);
         }
@@ -74,18 +74,18 @@ public record SpinPart(String item, Kind kind, int index, int count) {
             : SpinQuaternions.mul(SpinQuaternions.about(axis, -2 * Math.PI * index / count), frame);
     }
 
-    float scale() {
+    public float scale() {
         return kind == Kind.SHAFT ? 1f : POWER_SCALE;
     }
 
     /** The blade's nudge {@code (n, n, n)} in TFC's blade frame, in block axes. */
-    float[] translation(RotationAxis axis) {
+    public float[] translation(RotationAxis axis) {
         float n = NUDGE * index;
         return new float[] {n, n, axis == RotationAxis.Z ? n : -n};
     }
 
     /** The item display context: the rustic blade's cubes are turned by their models' {@code fixed} transforms. */
-    byte context() {
+    public byte context() {
         return kind == Kind.BLADE ? CONTEXT_FIXED : CONTEXT_NONE;
     }
 }

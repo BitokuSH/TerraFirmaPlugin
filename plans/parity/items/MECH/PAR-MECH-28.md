@@ -2,7 +2,7 @@
 id: PAR-MECH-28
 title: "Crankshaft outlines as TFC: tfc-shapes rows for BASE_SHAPES and SHAFT_SHAPES ((index + 3) % 4), HitboxDemands rows and the carriers from HitboxAllocation.agreed instead of the barrier"
 area: MECH
-status: open
+status: done
 wave: 56
 deps: [PAR-MECH-21]
 size: S
@@ -26,6 +26,7 @@ plan:
   - "TfcShapes: one Spec per facing for tfc:crankshaft[facing=..,part=base] (BASE_SHAPES[get2DDataValue]: rotateShape(dir, 0,0,4,16,2,12) | rotateShape(dir, 0,2,4,4,12,12)) and part=shaft (SHAFT_SHAPES[(index + 3) % 4]: rotateShape(dir, 0,7,8,16,9,10)) with needles on CrankshaftBlock.getShape; regenerate tfc-shapes.json (TfcShapesTest)."
   - "HitboxDemands: tfp:crankshaft demands base_<facing> and shaft_<facing> (hitbox-only, TRANSPARENT, its own weight served after every other demand so no carrier of another block moves)."
   - "CrankshaftBlock: carriers from HitboxAllocation.agreed(ID, appearance) instead of RenderedTemplates.CARRIER (the base keeps its static base display; the shaft is drawn only by the PAR-MECH-26 packet displays, so its appearance stays hitbox-only); remove the outline divergence row in the ledger."
+  - "Done: 2026-12-23, owner decision (simple hitbox): every state shares the axle's cactus carrier along the facing's axis through HitboxDemands rows; no TfcShapes rows. CrankshaftBlockTest passes; in game: docs/verification/PAR-MECH-28/verdict.md."
 tests:
   - "datagen: the carrier of every state is the agreed allocation's; TfcShapesTest has the crankshaft rows"
 done_criteria:
@@ -33,8 +34,6 @@ done_criteria:
 ---
 
 # PAR-MECH-28: Crankshaft outlines as TFC
-
-> Claimed: claude MECH B session 011osUP6, 2026-12-22
 
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

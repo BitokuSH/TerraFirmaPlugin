@@ -1230,13 +1230,25 @@ public final class HitboxDemands {
         }
         d.add(new Demand(STEEL_ROPE_ANCHOR_ID, ROPE_ANCHOR_APPEARANCE, "tfc:rock/spike[part=tip]", 0,
             HitboxAllocation.TRANSPARENT, true, ROPE_WEIGHT));
+        // PAR-MECH-28: the crankshaft has no free state for TFC's outlines; every state asks for the outline of the axle
+        // along its facing, so it shares that transparent carrier (which, unlike a full-footprint one, occludes nothing).
+        for (String f : FACINGS) {
+            String key = TfcShapes.axleKey(f.equals("east") || f.equals("west") ? "x" : "z");
+            for (String part : List.of("base_", "shaft_")) {
+                d.add(new Demand(CRANKSHAFT_ID, part + f, key, 0, HitboxAllocation.TRANSPARENT, true, CRANKSHAFT_WEIGHT));
+            }
+        }
         return d;
     }
 
     /** PAR-MECH-15: the demand block of the axles ({@code tfp:wood/axle/<wood>} share it); appearances are the axes. */
     public static final String AXLE_ID = "tfp:wood/axle";
+    /** PAR-MECH-28: the crankshaft; its demands reuse the axle's shapes, so they take its carriers. */
+    public static final String CRANKSHAFT_ID = "tfp:crankshaft";
     /** PAR-MECH-15: served after every other demand (adding the axles moves no carrier of another block). */
     static final int AXLE_WEIGHT = -22;
+    /** PAR-MECH-28: served after every block whose carriers the crankshaft shares. */
+    static final int CRANKSHAFT_WEIGHT = -100;
 
     /** PAR-WORLD-44: TFC's {@code Wood.BlockType} wood plant kinds, as block id folders ({@code tfp:wood/<kind>/<wood>}). */
     public static final String SAPLING = "sapling";

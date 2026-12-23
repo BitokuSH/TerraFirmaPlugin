@@ -49,7 +49,7 @@ public final class SpinQuaternions {
     }
 
     /** PAR-MECH-29: the right rotation of a part that lies on the axis by {@code base}. */
-    static float[] right(RotationAxis axis, double halfAngle, double[] base) {
+    public static float[] right(RotationAxis axis, double halfAngle, double[] base) {
         return floats(mul(about(axis, halfAngle), base));
     }
 

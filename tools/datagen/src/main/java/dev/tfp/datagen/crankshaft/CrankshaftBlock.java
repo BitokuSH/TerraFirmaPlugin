@@ -29,6 +29,8 @@ import dev.tfp.datagen.device.DeviceAppearance;
 import dev.tfp.datagen.device.DeviceBlockSpec;
 import dev.tfp.datagen.device.DeviceProperty;
 import dev.tfp.datagen.device.DeviceYaml;
+import dev.tfp.datagen.hitbox.HitboxAllocation;
+import dev.tfp.datagen.hitbox.HitboxDemands;
 import dev.tfp.datagen.rendered.RenderedCubeSpec;
 import dev.tfp.datagen.rendered.RenderedTemplates;
 import dev.tfp.datagen.rotation.RotationBlocks;
@@ -50,14 +52,16 @@ import java.util.regex.Pattern;
  *   <li>Properties: TFC's {@code facing} (north, east, south, west) and {@code part} (base, shaft): 8 server states, the
  *       {@code tfp:device} behaviour (the crankshaft module's device kind), TFC's settings (strength 3, metal sounds, the
  *       pickaxe of TFC's mineable tag) and TFC's loot (the base drops the crankshaft, the shaft a steel rod).</li>
- *   <li>Look: a barrier carrier per state. The base's static element is TFC's {@code crankshaft} model turned as TFC's
+ *   <li>Look: a transparent carrier per state (PAR-MECH-28, {@link #carrier}). The base's static element is TFC's {@code crankshaft} model turned as TFC's
  *       blockstate turns it; the shaft draws nothing of its own (TFC's blockstate draws {@code block/empty}). PAR-MECH-26: the
  *       moving parts are packet displays of the spinning visuals ({@code dev.tfp.paper.rotation.spin.SpinCranks}): the wheel
  *       ({@code crankshaft_wheel}), the axle stub (the axle's own render item) and the shaft's rod as two render items of the
  *       renderer's cuboids, both centred on the connecting point the renderer turns about ({@link #sliderModel}: the
  *       connecting box and the piston; {@link #armModel}: the arm), and the brass attachment toward a steel pump
- *       ({@link #pumpModel}, TFC's {@code PUMP_TEXTURE}). The full-cube outlines stay a ledger divergence (TFC's
- *       {@code BASE_SHAPES} / {@code SHAFT_SHAPES} need rows in the TFC shape table first, PAR-MECH-28).</li>
+ *       ({@link #pumpModel}, TFC's {@code PUMP_TEXTURE}).</li>
+ *   <li>PAR-MECH-28: the outlines are not TFC's {@code BASE_SHAPES} / {@code SHAFT_SHAPES} (ledger divergence): the 1.21
+ *       carrier pool has no free state for eight more outlines, so both parts share the carrier of the axle along the
+ *       facing's axis.</li>
  *   <li>The item: TFC's {@code item/crankshaft} model (parent {@code crankshaft_with_wheel}); the names from every TFC locale.</li>
  * </ul>
  */
@@ -129,9 +133,9 @@ public final class CrankshaftBlock {
         for (String facing : FACINGS) {
             String rot = RotationBlocks.rotation(0, yRotation.get(facing));
             // PAR-MECH-26: the base without its wheel; the wheel, the stub and the shaft are the spinning visuals' displays
-            b.appearance(DeviceAppearance.rendered("base_" + facing, DeviceAppearance.Carrier.state(RenderedTemplates.CARRIER),
+            b.appearance(DeviceAppearance.rendered("base_" + facing, DeviceAppearance.Carrier.state(carrier("base", facing)),
                 List.of(DeviceAppearance.Renderer.item(RENDER_BASE).rotated(rot))));
-            b.appearance(DeviceAppearance.vanilla("shaft_" + facing, DeviceAppearance.Carrier.state(RenderedTemplates.CARRIER)));
+            b.appearance(DeviceAppearance.vanilla("shaft_" + facing, DeviceAppearance.Carrier.state(carrier("shaft", facing))));
         }
         b.everyState(s -> s.get("part") + "_" + s.get("facing"), null);
         DeviceBlockSpec spec = b.build();
@@ -139,6 +143,19 @@ public final class CrankshaftBlock {
         out.put(OUTPUT, Yaml.write(HEADER, root));
         writeLang(tfc, out);
         return spec.stateCount();
+    }
+
+    /**
+     * PAR-MECH-28: the carrier state of one crankshaft state ({@code HitboxDemands.CRANKSHAFT_ID}): the demands ask for the
+     * axle's outline along the facing's axis, so they share that transparent carrier and take no state of their own.
+     */
+    public static String carrier(String part, String facing) {
+        HitboxAllocation.Assignment a = HitboxAllocation.agreed(HitboxDemands.CRANKSHAFT_ID, part + "_" + facing);
+        if (a.mode() != HitboxAllocation.Mode.HITBOX_ONLY || a.hideTarget() != null) {
+            throw new DatagenException("crankshaft " + part + "_" + facing + ": " + a.state() + " (" + a.mode() + ", hide "
+                + a.hideTarget() + ") is not a shareable transparent carrier");
+        }
+        return a.state();
     }
 
     static String langKey() {
@@ -377,7 +394,7 @@ public final class CrankshaftBlock {
         Map<String, Object> appearances = (Map<String, Object>) ((Map<String, Object>) next.get("states")).get("appearances");
         for (Object a : appearances.values()) {
             Map<String, Object> appearance = (Map<String, Object>) a;
-            appearance.remove("transparent");
+            appearance.put("transparent", true);
             for (Object r : (List<Object>) appearance.getOrDefault("entity_renderer", List.of())) {
                 ((Map<String, Object>) r).put("view_range", new BigDecimal(RenderedTemplates.CUBE_VIEW_RANGE));
             }

@@ -22,6 +22,7 @@ import dev.tfp.core.world.BlockPos;
 import dev.tfp.paper.packet.display.OverlayDisplayPackets;
 import dev.tfp.paper.rotation.spin.CrankParts;
 import dev.tfp.paper.rotation.spin.CrankWire;
+import dev.tfp.paper.rotation.spin.SpinPart;
 import dev.tfp.paper.rotation.spin.SpinQuaternions;
 import dev.tfp.paper.rotation.spin.SpinWire;
 import java.util.ArrayList;

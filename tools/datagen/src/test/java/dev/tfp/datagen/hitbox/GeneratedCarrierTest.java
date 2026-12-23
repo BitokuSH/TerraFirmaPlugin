@@ -227,6 +227,7 @@ class GeneratedCarrierTest {
         expected.add(HitboxDemands.THATCH_ID);
         // PAR-CLIM-27: the thermometer, anemometer, vane and calendar clock (150 states, hitbox-only).
         expected.addAll(List.of(HitboxDemands.THERMOMETER_ID, HitboxDemands.ANEMOMETER_ID, HitboxDemands.VANE_ID, HitboxDemands.CLOCK_ID));
+        expected.add(HitboxDemands.CRANKSHAFT_ID); // PAR-MECH-28: shares the axle's carriers
         // PAR-FARM-15: the four spreading bushes, their canes, the cranberry, the dead bush and the dead cane (267 states).
         for (String sp : HitboxDemands.SPREADING_SPECIES) {
             expected.add(HitboxDemands.SPREADING_PREFIX + sp);

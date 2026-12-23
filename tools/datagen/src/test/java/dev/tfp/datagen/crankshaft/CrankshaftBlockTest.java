@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
+import dev.tfp.datagen.hitbox.HitboxAllocation;
+import dev.tfp.datagen.hitbox.HitboxDemands;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
@@ -112,8 +114,8 @@ class CrankshaftBlockTest {
     }
 
     /**
-     * PAR-MECH-26: the carrier of every state (barrier until TFC's outlines get shape rows, PAR-MECH-28); the base draws only
-     * TFC's base model turned as the blockstate (north 0, east 90, south 180, west 270); the wheel and the shaft are the
+     * PAR-MECH-28: every state is a transparent carrier shared with an allocated block (the axle's along the
+     * facing's axis); the base draws only TFC's base model turned as the blockstate (north 0, east 90, south 180, west 270); the wheel and the shaft are the
      * spinning visuals' packet displays, so the shaft draws nothing of its own.
      */
     @Test
@@ -126,7 +128,9 @@ class CrankshaftBlockTest {
             for (String part : CrankshaftBlock.PARTS) {
                 String name = ((Map<String, Object>) variants.get("facing=" + facing + ",part=" + part)).get("appearance").toString();
                 Map<String, Object> a = (Map<String, Object>) appearances.get(name);
-                assertThat(a.get("state")).as(name).isEqualTo("minecraft:barrier");
+                assertThat(a.get("state")).as(name).isEqualTo(HitboxAllocation
+                    .agreed(HitboxDemands.AXLE_ID, facing.equals("east") || facing.equals("west") ? "x" : "z").state());
+                assertThat(a.get("transparent")).as(name).isEqualTo(true);
                 List<Map<String, Object>> r = (List<Map<String, Object>>) a.get("entity_renderer");
                 if (part.equals("base")) {
                     assertThat(r).as(name).singleElement().satisfies(e -> {
