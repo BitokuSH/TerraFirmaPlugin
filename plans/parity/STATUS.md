@@ -467,7 +467,8 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-MECH-28 | Crankshaft outlines as TFC: tfc-shapes rows for BASE_SHAPES and SHAFT_SHAPES ((index + 3) % 4), HitboxDemands rows and the carriers from HitboxAllocation.agreed instead of the barrier | MECH | 56 | open |
 | PAR-MECH-29 | Water wheel and windmill spin: the wheel and the blades on the spin wire at the source's speed, the per-slot blade kind and dye colour, TFC's rustic blade model | MECH | 55 | open |
 | PAR-MECH-23 | Bladed axle in game: craft, place, spin with its blade, debug readout, drop (PAR-MECH-20 in-game check) | MECH | 54 | open |
-| PAR-MECH-22 | Power loom block in CraftEngine and the in-game check: tfp:power_loom, its model, item and the axle into the loom | MECH | 52 | open |
+| PAR-MECH-22 | Power loom block in CraftEngine and the in-game check: tfp:power_loom, its model, item and the axle into the loom | MECH | 52 | done |
+| PAR-MECH-30 | Power loom visuals: the spinning bar, the cloth strips and their weaving motion | MECH | 55 | open |
 | PAR-REL-02 | Performance budgets in CI (JMH) and threading gate | REL | 52 | done |
 | PAR-REL-03 | Dependency and version updates (MC, Paper, Folia, CE, BetterModel, BetterHud) | REL | 52 | done |
 | PAR-REL-04 | Stone-age run self-test | REL | 52 | done |
@@ -511,6 +512,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-PROC-51 | Sewing table in-game verification and TFC screen art (tfp:gui/sewing) | PROC | 42 | done |
 | PAR-INFRA-65 | Block flammability in-game verification and the flammability.spread self-test case | INFRA | 48 | done |
 | PAR-INFRA-67 | Device use: the vanilla client's off-hand use after the main hand must not act on the device | INFRA | 49 | done |
+| PAR-INFRA-68 | A block removed by a support rule must drop its own item (power loom loses it today) | INFRA | 53 | open |
 | PAR-DECO-18 | Sandstone stairs, slabs and walls and the calcite spike | DECO | 49 | open |
 | PAR-POT-14 | Pit kiln block: CraftEngine entry, hitboxes and look per stage, config keys, self-test kiln.fire, in-game check | POTTERY | 25 | done |
 | PAR-FARM-27 | Worldgen placement of fruit trees, bananas and wild spreading crop fruit | FARM | 34 | done |
