@@ -2,7 +2,7 @@
 id: PAR-MECH-29
 title: "Water wheel and windmill spin: the wheel and the blades on the spin wire at the source's speed, the per-slot blade kind and dye colour, TFC's rustic blade model"
 area: MECH
-status: open
+status: done
 wave: 55
 deps: [PAR-MECH-18]
 size: M
@@ -30,6 +30,7 @@ plan:
   - "PAR-MECH-18 generates the blocks with static displays (configuration/power/): the wheel is TFC's WaterWheelModel baked into tfp:block/power/water_wheel (render items tfp:render/power/water_wheel/<wood>, drawn at scale 4), the windmill draws the axle's shaft and count white default blades (tfp:render/power/windmill_blade, scale 4, blade i at 360 / count * i) at rest; tfp:render/power/windmill_blade_lattice exists but is unused; the rustic model (rotations about x and z at 18 and 20 degrees, not one element axis) is not baked."
   - "Spin: let the spinning visuals (SpinShafts or a sibling like SpinCranks) take water wheel and windmill sources: RotationService reports them (MechanicalBlock WATER_WHEEL / WINDMILL source states, their speed and network), the item resolver reads the wheel's render item / the windmill's slots (the device record) on the region thread, and one display per blade turns about the axis with TFC's angle (-getRotationAngle + 2 pi / count * i); the CE appearances then keep only the carrier (as the axle's, PAR-MECH-12)."
   - "Blade looks: 16 dye render items (the default blade with a constant tint of DyeColor.getTextureDiffuseColor, white untinted), lattice, and rustic (WindmillBladeRusticModel: several displays, or a rotation-free approximation recorded as a divergence); TFC's renderWindmillExtras for a full set of 5 identical blades."
+  - "Done: 2026-12-23, water wheel and windmill spin verified in game (docs/verification/PAR-MECH-29/verdict.md)."
 tests:
   - "paper: a wheel and a windmill source report spawns one display (wheel) / count displays (windmill) per viewer and segments at the source speed; the blade item per slot picks its render item"
   - "datagen: the dye render items and their tints; the rustic blade model"
