@@ -513,7 +513,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-INFRA-65 | Block flammability in-game verification and the flammability.spread self-test case | INFRA | 48 | done |
 | PAR-INFRA-67 | Device use: the vanilla client's off-hand use after the main hand must not act on the device | INFRA | 49 | done |
 | PAR-INFRA-68 | A block removed by a support rule must drop its own item (power loom loses it today) | INFRA | 53 | open |
-| PAR-DECO-18 | Sandstone stairs, slabs and walls and the calcite spike | DECO | 49 | open |
+| PAR-DECO-18 | Sandstone stairs, slabs and walls and the calcite spike | DECO | 49 | done |
 | PAR-POT-14 | Pit kiln block: CraftEngine entry, hitboxes and look per stage, config keys, self-test kiln.fire, in-game check | POTTERY | 25 | done |
 | PAR-FARM-27 | Worldgen placement of fruit trees, bananas and wild spreading crop fruit | FARM | 34 | done |
 | PAR-FARM-28 | Fruit tree splicing and hoe overlay lines for fruit trees and bananas | FARM | 34 | done |
@@ -521,7 +521,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-FARM-23 | Fruit and wild spreading crop blocks: tfp:fruit pumpkin/melon (and rotten), hitbox rows, loot, wild crop worldgen fruit | FARM | 31 | done |
 | PAR-FARM-24 | Wire SpreadingFruit into the crop device: fruit placement at full growth, crowding limit, fruit sides | FARM | 31 | done |
 
-| PAR-DECO-19 | Alabaster and mud brick stairs, slabs and walls; wattle and daub | DECO | 49 | open |
+| PAR-DECO-19 | Alabaster and mud brick stairs, slabs and walls; wattle and daub | DECO | 49 | done |
 | PAR-DECO-20 | Wood log, stripped log, wood and leaves block models missing from the pack: the blocks draw as missing-texture cubes in game | DECO | 21 | done |
 | PAR-WORLD-55 | In-game verification of PAR-WORLD-11 and PAR-WORLD-44: dead forests and mangroves; wood plant blocks | WORLD | 24 | blocked |
 | PAR-WORLD-56 | Per-world TFC settings in the remaining climate readers (fog, crops, farmland, wild crops, rising rocks, regrowth, water terrain, calendar sample) | WORLD | 30 | done |
@@ -564,6 +564,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-37 | Chest extras, third part: trapped chest signal, waterlogging, better carrier, screen title (follow-up of PAR-DECO-27) | DECO | 49 | done |
 | PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | open |
 | PAR-DECO-39 | Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22) | DECO | 50 | open |
+| PAR-DECO-40 | Wattle and daub (follow-up of PAR-DECO-19) | DECO | 50 | open |
 | PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |

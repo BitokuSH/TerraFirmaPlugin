@@ -2,7 +2,7 @@
 id: PAR-DECO-18
 title: "Sandstone stairs, slabs and walls and the calcite spike"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-08, PAR-DECO-06]
 size: M
@@ -26,6 +26,6 @@ done_criteria:
 
 # PAR-DECO-18: Sandstone stairs, slabs and walls and the calcite spike
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: 63 sandstone shape blocks (`configuration/sandstone/<kind>.yml`) and calcite, hitbox-only; calcite has no support rule yet. Generator: `building.BuildingShapes`; test: `BuildingShapesTest`.

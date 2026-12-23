@@ -91,14 +91,11 @@ public final class BlockCoverage {
         Owner.of("(grass|clay_grass|coarse_dirt|mud|rooted_dirt)/.+|peat|peat_grass|"
             + "kaolin_clay_grass|(pink|red|white)_kaolin_clay", "PAR-WORLD-04", "soil block set per soil variant, peat, kaolin"),
         Owner.of("deposit/.+|groundcover/.+|ore/small_.+", "PAR-WORLD-09", "ore deposits, groundcover, small ores"),
-        Owner.of("(raw|smooth|cut)_sandstone/[a-z]+_(slab|stairs|wall)|calcite", "PAR-DECO-18",
-            "sandstone stairs, slabs and walls, calcite spike (the cubes, hardened clay, halite and coal are PAR-DECO-08, emitted)"),
         // building blocks
         Owner.of("drying_bricks/.+", "PAR-POT-08", "drying mud bricks"),
         Owner.of("smooth_mud_bricks|reinforced_fire_bricks|fire_brick_shelf|fireproof_door|fire_clay_block", "PAR-DECO-16",
             "fire brick extras and smooth mud bricks"),
-        Owner.of("(alabaster/(raw|bricks|polished)(/[a-z_]+)?|mud_bricks/[a-z]+)_(slab|stairs|wall)|wattle(/.+)?", "PAR-DECO-19",
-            "stairs, slabs and walls of alabaster and mud bricks, wattle and daub (the cubes, fire bricks and aggregate are PAR-DECO-07, emitted)"),
+        Owner.of("wattle(/.+)?", "PAR-DECO-40", "wattle and daub"),
         Owner.of("thatch", "PAR-POT-08", "thatch block (slows movement)"),
         Owner.of("wood/planks/palm_mosaic_(stairs|slab)|tree_roots|light", "PAR-DECO-30",
             "palm mosaic stairs and slabs, tree roots, light block (the golden bamboo block is PAR-DECO-23, emitted; the crates and the palm mosaic cube are PAR-DECO-12, emitted)"),

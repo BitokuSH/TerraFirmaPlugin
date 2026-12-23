@@ -1062,6 +1062,10 @@ public final class HitboxDemands {
             }
         }
         addDecorShapes(d); // PAR-DECO-22
+        addBuildingShapes(d); // PAR-DECO-18, PAR-DECO-19
+        for (String[] state : calciteStates()) {
+            d.add(new Demand(CALCITE_ID, state[0], state[1], 0, HitboxAllocation.TRANSPARENT, true, ROCK_FAMILY_WEIGHT));
+        }
         // PAR-DECO-30: the palm mosaic stairs and slab on the shared stone brick twins of the rock and metal ones, and the light
         // block (16 levels, wet or dry) on the no-collision groundcover carrier of the potted sapling, drawn empty.
         for (String facing : TfcShapes.STAIRS_FACINGS) {
@@ -1493,6 +1497,52 @@ public final class HitboxDemands {
         return Decor.WALLS;
     }
 
+    /** PAR-DECO-18: TFC's sandstone kinds and sand colours. */
+    public static final List<String> SANDSTONE_KINDS = List.of("raw", "smooth", "cut");
+    public static final List<String> SAND_COLORS = List.of("brown", "white", "black", "red", "yellow", "green", "pink");
+    /** PAR-DECO-19: the dye colours of alabaster and the soils of mud bricks. */
+    public static final List<String> DYE_COLORS = List.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink",
+        "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
+    public static final List<String> MUD_SOILS = List.of("alfisol", "andisol", "aridisol", "entisol", "fluvisol", "mollisol",
+        "oxisol", "podzol");
+    private static final List<String> SHAPE_SUFFIXES = List.of("_slab", "_stairs", "_wall");
+
+    /** PAR-DECO-18: the shape block paths of one sandstone kind. */
+    public static List<String> sandstoneShapes(String kind) {
+        return shapePaths(kind + "_sandstone/", SAND_COLORS);
+    }
+
+    /** PAR-DECO-19: the alabaster brick and polished shape paths (raw alabaster has no shapes). */
+    public static List<String> alabasterShapes() {
+        List<String> paths = new ArrayList<>(shapePaths("alabaster/bricks/", DYE_COLORS));
+        paths.addAll(shapePaths("alabaster/polished/", DYE_COLORS));
+        return paths;
+    }
+
+    /** PAR-DECO-19: the mud brick shape paths. */
+    public static List<String> mudBrickShapes() {
+        return shapePaths("mud_bricks/", MUD_SOILS);
+    }
+
+    private static List<String> shapePaths(String prefix, List<String> names) {
+        List<String> paths = new ArrayList<>();
+        for (String name : names) {
+            for (String suffix : SHAPE_SUFFIXES) {
+                paths.add(prefix + name + suffix);
+            }
+        }
+        return paths;
+    }
+
+    /** Every PAR-DECO-18 and PAR-DECO-19 shape block id. */
+    static List<String> buildingShapeIds() {
+        List<String> ids = new ArrayList<>();
+        SANDSTONE_KINDS.forEach(k -> sandstoneShapes(k).forEach(p -> ids.add("tfp:" + p)));
+        alabasterShapes().forEach(p -> ids.add("tfp:" + p));
+        mudBrickShapes().forEach(p -> ids.add("tfp:" + p));
+        return ids;
+    }
+
     /** Built on first use: the id lists it reads are initialised further down this class. */
     private static final class Decor {
         static final List<String> WALLS = walls();
@@ -1512,7 +1562,56 @@ public final class HitboxDemands {
             java.util.Map<String, String> m = new java.util.HashMap<>();
             WALLS.forEach(id -> m.put(id, WOOD_FENCE_TWIN));
             LOOSE_ROCKS.forEach(r -> m.put(aqueductId(r), METAL_SLAB_TWIN));
+            buildingShapeIds().forEach(id -> m.put(id, id.endsWith("_slab") ? METAL_SLAB_TWIN
+                : id.endsWith("_stairs") ? METAL_STAIRS_TWIN : WOOD_FENCE_TWIN));
             return java.util.Map.copyOf(m);
+        }
+    }
+
+    public static final String CALCITE_ID = "tfp:calcite";
+
+    /** PAR-DECO-18: the calcite states: appearance name, then the spike row carrying it (12 px wide shaft, narrower tip). */
+    public static List<String[]> calciteStates() {
+        List<String[]> states = new ArrayList<>();
+        for (boolean tip : new boolean[] {false, true}) {
+            for (boolean wet : new boolean[] {false, true}) {
+                states.add(new String[] {"tip=" + tip + ",waterlogged=" + wet,
+                    "tfc:rock/spike[part=" + (tip ? "middle" : "base") + "]"});
+            }
+        }
+        return states;
+    }
+
+    /** PAR-DECO-18, PAR-DECO-19: stairs and slabs on the stone brick twins, walls on the fence twin. */
+    private static void addBuildingShapes(List<Demand> d) {
+        for (String id : buildingShapeIds()) {
+            if (id.endsWith("_wall")) {
+                for (int mask = 0; mask < 16; mask++) {
+                    for (boolean wet : new boolean[] {false, true}) {
+                        d.add(new Demand(id, woodFenceAppearance(mask, wet), TfcShapes.fenceKey(mask, wet), 0,
+                            HitboxAllocation.TRANSPARENT, false, ROCK_FAMILY_WEIGHT));
+                    }
+                }
+            } else if (id.endsWith("_stairs")) {
+                for (String facing : TfcShapes.STAIRS_FACINGS) {
+                    for (String half : TfcShapes.STAIRS_HALVES) {
+                        for (String shape : TfcShapes.STAIRS_SHAPES) {
+                            for (boolean wet : new boolean[] {false, true}) {
+                                d.add(new Demand(id, woodStairsAppearance(facing, half, shape, wet),
+                                    TfcShapes.stairsKey(facing, half, shape, wet), 0, HitboxAllocation.TRANSPARENT, false,
+                                    ROCK_FAMILY_WEIGHT));
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (String type : WOOD_SLAB_CARRIED_TYPES) {
+                    for (boolean wet : new boolean[] {false, true}) {
+                        d.add(new Demand(id, woodSlabAppearance(type, wet), TfcShapes.slabKey(type, wet), 0,
+                            HitboxAllocation.TRANSPARENT, false, ROCK_FAMILY_WEIGHT));
+                    }
+                }
+            }
         }
     }
 

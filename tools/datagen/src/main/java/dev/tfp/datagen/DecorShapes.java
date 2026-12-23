@@ -72,7 +72,15 @@ public final class DecorShapes {
         Map<String, Object> renderItems = new LinkedHashMap<>();
         int states = 0;
         for (Spec s : specs) {
-            blocks.put(s.id(), block(tfc, out, s, tags.getOrDefault(Json.FROM_NS + ":" + s.path(), List.of()), renderItems));
+            List<String> own = new ArrayList<>(tags.getOrDefault(Json.FROM_NS + ":" + s.path(), List.of()));
+            // TFC tags some of these through other tags (#minecraft:walls and the like), which the direct scan misses.
+            if (s.tool() && !own.contains("minecraft:mineable/pickaxe")) {
+                own.add("minecraft:mineable/pickaxe");
+            }
+            if (s.shape().equals(WALL) && !own.contains("minecraft:walls")) {
+                own.add("minecraft:walls");
+            }
+            blocks.put(s.id(), block(tfc, out, s, own, renderItems));
             item(tfc, out, s.path(), items);
             states += STATES.get(s.shape());
         }
@@ -80,7 +88,7 @@ public final class DecorShapes {
         return states;
     }
 
-    static void writeRoot(OutputTree out, String file, String header, Map<String, Object> blocks, Map<String, Object> items,
+    public static void writeRoot(OutputTree out, String file, String header, Map<String, Object> blocks, Map<String, Object> items,
             Map<String, Object> renderItems) {
         Map<String, Object> all = new LinkedHashMap<>(items);
         all.putAll(renderItems);
