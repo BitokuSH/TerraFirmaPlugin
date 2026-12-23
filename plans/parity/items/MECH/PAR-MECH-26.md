@@ -2,7 +2,7 @@
 id: PAR-MECH-26
 title: "Crankshaft as TFC: the turning wheel and the shaft's stroke (TFC CrankshaftBlockEntityRenderer), the axle stub, TFC's base and shaft outlines"
 area: MECH
-status: open
+status: done
 wave: 55
 deps: [PAR-MECH-21]
 size: M
@@ -28,6 +28,7 @@ plan:
   - "Moving parts: packet displays like the spinning shafts (PAR-MECH-12), fed by the network actor's rotation of the base (CrankSinks / RotationService.rotation): the wheel as a turning display, the shaft as interpolated transforms of its three cuboids."
   - "Outlines: demands for tfp:crankshaft (BASE_SHAPES per facing, SHAFT_SHAPES with TFC's (index + 3) % 4) in HitboxDemands, carriers from HitboxAllocation.agreed instead of the barrier."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
+  - "Done 2026-12-23: in game on Paper 1.21.11 (docs/verification/PAR-MECH-26/verdict.md)."
 tests:
   - "datagen: the carriers per state; paper: the wheel display's angle follows the rotation, the shaft transform follows shaftMovement"
 done_criteria:
@@ -35,7 +36,5 @@ done_criteria:
 ---
 
 # PAR-MECH-26: Crankshaft as TFC
-
-> Claimed: claude MECH session 011osUpA, 2026-11-25
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

@@ -461,8 +461,8 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-MECH-24 | Axle, encased axle, clutch and creative motor cannot be placed by item: CraftEngine's hardcoded axis behaviour casts the string property | MECH | 54 | done |
 | PAR-MECH-20 | Bladed axle as TFC: the axle with a steel blade, its network node and spinning blade, the trip hammer's drive | MECH | 53 | done |
 | PAR-MECH-21 | Crankshaft in game: the tfp:crankshaft CE block, its sink node in the rotation network (CrankRotation), the powered bellows in-game check | MECH | 54 | done |
-| PAR-MECH-25 | Crankshaft in game: a creative motor or water wheel turns a crankshaft that drives a bellows into a charcoal forge (PAR-MECH-21 in-game check) | MECH | 55 | open |
-| PAR-MECH-26 | Crankshaft as TFC: the turning wheel and the shaft's stroke (TFC CrankshaftBlockEntityRenderer), the axle stub, TFC's base and shaft outlines | MECH | 55 | open |
+| PAR-MECH-25 | Crankshaft in game: a creative motor or water wheel turns a crankshaft that drives a bellows into a charcoal forge (PAR-MECH-21 in-game check) | MECH | 55 | done |
+| PAR-MECH-26 | Crankshaft as TFC: the turning wheel and the shaft's stroke (TFC CrankshaftBlockEntityRenderer), the axle stub, TFC's base and shaft outlines | MECH | 55 | done |
 | PAR-MECH-27 | Trip hammer in game: the tfp:trip_hammer CE block (TFC model, outline, item, loot), the block coverage owner, the in-game check of PAR-MECH-07 | MECH | 56 | open |
 | PAR-MECH-28 | Crankshaft outlines as TFC: tfc-shapes rows for BASE_SHAPES and SHAFT_SHAPES ((index + 3) % 4), HitboxDemands rows and the carriers from HitboxAllocation.agreed instead of the barrier | MECH | 56 | open |
 | PAR-MECH-29 | Water wheel and windmill spin: the wheel and the blades on the spin wire at the source's speed, the per-slot blade kind and dye colour, TFC's rustic blade model | MECH | 55 | open |
@@ -568,6 +568,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |
 | PAR-METAL-29 | Vessels take molten metal from the charcoal forge's extra slots and the crucible's output slot (follow-up of PAR-METAL-22, -23, -25) | METAL | 34 | done |
+| PAR-METAL-30 | Bellows placed by hand always faces north: TFC faces it from the player's look direction | METAL | 56 | open |
 | PAR-DECO-25 | Sign runtime: placement rotation, text editing, text display, sign carriers (follow-up of PAR-DECO-03) | DECO | 47 | done |
 | PAR-DECO-26 | Chest extras: lid animation, trapped chest signal, waterlogging, better carrier, automation, custom names (follow-up of PAR-DECO-04) | DECO | 47 | done |
 | PAR-DECO-29 | Rack extras: shelf placed items, lectern book, bookshelf power and signal, better carriers, waterlogging (follow-up of PAR-DECO-05) | DECO | 47 | open |

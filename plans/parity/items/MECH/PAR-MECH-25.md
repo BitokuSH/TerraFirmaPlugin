@@ -2,7 +2,7 @@
 id: PAR-MECH-25
 title: "Crankshaft in game: a creative motor or water wheel turns a crankshaft that drives a bellows into a charcoal forge (PAR-MECH-21 in-game check)"
 area: MECH
-status: open
+status: done
 wave: 55
 deps: [PAR-MECH-21]
 size: S
@@ -21,6 +21,7 @@ plan:
   - "Created by PAR-MECH-21 (deferred in-game check, PROTOCOL 6.5): the CE block tfp:crankshaft, its sink node (paper/rotation CrankSinks) and the CrankRotation service are done and tested off-server. A failure is fixed through PAR-MECH-21's files (tools/datagen crankshaft, paper/rotation, core/rotation MechanicalBlock) or a follow-up."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
   - "Pending in-game check (container cannot run client): 2026-12-22 retry, no xdotool available (apt cannot locate it), so no block can be placed by the headless bot. No code left in this item."
+  - "Done 2026-12-23: in game on Paper 1.21.11 (docs/verification/PAR-MECH-25/verdict.md). Follow-up PAR-METAL-30 (bellows facing)."
 tests:
   - "none (in-game check)"
 done_criteria:
@@ -28,7 +29,5 @@ done_criteria:
 ---
 
 # PAR-MECH-25: Crankshaft in game
-
-> Claimed: claude MECH A session 011osUp9, 2026-12-23
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
