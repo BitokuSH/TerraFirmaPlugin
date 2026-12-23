@@ -30,4 +30,6 @@ done_criteria:
 
 # PAR-WORLD-72: Tree leaves leftovers: non-occluding for the ore overlays, foliage colour on the item icon
 
+> Claimed: sonnet-subagent PAR-WORLD-72, 2026-12-23
+
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
