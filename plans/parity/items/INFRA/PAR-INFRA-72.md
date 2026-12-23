@@ -26,4 +26,6 @@ done_criteria:
 
 # PAR-INFRA-72: Real block state budget
 
+> Claimed: agent par-infra-72, 2026-12-23
+
 Follow `plans/parity/PROTOCOL.md`.
