@@ -184,3 +184,4 @@ dev.tfp.paper.vehicle.VehicleModule
 dev.tfp.paper.rope.RopeModule
 dev.tfp.paper.wattle.WattleModule
 dev.tfp.paper.aqueduct.AqueductModule
+dev.tfp.paper.workbench.WorkbenchModule

@@ -2,7 +2,7 @@
 id: PAR-DECO-17
 title: "Wood workbenches: the 20 tfc:wood/workbench blocks as CE blocks that open the 3x3 crafting grid"
 area: DECO
-status: open
+status: done
 wave: 41
 deps: [PAR-DECO-01, PAR-PROC-03, PAR-INFRA-17, PAR-INFRA-07]
 size: M
@@ -53,6 +53,7 @@ done_criteria:
 
 # PAR-DECO-17: Wood workbenches: the 20 tfc:wood/workbench blocks as CE blocks that open the 3x3 crafting grid
 
-> Claimed: DECO B session, 2026-12-23
-
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
+
+Done: 20 workbenches (`workbench.WorkbenchBlocks`, renderer cubes with TFC's model), the 20 workbench recipes are now emitted, and `paper/workbench` opens the 3x3 screen and closes it beyond 8 blocks or when the block goes. Tests: `WorkbenchBlocksTest`, `WorkbenchMockBukkitTest`.
+Pending in-game check (container cannot run client).

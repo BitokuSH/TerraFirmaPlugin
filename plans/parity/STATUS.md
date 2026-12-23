@@ -366,7 +366,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-10 | Ropes, rope anchors and rope knots | DECO | 40 | done |
 | PAR-FAUNA-03 | Entity texture variants, gendered and aged textures, render review | FAUNA | 40 | done |
 | PAR-FAUNA-04 | Spawning by climate on Paper | FAUNA | 40 | done |
-| PAR-DECO-17 | Wood workbenches: the 20 tfc:wood/workbench blocks as CE blocks that open the 3x3 crafting grid | DECO | 41 | open |
+| PAR-DECO-17 | Wood workbenches: the 20 tfc:wood/workbench blocks as CE blocks that open the 3x3 crafting grid | DECO | 41 | done |
 | PAR-FAUNA-05 | Livestock: feeding, familiarity and breeding interactions | FAUNA | 41 | done |
 | PAR-PROC-06 | Loom: weaving cloth, burlap, wool, silk | PROC | 41 | done |
 | PAR-PROC-07 | Sewing table GUI | PROC | 41 | done |

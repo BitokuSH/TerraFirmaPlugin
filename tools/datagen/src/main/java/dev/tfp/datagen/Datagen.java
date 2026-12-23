@@ -80,6 +80,9 @@ public final class Datagen {
         if (dev.tfp.datagen.building.BuildingShapes.available(tfc)) { // PAR-DECO-18, PAR-DECO-19
             dev.tfp.datagen.building.BuildingShapes.run(tfc, out);
         }
+        if (dev.tfp.datagen.workbench.WorkbenchBlocks.available(tfc)) { // PAR-DECO-17, before the recipes
+            dev.tfp.datagen.workbench.WorkbenchBlocks.run(tfc, out);
+        }
         if (dev.tfp.datagen.building.WattleBlocks.available(tfc)) { // PAR-DECO-40
             dev.tfp.datagen.building.WattleBlocks.run(tfc, out);
         }
