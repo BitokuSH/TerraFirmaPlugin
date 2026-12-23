@@ -28,4 +28,6 @@ done_criteria:
 
 # PAR-WORLD-71: Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states
 
+> Claimed: PAR-WORLD-71 worker (session_011osUp7HQecRq5FGnD5Lu9X), 2026-12-23
+
 All fields live in the front matter above; the loop parses them. Follow `plans/parity/PROTOCOL.md`.
