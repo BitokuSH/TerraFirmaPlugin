@@ -29,4 +29,6 @@ done_criteria:
 
 # PAR-DECO-39: Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22)
 
+> Claimed: DECO B session, 2026-12-23
+
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
