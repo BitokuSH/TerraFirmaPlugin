@@ -27,5 +27,6 @@ done_criteria:
 ---
 
 # PAR-TOOL-12: Chisel use that starts a real collapse is aborted
+> Claimed: DECO A session, 2026-12-23
 
 Follow-up created by PAR-TOOL-09. Follow `plans/parity/PROTOCOL.md`.
