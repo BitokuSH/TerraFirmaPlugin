@@ -585,4 +585,4 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-WORLD-70 | Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states | WORLD | 57 | done |
 | PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | open |
 | PAR-INFRA-72 | A clean install runs out of CraftEngine real block states | INFRA | 57 | open |
-| PAR-INFRA-73 | Fit the content under CraftEngine's 100000 real block state cap | INFRA | 58 | open |
+| PAR-INFRA-73 | Fit the content under CraftEngine's 100000 real block state cap | INFRA | 58 | done |

@@ -18,6 +18,8 @@ import java.util.Set;
 public final class ThirdPartyEdits {
     /** CraftEngine's own default for {@code block.serverside-blocks}; we never go below it. */
     public static final int CE_DEFAULT_SERVERSIDE_BLOCKS = 2000;
+    /** CraftEngine 26.9.2 reads {@code block.serverside-blocks} as {@code min(value, 100000)}: more states cannot load. */
+    public static final int CE_MAX_SERVERSIDE_BLOCKS = 100_000;
     /** {@code dependency-bootstrap} §6: below 1.21.2 CraftEngine claims custom-model-data floats we use. */
     public static final String MIN_PACK_VERSION = "1.21.4";
 
@@ -26,7 +28,7 @@ public final class ThirdPartyEdits {
 
     /**
      * {@code serverside-blocks} needed for {@code states} CraftEngine block states: +25 % margin, rounded up
-     * to CraftEngine's recommended step of 1000, never below its default.
+     * to CraftEngine's recommended step of 1000, never below its default nor above its cap.
      */
     public static int serversideBlocks(int states) {
         if (states < 0) {
@@ -34,7 +36,7 @@ public final class ThirdPartyEdits {
         }
         long withMargin = (long) Math.ceil(states * 1.25);
         long rounded = (withMargin + 999) / 1000 * 1000;
-        return (int) Math.max(CE_DEFAULT_SERVERSIDE_BLOCKS, rounded);
+        return (int) Math.max(CE_DEFAULT_SERVERSIDE_BLOCKS, Math.min(rounded, CE_MAX_SERVERSIDE_BLOCKS));
     }
 
     /** @param ceStates how many CraftEngine block states our content defines (datagen report) */

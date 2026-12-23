@@ -297,7 +297,7 @@ public final class FruitTreeDevice {
         FruitTreeState reset = state.withLastUpdate(now);
         int cyclesLeft = (int) Math.min(cycles, MAX_CYCLES) - 1;
         int stage = p.intProp("stage", 0);
-        int saplings = p.intProp("saplings", 0);
+        int saplings = p.intProp("saplings", 1);
         List<FruitTreeGrowth.Placement> placements = FruitTreeGrowth.grow(terrain(fx, block, p.tree()), stage, saplings, fx.random());
         if (placements.isEmpty()) {
             return Optional.of(reset);

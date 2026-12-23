@@ -60,8 +60,8 @@ class FruitTreeBlocksTest {
     @Test
     void treesAreTfcsEight() {
         assertThat(FruitTreeBlocks.trees(tfc)).isEqualTo(HitboxDemands.FRUIT_TREES);
-        // per tree: 4 + 2560 + 256 + 8 states
-        assertThat(treeStates).isEqualTo(8 * (4 + 4 * 5 * 2 * 64 + 4 * 64 + 8));
+        // per tree: 4 + 2048 + 256 + 8 states
+        assertThat(treeStates).isEqualTo(8 * (4 + 4 * 4 * 2 * 64 + 4 * 64 + 8));
     }
 
     @Test
@@ -71,6 +71,7 @@ class FruitTreeBlocksTest {
         Map<String, Object> grow = states(block(f, "tfp:plant/cherry_growing_branch"));
         assertThat(((Map<String, Object>) grow.get("properties")).keySet())
             .containsExactly("stage", "saplings", "natural", "north", "east", "south", "west", "up", "down");
+        assertThat(String.valueOf(grow.get("properties"))).contains("saplings={type=int, range=1~4, default=1}");
         assertThat((Map<String, Object>) grow.get("appearances")).hasSize(64);
         assertThat(((Map<String, Object>) states(block(f, "tfp:plant/cherry_branch")).get("appearances"))).hasSize(64);
         assertThat(((Map<String, Object>) states(block(f, "tfp:plant/cherry_sapling")).get("appearances"))).hasSize(4);

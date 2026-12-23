@@ -44,7 +44,7 @@ import java.util.function.Function;
 
 /**
  * PAR-FARM-16: TFC's eight fruit trees as CraftEngine blocks ({@code craftengine/tfp/configuration/fruittree/<tree>.yml}):
- * {@code tfp:plant/<tree>_sapling} ({@code saplings} 1..4), {@code _growing_branch} ({@code stage} 0..3, {@code saplings} 0..4,
+ * {@code tfp:plant/<tree>_sapling} ({@code saplings} 1..4), {@code _growing_branch} ({@code stage} 0..3, {@code saplings} 1..4,
  * {@code natural}, the six connection flags), {@code _branch} ({@code stage}, the flags) and {@code _leaves} ({@code lifecycle},
  * {@code persistent}). The device kind {@code tfp:fruit_tree} of PAR-FARM-08 runs them.
  *
@@ -347,7 +347,7 @@ public final class FruitTreeBlocks {
             s -> new Look("s_" + s.get("saplings"), HitboxDemands.FRUIT_SAPLING_PATTERN), settings("0", "hoe"),
             langKey(t + "_sapling")));
         List<DeviceProperty> growing = new ArrayList<>(List.of(DeviceProperty.range("stage", 0, 3, 0),
-            DeviceProperty.range("saplings", 0, 4, 0), DeviceProperty.bool("natural", false)));
+            DeviceProperty.range("saplings", 1, 4, 1), DeviceProperty.bool("natural", false)));
         growing.addAll(flags(true));
         out.add(block(tfc, HitboxDemands.fruitId(t, "growing_branch"), t + "_growing_branch", growing, pipeLook(),
             settings("1.0", "axe"), null));

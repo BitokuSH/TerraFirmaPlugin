@@ -83,6 +83,7 @@ class ThirdPartyEditsTest {
         assertThat(ThirdPartyEdits.serversideBlocks(1353)).isEqualTo(2000);
         assertThat(ThirdPartyEdits.serversideBlocks(1601)).isEqualTo(3000);
         assertThat(ThirdPartyEdits.serversideBlocks(4000)).isEqualTo(5000);
+        assertThat(ThirdPartyEdits.serversideBlocks(97_951)).isEqualTo(ThirdPartyEdits.CE_MAX_SERVERSIDE_BLOCKS);
         String ce = fixture("craftengine-config.yml");
         assertThat(edit(Target.CRAFTENGINE_CONFIG, "block.serverside-blocks").plan(ce, null).outcome()).isEqualTo(Outcome.UNCHANGED);
         ConfigEdit big = ThirdPartyEdits.all(5000).stream().filter(e -> e.key().equals("block.serverside-blocks")).findFirst().orElseThrow();
