@@ -474,11 +474,12 @@ public final class OreOverlays {
      * {@value #OCCLUDING}: every tfp block of the CE configuration, split into the opaque full cubes (the allocator's
      * demand: rock, ore, soil, sand families, each drawn on a full-cube visual state) and the rest, whose visual does not
      * occlude a full face (devices, renderer-drawn blocks, and every family not drawn on an allocator cube: slabs,
-     * stairs, plants, leaves as they are emitted). A face of an ore next to a non-occluding block is exposed.
+     * stairs, plants, the see-through tree leaves). A face of an ore next to a non-occluding block is exposed.
      */
     static JsonObject occludingJson(OutputTree out, List<VisualDemand> demand) {
         SortedSet<String> cubes = new TreeSet<>();
-        demand.forEach(d -> cubes.add(Json.TO_NS + ":" + d.blockId()));
+        demand.stream().filter(d -> !d.treeLeaves()) // PAR-WORLD-72: see-through, so the overlay behind them shows
+            .forEach(d -> cubes.add(Json.TO_NS + ":" + d.blockId()));
         SortedSet<String> all = ceBlocks(out);
         if (!all.containsAll(cubes)) {
             Set<String> missing = new TreeSet<>(cubes);

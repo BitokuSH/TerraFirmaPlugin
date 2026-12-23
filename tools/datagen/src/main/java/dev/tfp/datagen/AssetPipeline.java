@@ -16,6 +16,7 @@ import dev.tfp.datagen.oreoverlay.OreOverlays;
 import dev.tfp.datagen.visuals.Profile;
 import dev.tfp.datagen.visuals.VisualAllocator;
 import dev.tfp.datagen.visuals.VisualDemand;
+import dev.tfp.datagen.wood.WoodPlantBlocks;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.nio.charset.StandardCharsets;
@@ -993,6 +994,9 @@ public final class AssetPipeline {
                 throw new DatagenException("ore block item tfp:" + id + " needs the host rock model " + ore.rockModel());
             }
             file.items.put(Json.TO_NS + ":" + id, OreOverlays.blockItemCall(ore, langKey("block", id)));
+        } else if (id.startsWith("wood/leaves/")) {
+            requireItemModel(id);
+            file.items.put(Json.TO_NS + ":" + id, leavesItem(id, WoodPlantBlocks.foliageColor(tfc)));
         } else {
             requireItemModel(id);
             file.items.put(Json.TO_NS + ":" + id,
@@ -1040,6 +1044,29 @@ public final class AssetPipeline {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> castMap(Object o) {
         return (Map<String, Object>) o;
+    }
+
+    /**
+     * PAR-WORLD-72: {@code tfp:item/block_item} with TFC's leaves item colour ({@code TFCColors.getFoliageColor(null)},
+     * tintindex 0 of vanilla's {@code block/leaves} parent), as a constant tint of the item model.
+     */
+    private static Map<String, Object> leavesItem(String id, int color) {
+        Map<String, Object> tint = new LinkedHashMap<>();
+        tint.put("type", "minecraft:constant");
+        tint.put("value", color);
+        Map<String, Object> model = new LinkedHashMap<>();
+        model.put("type", "minecraft:model");
+        model.put("path", Json.TO_NS + ":item/" + id);
+        model.put("tints", List.of(tint));
+        Map<String, Object> behavior = new LinkedHashMap<>();
+        behavior.put("type", "block_item");
+        behavior.put("block", Json.TO_NS + ":" + id);
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("material", "paper");
+        item.put("data", Map.of("item_name", "<!i><lang:" + langKey("block", id) + ">"));
+        item.put("model", model);
+        item.put("behavior", behavior);
+        return item;
     }
 
     private void requireItemModel(String id) {

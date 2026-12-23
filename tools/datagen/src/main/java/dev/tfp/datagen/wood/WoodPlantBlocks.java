@@ -387,7 +387,7 @@ public final class WoodPlantBlocks {
     }
 
     /** TFC's default foliage colour: {@code colormap/foliage.png} at the default climate. */
-    static int foliageColor(TfcCheckout tfc) {
+    public static int foliageColor(TfcCheckout tfc) {
         BufferedImage map = image(tfc.read(TEXTURES + "colormap/foliage.png"));
         return map.getRGB(FOLIAGE_X, FOLIAGE_Y) & 0xFFFFFF;
     }
