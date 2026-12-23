@@ -37,8 +37,17 @@ public final class ChestLid {
     private final Scheduler scheduler;
     private final BiConsumer<Block, BlockStateRef> writer;
 
+    private final BiConsumer<Block, BlockStateRef> powered;
+
     /** @param writer replaces the state of a custom block of the same id without physics (the placement's writer) */
     public ChestLid(CustomBlocks blocks, Scheduler scheduler, BiConsumer<Block, BlockStateRef> writer) {
+        this(blocks, scheduler, writer, writer);
+    }
+
+    /** @param powered writes a trapped chest with physics, so that redstone sees its signal change (PAR-DECO-37) */
+    public ChestLid(CustomBlocks blocks, Scheduler scheduler, BiConsumer<Block, BlockStateRef> writer,
+            BiConsumer<Block, BlockStateRef> powered) {
+        this.powered = Objects.requireNonNull(powered, "powered");
         this.blocks = Objects.requireNonNull(blocks, "blocks");
         this.scheduler = Objects.requireNonNull(scheduler, "scheduler");
         this.writer = Objects.requireNonNull(writer, "writer");
@@ -80,7 +89,8 @@ public final class ChestLid {
         if (found.isEmpty() || found.get().open() == open) {
             return;
         }
-        writer.accept(block, found.get().withOpen(open).state());
+        (found.get().id().startsWith(ChestBlocks.TRAPPED_CHEST + "/") ? powered : writer)
+            .accept(block, found.get().withOpen(open).state());
     }
 
     static void sound(World world, Location centre, boolean open) {

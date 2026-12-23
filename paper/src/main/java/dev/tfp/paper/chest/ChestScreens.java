@@ -28,6 +28,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -96,7 +98,7 @@ public final class ChestScreens implements Listener {
             return Optional.empty();
         }
         Screen screen = new Screen(link, chest.get());
-        GuiSession session = gui.open(viewer, screen(link.size()));
+        GuiSession session = gui.open(viewer, screen(link.size(), link.name()));
         if (session == null) {
             return Optional.empty();
         }
@@ -131,9 +133,11 @@ public final class ChestScreens implements Listener {
         return state(session) != null;
     }
 
-    private TfpGui screen(int size) {
+    private TfpGui screen(int size, String name) {
+        String title = name.isEmpty() ? "" : PlainTextComponentSerializer.plainText()
+            .serialize(GsonComponentSerializer.gson().deserialize(name));
         TfpGui.Builder b = TfpGui.builder(new ChestGeometry(size / ChestRules.COLUMNS), new GuiLayers(null, List.of()))
-            .label(p -> messages.get(p, size == ChestRules.SINGLE_SLOTS ? "gui.chest.title" : "gui.chest.double.title"));
+            .label(p -> !title.isEmpty() ? title : messages.get(p, size == ChestRules.SINGLE_SLOTS ? "gui.chest.title" : "gui.chest.double.title"));
         for (int slot = 0; slot < size; slot++) {
             b.input(slot, (s, i, stack) -> !GuiButtons.isButton(stack) && fits.test(stack));
         }

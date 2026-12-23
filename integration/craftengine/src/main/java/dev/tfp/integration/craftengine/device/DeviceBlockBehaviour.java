@@ -19,6 +19,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
+import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
@@ -26,6 +27,7 @@ import net.momirealms.craftengine.core.block.behavior.BlockBehaviorFactory;
 import net.momirealms.craftengine.core.block.behavior.EntityBlock;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
+import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.world.BlockPos;
@@ -120,6 +122,30 @@ public final class DeviceBlockBehaviour extends BukkitBlockBehavior implements E
             LOG.log(Level.SEVERE, "tfp:device comparator signal failed", e);
             return 0;
         }
+    }
+
+    /** PAR-DECO-37: TFC's trapped chest is a signal source; its block id is the only thing that marks it. */
+    @Override
+    public boolean isSignalSource(Object thisBlock, Object[] args) {
+        return block().id().toString().contains(":wood/trapped_chest/");
+    }
+
+    /** The viewers of the chest (one at a time): 1 while its {@code open} property is set. args: 0 state. */
+    @Override
+    @SuppressWarnings("unchecked")
+    public int getSignal(Object thisBlock, Object[] args) {
+        if (!isSignalSource(thisBlock, args)) {
+            return 0;
+        }
+        ImmutableBlockState state = BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);
+        Property<?> open = block().getProperty("open");
+        return state != null && open != null && Boolean.TRUE.equals(state.get((Property<Boolean>) open)) ? 1 : 0;
+    }
+
+    /** TFC's strong power goes up only. args: 0 state, 1 level, 2 pos, 3 direction. */
+    @Override
+    public int getDirectSignal(Object thisBlock, Object[] args) {
+        return "up".equalsIgnoreCase(String.valueOf(args[3])) ? getSignal(thisBlock, args) : 0;
     }
 
     /** args (all supported versions): 0 state, 1 Level, 2 pos, ... */

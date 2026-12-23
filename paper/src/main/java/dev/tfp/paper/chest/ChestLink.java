@@ -149,6 +149,18 @@ public final class ChestLink {
         return halves.getFirst();
     }
 
+    /** The custom name (component JSON) of the first named half, empty when unnamed (PAR-DECO-37). */
+    public String name() {
+        for (Block half : halves) {
+            Optional<DeviceService.Inspection> in = devices.inspect(half);
+            if (in.isPresent() && in.get().record().isPresent()
+                    && in.get().record().get().state() instanceof ChestState state && !state.name().isEmpty()) {
+                return state.name();
+            }
+        }
+        return "";
+    }
+
     /** The slots as stored (empty when a half is no longer a readable chest device). */
     public Optional<Snapshot> snapshot() {
         StackCodec stacks = devices.stacks();

@@ -397,4 +397,14 @@ class ChestMockBukkitTest extends MockServerTest {
 
         assertThat(entity.getItemStack().getItemMeta().customName()).isEqualTo(net.kyori.adventure.text.Component.text("Grain"));
     }
+
+    @Test
+    void onlyAWaterSourceWaterlogsAPlacedChest() {
+        assertThat(ChestPlacement.waterSource(Material.WATER.createBlockData())).isTrue();
+        assertThat(ChestPlacement.waterSource(Material.AIR.createBlockData())).isFalse();
+        ChestBlocks.Found wet = new ChestBlocks.Found(OAK, new dev.tfp.core.chest.ChestRules.Chest(
+            dev.tfp.core.chest.ChestSide.NORTH, dev.tfp.core.chest.ChestType.SINGLE)).withWaterlogged(true);
+        assertThat(ChestBlocks.parse(wet.withOpen(true).state())).get().extracting(ChestBlocks.Found::waterlogged)
+            .isEqualTo(true);
+    }
 }

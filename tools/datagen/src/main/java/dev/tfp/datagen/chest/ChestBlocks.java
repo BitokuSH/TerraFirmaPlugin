@@ -56,6 +56,8 @@ public final class ChestBlocks {
     public static final List<String> FACINGS = List.of("north", "east", "south", "west");
     /** The invisible full-collision carrier (PAR-INFRA-17's renderer cubes use it too). */
     public static final String CARRIER = "minecraft:barrier";
+    /** PAR-DECO-37: the carrier of a chest placed in water. */
+    public static final String WET_CARRIER = "minecraft:barrier[waterlogged=true]";
 
     static final String PACK = "craftengine/tfp/";
     public static final String CONFIG = PACK + "configuration/chest/";
@@ -111,6 +113,7 @@ public final class ChestBlocks {
                 DeviceBlockSpec spec = spec(tfc, kind, wood, strength);
                 Map<String, Object> entry = DeviceYaml.templated(spec);
                 copyModels(tfc, out, kind, wood);
+                wetStates(entry, id(path));
                 merge(entry, blocks, items);
                 count++;
             }
@@ -121,6 +124,21 @@ public final class ChestBlocks {
         }
         writeLang(tfc, out, woods);
         return count;
+    }
+
+    /** PAR-DECO-37: the waterlogged variants hold water. */
+    @SuppressWarnings("unchecked")
+    private static void wetStates(Map<String, Object> entry, String id) {
+        Map<String, Object> block = (Map<String, Object>) ((Map<String, Object>) entry.get("blocks")).get(id);
+        Map<String, Object> variants = (Map<String, Object>) ((Map<String, Object>) block.get("states")).get("variants");
+        variants.replaceAll((key, value) -> {
+            if (!key.contains("waterlogged=true")) {
+                return value;
+            }
+            Map<String, Object> wet = new LinkedHashMap<>((Map<String, Object>) value);
+            wet.put("settings", Map.of("fluid_state", "water"));
+            return wet;
+        });
     }
 
     @SuppressWarnings("unchecked")
@@ -174,19 +192,25 @@ public final class ChestBlocks {
         DeviceBlockSpec.Builder b = DeviceBlockSpec.builder(id(path))
             .property(DeviceProperty.names("facing", FACINGS, "north"))
             .property(DeviceProperty.names("type", TYPES, "single"))
-            .property(DeviceProperty.bool("open", false));
+            .property(DeviceProperty.bool("open", false))
+            .property(DeviceProperty.bool("waterlogged", false));
         DeviceAppearance.Carrier carrier = DeviceAppearance.Carrier.state(CARRIER);
         for (String type : TYPES) {
             b.renderItem(renderId(kind, type, wood), id(modelPath(kind, type, wood)));
             b.renderItem(renderId(kind, openType(type), wood), id(openModelPath(kind, type, wood)));
             for (String facing : FACINGS) {
-                b.appearance(DeviceAppearance.rendered(facing + "_" + type, carrier,
-                    List.of(DeviceAppearance.Renderer.item(renderId(kind, type, wood)).rotated(rotation(facing)))));
-                b.appearance(DeviceAppearance.rendered(facing + "_" + type + "_open", carrier,
-                    List.of(DeviceAppearance.Renderer.item(renderId(kind, openType(type), wood)).rotated(rotation(facing)))));
+                for (boolean wet : new boolean[] {false, true}) {
+                    DeviceAppearance.Carrier c = wet ? DeviceAppearance.Carrier.state(WET_CARRIER) : carrier;
+                    String suffix = wet ? "_wet" : "";
+                    b.appearance(DeviceAppearance.rendered(facing + "_" + type + suffix, c,
+                        List.of(DeviceAppearance.Renderer.item(renderId(kind, type, wood)).rotated(rotation(facing)))));
+                    b.appearance(DeviceAppearance.rendered(facing + "_" + type + "_open" + suffix, c,
+                        List.of(DeviceAppearance.Renderer.item(renderId(kind, openType(type), wood)).rotated(rotation(facing)))));
+                }
             }
         }
-        return b.everyState(s -> s.get("facing") + "_" + s.get("type") + (s.get("open").equals("true") ? "_open" : ""), null)
+        return b.everyState(s -> s.get("facing") + "_" + s.get("type") + (s.get("open").equals("true") ? "_open" : "")
+                + (s.get("waterlogged").equals("true") ? "_wet" : ""), null)
             .settings(DeviceBlockSpec.Settings.of(strength.toPlainString(), strength.toPlainString(), DeviceSound.WOOD, tool(tfc, path)))
             .loot(DeviceLoot.fromTfc(tfc, path))
             .deviceBehaviour()

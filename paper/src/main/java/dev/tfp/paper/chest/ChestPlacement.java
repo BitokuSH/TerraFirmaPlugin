@@ -20,7 +20,10 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import org.bukkit.block.Block;
+import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Levelled;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -53,7 +56,8 @@ public final class ChestPlacement implements Listener {
         BlockFace face = block.getFace(event.getBlockAgainst());
         ChestSide clicked = face == null ? null : of(face.getOppositeFace());
         boolean sneaking = player.isSneaking();
-        scheduler.region(block.getLocation(), () -> placed(block, looking, clicked, sneaking));
+        boolean water = waterSource(event.getBlockReplacedState().getBlockData());
+        scheduler.region(block.getLocation(), () -> placed(block, looking, clicked, sneaking, water));
     }
 
     /** Vanilla {@code Direction.fromYRot}: {@code floor(yaw / 90 + 0.5) & 3} is south, west, north, east. */
@@ -77,8 +81,16 @@ public final class ChestPlacement implements Listener {
         };
     }
 
+    static boolean waterSource(BlockData replaced) {
+        return replaced.getMaterial() == Material.WATER && replaced instanceof Levelled level && level.getLevel() == 0;
+    }
+
     /** Region thread: the placed chest takes its facing and type, and its new partner the opposite type. */
     void placed(Block block, ChestSide looking, ChestSide clicked, boolean sneaking) {
+        placed(block, looking, clicked, sneaking, false);
+    }
+
+    void placed(Block block, ChestSide looking, ChestSide clicked, boolean sneaking, boolean water) {
         Optional<ChestBlocks.Found> self = ChestBlocks.at(blocks, block);
         if (self.isEmpty()) {
             return;
@@ -86,7 +98,7 @@ public final class ChestPlacement implements Listener {
         Function<ChestSide, ChestRules.Chest> neighbours = side -> neighbour(block, self.get().id(), side)
             .map(ChestBlocks.Found::chest).orElse(null);
         ChestRules.Chest decided = ChestRules.placement(looking, clicked, sneaking, neighbours);
-        ChestBlocks.Found next = self.get().with(decided.facing(), decided.type());
+        ChestBlocks.Found next = self.get().with(decided.facing(), decided.type()).withWaterlogged(water);
         write(block, next);
         if (decided.type() != ChestType.SINGLE) {
             ChestSide toPartner = ChestRules.partnerSide(decided.facing(), decided.type());

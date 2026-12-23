@@ -2,7 +2,7 @@
 id: PAR-DECO-37
 title: "Chest extras, third part: trapped chest signal, waterlogging, better carrier, screen title (follow-up of PAR-DECO-27)"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-27]
 size: M
@@ -30,6 +30,7 @@ done_criteria:
 
 # PAR-DECO-37: Chest extras, third part (follow-up of PAR-DECO-27)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: trapped chest signal (`tfp:device` behaviour), waterlogging on placement into water, the custom name as screen title. The 14 x 14 x 14 carrier stays a barrier (no free state, ledger).
+Pending in-game check (container cannot run client).

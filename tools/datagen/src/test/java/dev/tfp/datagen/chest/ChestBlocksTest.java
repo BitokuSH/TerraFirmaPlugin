@@ -80,12 +80,17 @@ class ChestBlocksTest {
         assertThat(chest.get("loot").toString()).contains("tfp:loot_table/self");
         Map<String, Object> states = (Map<String, Object>) chest.get("states");
         Map<String, Object> props = (Map<String, Object>) states.get("properties");
-        assertThat(props.keySet()).containsExactly("facing", "type", "open");
+        assertThat(props.keySet()).containsExactly("facing", "type", "open", "waterlogged");
         assertThat(((Map<String, Object>) props.get("type")).get("values")).isEqualTo(List.of("single", "left", "right"));
         Map<String, Object> variants = (Map<String, Object>) states.get("variants");
-        assertThat(variants).hasSize(24).containsKeys("facing=north,type=single,open=false", "facing=west,type=right,open=true");
+        assertThat(variants).hasSize(48).containsKeys("facing=north,type=single,open=false,waterlogged=false",
+            "facing=west,type=right,open=true,waterlogged=true");
+        assertThat((Map<String, Object>) variants.get("facing=north,type=single,open=false,waterlogged=true"))
+            .containsEntry("settings", Map.of("fluid_state", "water"));
         Map<String, Object> apps = (Map<String, Object>) states.get("appearances");
-        assertThat(apps).hasSize(24);
+        assertThat(apps).hasSize(48);
+        assertThat(((Map<String, Object>) apps.get("north_single_wet")).get("state"))
+            .isEqualTo("minecraft:barrier[waterlogged=true]");
         Map<String, Object> west = (Map<String, Object>) apps.get("west_left");
         assertThat(west.get("state")).isEqualTo("minecraft:barrier");
         Map<String, Object> renderer = ((List<Map<String, Object>>) west.get("entity_renderer")).getFirst();
