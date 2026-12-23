@@ -1063,6 +1063,20 @@ public final class HitboxDemands {
         }
         addDecorShapes(d); // PAR-DECO-22
         addBuildingShapes(d); // PAR-DECO-18, PAR-DECO-19
+        // PAR-DECO-40: the bare wattle frame has no collision, so it takes a plant carrier; the filled ones are on the barrier.
+        for (int mask = 0; mask < 16; mask++) {
+            for (boolean wet : new boolean[] {false, true}) {
+                java.util.Map<String, String> state = new java.util.LinkedHashMap<>();
+                List<String> sides = List.of("top", "bottom", "left", "right");
+                for (int i = 0; i < sides.size(); i++) {
+                    state.put(sides.get(i), Boolean.toString((mask & (1 << i)) != 0));
+                }
+                state.put("woven", "false");
+                state.put("waterlogged", Boolean.toString(wet));
+                d.add(new Demand(WATTLE_ID, wattleAppearance(state), POTTED_SAPLING_ROW, 0, HitboxAllocation.TRANSPARENT, true,
+                    WOOD_PLANT_WEIGHT));
+            }
+        }
         for (String[] state : calciteStates()) {
             d.add(new Demand(CALCITE_ID, state[0], state[1], 0, HitboxAllocation.TRANSPARENT, true, ROCK_FAMILY_WEIGHT));
         }
@@ -1569,6 +1583,13 @@ public final class HitboxDemands {
     }
 
     public static final String CALCITE_ID = "tfp:calcite";
+    public static final String WATTLE_ID = "tfp:wattle";
+
+    /** PAR-DECO-40: the appearance of a wattle state ({@code top=true,...}), in the order of the map. */
+    public static String wattleAppearance(java.util.Map<String, String> state) {
+        return state.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue())
+            .collect(java.util.stream.Collectors.joining(","));
+    }
 
     /** PAR-DECO-18: the calcite states: appearance name, then the spike row carrying it (12 px wide shaft, narrower tip). */
     public static List<String[]> calciteStates() {

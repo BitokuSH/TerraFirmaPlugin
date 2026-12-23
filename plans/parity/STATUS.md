@@ -564,7 +564,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-37 | Chest extras, third part: trapped chest signal, waterlogging, better carrier, screen title (follow-up of PAR-DECO-27) | DECO | 49 | done |
 | PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | open |
 | PAR-DECO-39 | Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22) | DECO | 50 | open |
-| PAR-DECO-40 | Wattle and daub (follow-up of PAR-DECO-19) | DECO | 50 | open |
+| PAR-DECO-40 | Wattle and daub (follow-up of PAR-DECO-19) | DECO | 50 | done |
 | PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |

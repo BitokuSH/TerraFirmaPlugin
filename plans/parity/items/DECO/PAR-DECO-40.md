@@ -2,7 +2,7 @@
 id: PAR-DECO-40
 title: "Wattle and daub (follow-up of PAR-DECO-19)"
 area: DECO
-status: open
+status: done
 wave: 50
 deps: [PAR-DECO-19]
 size: M
@@ -27,6 +27,7 @@ done_criteria:
 
 # PAR-DECO-40: Wattle and daub (follow-up of PAR-DECO-19)
 
-> Claimed: DECO B session, 2026-12-23
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: 18 blocks (`building.WattleBlocks`, `configuration/wattle/wattle.yml`) and the building steps (`paper/wattle`). Tests: `WattleBlocksTest`, `WattleMockBukkitTest`.
+Pending in-game check (container cannot run client).

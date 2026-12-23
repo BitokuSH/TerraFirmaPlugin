@@ -182,3 +182,4 @@ dev.tfp.paper.misc.LightBlockModule
 dev.tfp.paper.misc.MiscDevicesModule
 dev.tfp.paper.vehicle.VehicleModule
 dev.tfp.paper.rope.RopeModule
+dev.tfp.paper.wattle.WattleModule

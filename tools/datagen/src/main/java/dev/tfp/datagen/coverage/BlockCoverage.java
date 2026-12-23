@@ -95,7 +95,6 @@ public final class BlockCoverage {
         Owner.of("drying_bricks/.+", "PAR-POT-08", "drying mud bricks"),
         Owner.of("smooth_mud_bricks|reinforced_fire_bricks|fire_brick_shelf|fireproof_door|fire_clay_block", "PAR-DECO-16",
             "fire brick extras and smooth mud bricks"),
-        Owner.of("wattle(/.+)?", "PAR-DECO-40", "wattle and daub"),
         Owner.of("thatch", "PAR-POT-08", "thatch block (slows movement)"),
         Owner.of("wood/planks/palm_mosaic_(stairs|slab)|tree_roots|light", "PAR-DECO-30",
             "palm mosaic stairs and slabs, tree roots, light block (the golden bamboo block is PAR-DECO-23, emitted; the crates and the palm mosaic cube are PAR-DECO-12, emitted)"),
