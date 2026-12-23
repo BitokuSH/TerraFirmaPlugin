@@ -2,7 +2,7 @@
 id: PAR-DECO-39
 title: "Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22)"
 area: DECO
-status: open
+status: done
 wave: 50
 deps: [PAR-DECO-22, PAR-DECO-31]
 size: M
@@ -29,6 +29,7 @@ done_criteria:
 
 # PAR-DECO-39: Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22)
 
-> Claimed: DECO B session, 2026-12-23
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: `paper/aqueduct` (open sides, water) and ropes on rock spike tips (`paper/rope`). Tests: `AqueductMockBukkitTest`, `RopeMockBukkitTest`.
+Pending in-game check (container cannot run client).

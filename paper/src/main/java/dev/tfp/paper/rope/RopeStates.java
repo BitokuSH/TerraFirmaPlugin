@@ -37,7 +37,36 @@ final class RopeStates {
     private static final Set<Material> WATER_PLANTS = Set.of(Material.KELP, Material.KELP_PLANT, Material.SEAGRASS,
         Material.TALL_SEAGRASS, Material.BUBBLE_COLUMN);
 
+    /** PAR-DECO-39: the rock spike a rope ties to and the anchor it becomes, per rock. */
+    static final String SPIKE_PREFIX = "tfp:rock/spike/";
+    static final String ROCK_ANCHOR_PREFIX = "tfp:rock/rope_anchor/";
+
     private RopeStates() {
+    }
+
+    static boolean isRockAnchor(String id) {
+        return id.startsWith(ROCK_ANCHOR_PREFIX);
+    }
+
+    static boolean isAnchor(String id) {
+        return id.equals(STEEL_ANCHOR) || isRockAnchor(id);
+    }
+
+    /** A dry rock spike tip ({@code canPlaceRopeOn}; the sturdy block below is the caller's check). */
+    static boolean isSpikeTip(BlockStateRef state) {
+        return state.id().startsWith(SPIKE_PREFIX) && "tip".equals(state.properties().get("part")) && !wet(state);
+    }
+
+    /** TFC {@code RockSpikeBlock.getAnchor}: the anchor of the spike's rock. */
+    static BlockStateRef anchorFor(BlockStateRef spike, Direction facing) {
+        return BlockStateRef.of(ROCK_ANCHOR_PREFIX + spike.id().substring(SPIKE_PREFIX.length()),
+            Map.of("facing", facing.name().toLowerCase(Locale.ROOT), WATERLOGGED, "false"));
+    }
+
+    /** {@code RockRopeAnchorBlock.getStateAfterRemoval}: the spike tip the anchor was made from. */
+    static BlockStateRef spikeFor(BlockStateRef anchor) {
+        return BlockStateRef.of(SPIKE_PREFIX + anchor.id().substring(ROCK_ANCHOR_PREFIX.length()),
+            Map.of("part", "tip", WATERLOGGED, anchor.properties().getOrDefault(WATERLOGGED, "false")));
     }
 
     /** One block: its custom state (null for a vanilla block) and its cell. */
@@ -66,6 +95,9 @@ final class RopeStates {
     /** The cell of a rope or anchor state; empty for any other block. */
     static Optional<RopeCell> cell(BlockStateRef state) {
         Map<String, String> p = state.properties();
+        if (isRockAnchor(state.id())) {
+            return Optional.of(RopeCell.anchor(facing(p)));
+        }
         return switch (state.id()) {
             case HANGING -> Optional.of(RopeCell.hanging(facing(p)));
             case ROPE -> Optional.of(RopeCell.grounded(facing(p), Boolean.parseBoolean(p.get("ascending"))));
@@ -89,7 +121,7 @@ final class RopeStates {
     }
 
     static boolean hasRope(BlockStateRef anchor) {
-        return Boolean.parseBoolean(anchor.properties().get(HAS_ROPE));
+        return isRockAnchor(anchor.id()) || Boolean.parseBoolean(anchor.properties().get(HAS_ROPE)); // a rock anchor exists only roped
     }
 
     static boolean wet(BlockStateRef state) {
@@ -99,6 +131,6 @@ final class RopeStates {
 
     /** {@code RopeItem.canPlaceRopeOn} for the metal anchor: bare and dry. */
     static boolean canTie(BlockStateRef state) {
-        return state.id().equals(STEEL_ANCHOR) && !hasRope(state) && !wet(state);
+        return state.id().equals(STEEL_ANCHOR) && !hasRope(state) && !wet(state) || isSpikeTip(state);
     }
 }

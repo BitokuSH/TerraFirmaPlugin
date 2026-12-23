@@ -105,7 +105,7 @@ final class RopeListener implements Listener {
         if (clicked != null && event.getHand() == EquipmentSlot.HAND && event.useInteractedBlock() != Event.Result.DENY
                 && !(player.isSneaking() && !(empty(player.getInventory().getItemInMainHand())
                     && empty(player.getInventory().getItemInOffHand())))
-                && state.filter(s -> s.id().equals(RopeStates.STEEL_ANCHOR) && RopeStates.hasRope(s)).isPresent()) {
+                && state.filter(s -> RopeStates.isAnchor(s.id()) && RopeStates.hasRope(s)).isPresent()) {
             event.setCancelled(true);
             player.swingHand(EquipmentSlot.HAND);
             ropes.recall(player, clicked, state.get());
@@ -120,10 +120,15 @@ final class RopeListener implements Listener {
         if (held(player) != null) {
             event.setCancelled(true);
             finish(player, event.getHand());
-        } else if (clicked != null && state.filter(RopeStates::canTie).isPresent()) {
+        } else if (clicked != null && state.filter(RopeStates::canTie).isPresent() && supported(clicked, state.get())) {
             event.setCancelled(true);
             tie(player, clicked);
         }
+    }
+
+    /** A rock spike takes a rope only on a sturdy block; the steel anchor stands where it survives. */
+    private boolean supported(Block block, BlockStateRef state) {
+        return !RopeStates.isSpikeTip(state) || ropes.sturdyBelow(block);
     }
 
     /** The knot the player can throw: tied by them and at most 7 blocks away. */

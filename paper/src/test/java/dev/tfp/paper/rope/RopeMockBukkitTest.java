@@ -45,7 +45,8 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 /** PAR-DECO-31 on MockBukkit with fakes of the CraftEngine adapter; the rope item is a string here. */
 class RopeMockBukkitTest extends MockServerTest {
     static final int Y = 65;
-    final FakeCustomBlocks blocks = new FakeCustomBlocks().known(RopeStates.ROPE, RopeStates.HANGING, RopeStates.STEEL_ANCHOR);
+    final FakeCustomBlocks blocks = new FakeCustomBlocks().known(RopeStates.ROPE, RopeStates.HANGING, RopeStates.STEEL_ANCHOR,
+        "tfp:rock/spike/granite", "tfp:rock/rope_anchor/granite");
     final Deque<Runnable> queue = new ArrayDeque<>();
     final List<String> dropped = new ArrayList<>();
     final List<BooleanSupplier> knotChecks = new ArrayList<>();
@@ -347,5 +348,20 @@ class RopeMockBukkitTest extends MockServerTest {
     void directionsFollowTheYaw() {
         assertThat(List.of(RopeListener.direction(0), RopeListener.direction(90), RopeListener.direction(-180), RopeListener.direction(-90),
             RopeListener.direction(44))).containsExactly(Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH);
+    }
+
+    @Test
+    void aRopeThrownFromASpikeTipMakesARockAnchorAndRecallGivesTheSpikeBack() {
+        blocks.place(at(0, Y), BlockStateRef.of("tfp:rock/spike/granite", Map.of("part", "tip", "waterlogged", "false")), false);
+        throwRope(4);
+
+        assertThat(state(0, Y)).isEqualTo("tfp:rock/rope_anchor/granite[facing=east,waterlogged=false]");
+        assertThat(state(1, Y)).startsWith("tfp:rope[");
+
+        hold(0);
+        click(at(0, Y));
+        settle();
+
+        assertThat(state(0, Y)).isEqualTo("tfp:rock/spike/granite[part=tip,waterlogged=false]");
     }
 }

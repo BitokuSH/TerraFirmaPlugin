@@ -108,6 +108,11 @@ final class RopeService {
         return new BlockPos(block.getX(), block.getY(), block.getZ());
     }
 
+    /** Whether the block under {@code block} has a sturdy top (a rock spike needs it to take a rope). */
+    boolean sturdyBelow(Block block) {
+        return plain.apply(block.getRelative(org.bukkit.block.BlockFace.DOWN)).sturdyTop();
+    }
+
     // ---- throw and recall ----
 
     /** {@code RopeItem.placeRopes} from the bare anchor at {@code anchor}. The player's thread, near the anchor. */
@@ -148,9 +153,14 @@ final class RopeService {
             placed++;
         }
         // TFC sets has_rope and corrects it a tick later when no rope could be placed
-        BlockStateRef roped = now.state().with("facing", thrown.anchorFacing().name().toLowerCase(java.util.Locale.ROOT))
-            .with(RopeStates.HAS_ROPE, Boolean.toString(placed > 0));
-        blocks.place(anchor, roped, false);
+        if (RopeStates.isSpikeTip(now.state())) {
+            if (placed > 0) { // a spike only becomes an anchor with a rope on it
+                blocks.place(anchor, RopeStates.anchorFor(now.state(), thrown.anchorFacing()), false);
+            }
+        } else {
+            blocks.place(anchor, now.state().with("facing", thrown.anchorFacing().name().toLowerCase(java.util.Locale.ROOT))
+                .with(RopeStates.HAS_ROPE, Boolean.toString(placed > 0)), false);
+        }
         if (placed > 0 && player.getGameMode() != GameMode.CREATIVE) {
             held.setAmount(held.getAmount() - placed);
             player.getInventory().setItem(hand, held.getAmount() <= 0 ? null : held);
@@ -165,13 +175,14 @@ final class RopeService {
         int taken = 0;
         for (int[] p : ropes.reversed()) {
             Block block = world.getBlockAt(p[0], p[1], p[2]);
-            if (RopeStates.STEEL_ANCHOR.equals(blocks.stateAt(block).map(BlockStateRef::id).orElse(null))) {
+            if (blocks.stateAt(block).map(BlockStateRef::id).filter(RopeStates::isAnchor).isPresent()) {
                 continue; // an anchor that happens to stand in the line is not rope
             }
             clear(block, false);
             taken++;
         }
-        blocks.place(anchor, state.with(RopeStates.HAS_ROPE, "false"), false);
+        blocks.place(anchor, RopeStates.isRockAnchor(state.id()) ? RopeStates.spikeFor(state)
+            : state.with(RopeStates.HAS_ROPE, "false"), false);
         if (player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
@@ -242,7 +253,8 @@ final class RopeService {
             drop.accept(block, state);
         }
         play(block.getLocation().toCenterLocation(),
-            state.id().equals(RopeStates.STEEL_ANCHOR) ? Sound.BLOCK_METAL_BREAK : Sound.BLOCK_WOOL_BREAK, 1f, 0.8f);
+            state.id().equals(RopeStates.STEEL_ANCHOR) ? Sound.BLOCK_METAL_BREAK
+                : RopeStates.isRockAnchor(state.id()) ? Sound.BLOCK_STONE_BREAK : Sound.BLOCK_WOOL_BREAK, 1f, 0.8f);
         blocks.remove(block);
         Material left = RopeStates.wet(state) ? Material.WATER : Material.AIR;
         if (block.getType() != left) {
@@ -293,7 +305,7 @@ final class RopeService {
             next = new Sight(null, REMOVED);
         } else if (centre.cell().kind() == RopeCell.Kind.ANCHOR) {
             boolean roped = RopeRules.anchorHasRope(w, c.x(), c.y(), c.z(), centre.cell().facing());
-            if (roped != RopeStates.hasRope(centre.state())) {
+            if (!RopeStates.isRockAnchor(centre.state().id()) && roped != RopeStates.hasRope(centre.state())) {
                 next = new Sight(centre.state().with(RopeStates.HAS_ROPE, Boolean.toString(roped)), centre.cell());
             }
         }
