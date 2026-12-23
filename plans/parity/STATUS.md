@@ -456,7 +456,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-MECH-16 | Rotation in game: PAR-MECH-01 in-game steps and the rotation.stress itest on Paper and Folia | MECH | 53 | done |
 | PAR-MECH-17 | Water wheel and windmill as rotation network sources: source states in core/rotation, the WaterWheelNetwork and WindmillNetwork services | MECH | 53 | done |
 | PAR-MECH-18 | Water wheel and windmill in game: CE blocks, wheel and blade items, spinning models, in-game checks of PAR-MECH-03 and PAR-MECH-04 | MECH | 54 | done |
-| PAR-MECH-19 | Spinning shafts in game: axles turn at the right speed and hand on 1.21.11 and 26.x (PAR-MECH-12 in-game check) | MECH | 53 | open |
+| PAR-MECH-19 | Spinning shafts in game: axles turn at the right speed and hand on 1.21.11 and 26.x (PAR-MECH-12 in-game check) | MECH | 53 | done |
 | PAR-MECH-24 | Axle, encased axle, clutch and creative motor cannot be placed by item: CraftEngine's hardcoded axis behaviour casts the string property | MECH | 54 | done |
 | PAR-MECH-20 | Bladed axle as TFC: the axle with a steel blade, its network node and spinning blade, the trip hammer's drive | MECH | 53 | done |
 | PAR-MECH-21 | Crankshaft in game: the tfp:crankshaft CE block, its sink node in the rotation network (CrankRotation), the powered bellows in-game check | MECH | 54 | done |
@@ -571,6 +571,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DATA-21 | Field guide translations: TFC's nine other book locales as per-player books (follow-up of PAR-DATA-04) | DATA | 36 | done |
 | PAR-DATA-23 | Advancement triggers left from PAR-DATA-19: events published by the 17 owning features | DATA | 56 | done |
 | PAR-DATA-24 | Advancement triggers left from PAR-DATA-23: glass pour, chisel, fertilizer and rotten compost | DATA | 57 | done |
+| PAR-DATA-25 | Paper 26.3 does not boot: the bootstrap datapack's trim materials and advancements are in the 1.21.11 format | DATA | 58 | open |
 | PAR-WORLD-69 | Missing models: wood block models and tfc: render models in the pack, and a datagen guard for unresolved references | WORLD | 57 | done |
 | PAR-WORLD-70 | Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states | WORLD | 57 | done |
 | PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | open |

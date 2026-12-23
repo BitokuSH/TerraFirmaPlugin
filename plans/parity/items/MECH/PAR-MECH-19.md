@@ -2,7 +2,7 @@
 id: PAR-MECH-19
 title: "Spinning shafts in game: axles turn at the right speed and hand on 1.21.11 and 26.x (PAR-MECH-12 in-game check)"
 area: MECH
-status: open
+status: done
 wave: 53
 deps: [PAR-MECH-12]
 size: S
@@ -24,6 +24,7 @@ plan:
   - "Partial in-game run 2026-11-25 (docs/verification/PAR-MECH-19/verdict.md): the shaft turns (8 frames at different angles); rate, hands, step 0, relog and 26.x not measured. Pending in-game check."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
   - "Pending in-game check (container cannot run client): 2026-12-22 retry, no xdotool available (apt cannot locate it), so no block can be placed by the headless bot. No code left in this item."
+  - "Done 2026-12-23: in game on Paper 1.21.11 and 26.3 (docs/verification/PAR-MECH-19/verdict.md): 18 degrees per 2 ticks (30 rpm), opposite hands across the gearbox, step 0 stops, relog sees them turning, broken axles lose their display. 26.3 needed a test-only jar (PAR-DATA-25)."
 tests:
   - "none new unless a fix needs one (paper: SpinShaftsTest)"
 done_criteria:
@@ -31,7 +32,5 @@ done_criteria:
 ---
 
 # PAR-MECH-19: Spinning shafts in game
-
-> Claimed: claude MECH A session 011osUp9, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
