@@ -12,6 +12,7 @@ import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.pipeline.CommitBudget;
 import dev.tfp.paper.pipeline.RegionExecutor;
+import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,6 +21,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Block shape updates for registered {@link ShapeRule}s (PAR-INFRA-10), provided as a module service
@@ -40,9 +42,17 @@ public final class NeighbourService {
     private final CustomBlocks custom;
     private final Executor workers;
     private final CommitBudget budget;
+    /** What a block removed by a rule drops (PAR-INFRA-68). */
+    private final Function<Block, Collection<ItemStack>> loot;
 
     public NeighbourService(Function<World, RegionExecutor> regions, CustomBlocks custom, Executor workers,
             CommitBudget budget) {
+        this(regions, custom, workers, budget, Block::getDrops);
+    }
+
+    NeighbourService(Function<World, RegionExecutor> regions, CustomBlocks custom, Executor workers,
+            CommitBudget budget, Function<Block, Collection<ItemStack>> loot) {
+        this.loot = loot;
         this.regions = regions;
         this.custom = custom;
         this.workers = workers;
@@ -67,7 +77,7 @@ public final class NeighbourService {
 
     public NeighbourRunner<BlockStateRef> runner(World world) {
         return runners.computeIfAbsent(world.getUID(), id -> new NeighbourRunner<>("neighbour/" + world.getName(),
-                regions.apply(world), new WorldBlocks(world, custom), workers, budget, rules::get));
+                regions.apply(world), new WorldBlocks(world, custom, loot), workers, budget, rules::get));
     }
 
     /**
