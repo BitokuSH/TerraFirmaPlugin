@@ -40,7 +40,8 @@ import java.util.Map;
  * decoration: its four slots are buttons whose tooltip is the temperature. TFC's fluid tooltip (over the pot drawing,
  * x 121 to 162) is the button {@link #FLUID_SLOT}; TFC's label under it ("Boiling!", the output, "Finished") the button
  * {@link #STATUS_SLOT}. The background, thermometer, flame and bubble art ({@link #BACKGROUND}, {@link #THERMOMETER},
- * {@link #FLAMES}, {@link #BOILING}) are written by datagen ({@code potgui/PotScreenArt}, PAR-HEAT-25); the numbers there equal
+ * {@link #FLAMES}, {@link #BOILING},
+ * {@link #BAND}) are written by datagen ({@code potgui/PotScreenArt}, PAR-HEAT-25); the numbers there equal
  * these. The two buttons have no frame of their own: it would hide TFC's pot drawing.
  */
 public final class PotScreenLayout {
@@ -92,12 +93,19 @@ public final class PotScreenLayout {
     public static final int FLAME_COUNT = 3;
     public static final GuiImage FLAMES = new GuiImage("tfp:gui/pot_flames", TFC_FLAME_X, TFC_FLAME_Y + DY,
         FLAME_STEP * (FLAME_COUNT - 1) + FLAME_SIZE, FLAME_SIZE, 1, 2);
+    /** TFC's 24 x 6 fluid band at (131, 33), moved by {@link #DY}; one frame per {@link PotBand} look. */
+    public static final int TFC_BAND_X = 131;
+    public static final int TFC_BAND_Y = 33;
+    public static final int BAND_COLS = 8;
+    public static final GuiImage BAND = new GuiImage("tfp:gui/pot_band", TFC_BAND_X, TFC_BAND_Y + DY, 24, 6,
+        (PotBand.FRAMES + BAND_COLS - 1) / BAND_COLS, BAND_COLS);
     public static final String THERMOMETER_LAYER = "thermometer";
     public static final String BOILING_LAYER = "boiling";
     public static final String FLAMES_LAYER = "flames";
+    public static final String BAND_LAYER = "band";
     public static final GuiLayers LAYERS = new GuiLayers(BACKGROUND, List.of(
         new GuiLayers.Layer(THERMOMETER_LAYER, 10, THERMOMETER), new GuiLayers.Layer(FLAMES_LAYER, 15, FLAMES),
-        new GuiLayers.Layer(BOILING_LAYER, 20, BOILING)));
+        new GuiLayers.Layer(BOILING_LAYER, 20, BOILING), new GuiLayers.Layer(BAND_LAYER, 30, BAND)));
 
     private PotScreenLayout() {
     }
@@ -131,9 +139,9 @@ public final class PotScreenLayout {
         return (int) Math.ceil(ticks / (float) BOILING_PERIOD * BOILING_HEIGHT);
     }
 
-    /** The frames of a pot at {@code temperature} with {@code boilingTicks}. */
-    public static Map<String, Integer> frames(float temperature, int boilingTicks) {
+    /** The frames of a pot at {@code temperature} with {@code boilingTicks}, its band at {@link PotBand#frame}. */
+    public static Map<String, Integer> frames(float temperature, int boilingTicks, int band) {
         return Map.of(THERMOMETER_LAYER, ProgressFrames.thermometer(temperature), BOILING_LAYER, boilingFrame(boilingTicks),
-            FLAMES_LAYER, temperature > 0 ? 1 : 0);
+            FLAMES_LAYER, temperature > 0 ? 1 : 0, BAND_LAYER, band);
     }
 }

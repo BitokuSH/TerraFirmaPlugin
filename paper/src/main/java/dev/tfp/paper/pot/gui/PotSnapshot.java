@@ -22,10 +22,12 @@ import org.bukkit.inventory.ItemStack;
  * @param started      TFC {@code hasRecipeStarted}: the ingredients are locked
  * @param fluid        the tank
  * @param output       the output's stack for the label (the soup, the sealed jars), {@link ItemStack#empty()} for none
+ * @param outputBand   the fluid band frame the output draws itself ({@link PotBand#outputFrame}), {@link PotBand#NONE}
+ *                     when the tank's colour shows
  * @param slots        the nine slots
  */
 public record PotSnapshot(float temperature, int boilingTicks, boolean started, FluidAmount fluid, ItemStack output,
-        List<ItemStack> slots) {
+        int outputBand, List<ItemStack> slots) {
     public PotSnapshot {
         Objects.requireNonNull(fluid, "fluid");
         output = output == null || output.isEmpty() ? ItemStack.empty() : output.clone();
@@ -51,7 +53,7 @@ public record PotSnapshot(float temperature, int boilingTicks, boolean started, 
     }
 
     public PotSnapshot withSlots(List<ItemStack> next) {
-        return new PotSnapshot(temperature, boilingTicks, started, fluid, output, next);
+        return new PotSnapshot(temperature, boilingTicks, started, fluid, output, outputBand, next);
     }
 
     /** Nine empty slots. */

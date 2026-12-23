@@ -523,6 +523,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-FARM-22 | Creeping and floating plant spread, rising rocks under grass, plant regrowth verification | FARM | 34 | done |
 | PAR-FARM-23 | Fruit and wild spreading crop blocks: tfp:fruit pumpkin/melon (and rotten), hitbox rows, loot, wild crop worldgen fruit | FARM | 31 | done |
 | PAR-FARM-24 | Wire SpreadingFruit into the crop device: fruit placement at full growth, crowding limit, fruit sides | FARM | 31 | done |
+| PAR-HEAT-39 | Pot screen fluid band: TFC's tinted 24 x 6 sprite (or jam texture) over the pot drawing | HEAT | 51 | done |
 
 | PAR-DECO-19 | Alabaster and mud brick stairs, slabs and walls; wattle and daub | DECO | 49 | done |
 | PAR-DECO-20 | Wood log, stripped log, wood and leaves block models missing from the pack: the blocks draw as missing-texture cubes in game | DECO | 21 | done |

@@ -98,6 +98,10 @@ public final class PotScreens {
             return pot == null ? 0 : pot.boilingTicks();
         }
 
+        int band() {
+            return pot == null ? PotBand.NONE : PotBand.frame(pot.outputBand(), pot.fluid());
+        }
+
         boolean started() {
             return pot != null && pot.started();
         }
@@ -191,7 +195,8 @@ public final class PotScreens {
         }
         b.button(PotScreenLayout.FLUID_SLOT, s -> fluidIcon(s.viewer(), screen), (s, click) -> { });
         b.button(PotScreenLayout.STATUS_SLOT, s -> statusIcon(s.viewer(), screen), (s, click) -> { });
-        return b.frames(s -> PotScreenLayout.frames(screen.temperature(), screen.boilingTicks()))
+        return b.frames(s -> PotScreenLayout.frames(screen.temperature(), screen.boilingTicks(),
+                screen.band()))
             .lockedWhen(s -> screen.pot == null)
             .onClose(this::closed)
             .build();
@@ -330,7 +335,7 @@ public final class PotScreens {
         }
     }
 
-    /** Shows {@code pot}: the nine slots, then the title (thermometer and bubble frames) and the button tooltips. */
+    /** Shows {@code pot}: the nine slots, then the title (thermometer, bubble and fluid band frames) and the button tooltips. */
     private static void apply(GuiSession session, Screen screen, PotSnapshot pot) {
         screen.pot = pot;
         Inventory inv = session.getInventory();

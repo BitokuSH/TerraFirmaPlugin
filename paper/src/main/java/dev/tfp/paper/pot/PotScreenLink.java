@@ -21,6 +21,7 @@ import dev.tfp.core.pot.PotSim;
 import dev.tfp.paper.device.DeviceKind;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.device.StackCodec;
+import dev.tfp.paper.pot.gui.PotBand;
 import dev.tfp.paper.pot.gui.PotLink;
 import dev.tfp.paper.pot.gui.PotSnapshot;
 import dev.tfp.paper.scheduler.Scheduler;
@@ -137,7 +138,7 @@ public final class PotScreenLink implements PotLink {
         PotData d = record.state();
         boolean started = PotSim.hasRecipeStarted(d, env.device().recipe(record).map(PotRecipeView::boil).orElse(null));
         return new PotSnapshot(d.temperature(), d.counters().boilingTicks(), started, d.fluid(), outputStack(d.output(), stacks),
-            slots);
+            PotBand.outputFrame(d.output()), slots);
     }
 
     /** TFC's output tooltip stack: the soup, or the sealed jars. */

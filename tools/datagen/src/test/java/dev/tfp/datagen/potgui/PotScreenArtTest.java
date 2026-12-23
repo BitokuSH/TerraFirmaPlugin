@@ -27,6 +27,7 @@ import org.yaml.snakeyaml.Yaml;
 
 /** PAR-HEAT-25: the pot screen art on the real checkout. */
 class PotScreenArtTest {
+    private static final int COLOUR_COUNT = 58;
     private static final int PANEL = 0xFFC6C6C6;
     private static final int FRAME_DARK = 0xFF373737;
     private static OutputTree out;
@@ -58,11 +59,12 @@ class PotScreenArtTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void writesTheFourImagesInTheGuiFontWithTheLayoutsIds() {
-        assertThat(images).isEqualTo(4);
+    void writesTheImagesInTheGuiFontWithTheLayoutsIds() {
+        assertThat(images).isEqualTo(5);
         Map<String, Object> root = new Yaml().load(new String(out.get(PotScreenArt.CONFIG), StandardCharsets.UTF_8));
         Map<String, Object> entries = (Map<String, Object>) root.get("images");
-        assertThat(entries).containsOnlyKeys("tfp:gui/pot", "tfp:gui/pot_thermometer", "tfp:gui/pot_boiling", "tfp:gui/pot_flames");
+        assertThat(entries).containsOnlyKeys("tfp:gui/pot", "tfp:gui/pot_thermometer", "tfp:gui/pot_boiling", "tfp:gui/pot_flames",
+            "tfp:gui/pot_band");
         assertThat((Map<String, Object>) entries.get("tfp:gui/pot")).containsEntry("height", 186)
             .containsEntry("font", "tfp:gui").containsEntry("file", "tfp:font/gui/pot.png");
         assertThat((Map<String, Object>) entries.get("tfp:gui/pot_thermometer")).containsEntry("grid_size", "4,13");
@@ -217,6 +219,45 @@ class PotScreenArtTest {
             }
         }
         assertThat(strip.getRGB(f.width() - 1, f.height() - 1)).as("frame 0 keeps its advance").isEqualTo(PotScreenArt.MARKER);
+    }
+
+    /** PAR-HEAT-39: the band sits at TFC (131, 33) moved by DY; each frame is TFC's sprite times one colour. */
+    @Test
+    void bandFramesAreTfcsSpriteTintedPixelForPixel() {
+        assertThat(PotScreenArt.COLOURS).hasSize(COLOUR_COUNT).endsWith(PotScreenArt.SOUP_COLOUR);
+        assertThat(PotScreenArt.BAND).isEqualTo(new GuiImage("tfp:gui/pot_band", 131, 35, 24, 6,
+            (COLOUR_COUNT + 22 + 7) / 8, 8));
+        BufferedImage strip = png(PotScreenArt.BAND);
+        GuiImage b = PotScreenArt.BAND;
+        int water = PotScreenArt.COLOURS.indexOf(0xFF3F76E4);
+        for (int k : List.of(water, PotScreenArt.COLOURS.indexOf(PotScreenArt.SOUP_COLOUR))) {
+            for (int y = 0; y < 6; y++) {
+                for (int x = 0; x < 24; x++) {
+                    int got = strip.getRGB(b.frameCol(k) * 24 + x, b.frameRow(k) * 6 + y);
+                    int sprite = tfc.getRGB(208 + x, y);
+                    assertThat(got).isEqualTo(sprite >>> 24 == 0 ? 0 : PotScreenArt.tint(sprite, PotScreenArt.COLOURS.get(k)));
+                }
+            }
+        }
+        // grey 0x8E under water 3F76E4
+        int lit = strip.getRGB(b.frameCol(water) * 24 + 10, b.frameRow(water) * 6 + 2);
+        assertThat(lit).isEqualTo(0xFF23427F);
+    }
+
+    /** A jam frame: the jar texture over 20 x 6 at (133, 33) and 2 x 2 at (131, 35) and (153, 35). */
+    @Test
+    void jamFramesTileTheJarTextureOverTfcsThreeAreas() throws java.io.IOException {
+        BufferedImage banana = javax.imageio.ImageIO.read(Path.of(System.getProperty("tfc.checkout", "/opt/tfc"))
+            .resolve(PotScreenArt.jar("banana")).toFile());
+        BufferedImage strip = png(PotScreenArt.BAND);
+        int k = PotScreenArt.COLOURS.size();
+        int fx = PotScreenArt.BAND.frameCol(k) * 24;
+        int fy = PotScreenArt.BAND.frameRow(k) * 6;
+        assertThat(strip.getRGB(fx + 2, fy)).isEqualTo(banana.getRGB(0, 0));
+        assertThat(strip.getRGB(fx + 2 + 19, fy + 5)).isEqualTo(banana.getRGB(3, 5));
+        assertThat(strip.getRGB(fx + 1, fy + 3)).isEqualTo(banana.getRGB(1, 1));
+        assertThat(strip.getRGB(fx + 22, fy + 2)).isEqualTo(banana.getRGB(0, 0));
+        assertThat(strip.getRGB(fx, fy) >>> 24).as("outside the areas").isZero();
     }
 
     @Test

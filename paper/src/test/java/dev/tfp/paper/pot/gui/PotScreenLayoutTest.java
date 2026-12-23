@@ -8,13 +8,18 @@ package dev.tfp.paper.pot.gui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.tfp.core.gui.ChestGeometry;
+import dev.tfp.core.device.ItemBlob;
 import dev.tfp.core.gui.GuiImage;
+import dev.tfp.core.pot.PotOutput;
+import dev.tfp.core.vessel.FluidAmount;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** PAR-HEAT-09: the pot screen's chest slots follow TFC's PotContainer points, and TFC's bubble frames. */
 class PotScreenLayoutTest {
+    private static final int COLOUR_COUNT = 58;
+
     @Test
     void everyTfcSlotLandsOnTheNearestChestSlotOnce() {
         assertThat(PotScreenLayout.DY).isEqualTo(2);
@@ -47,7 +52,7 @@ class PotScreenLayoutTest {
         assertThat(PotScreenLayout.boilingFrame(34)).isEqualTo(20);
         assertThat(PotScreenLayout.boilingFrame(35)).isZero();
         assertThat(PotScreenLayout.BOILING.frames()).isEqualTo(PotScreenLayout.BOILING_FRAMES);
-        assertThat(PotScreenLayout.frames(0f, 0)).containsEntry(PotScreenLayout.THERMOMETER_LAYER, 0);
+        assertThat(PotScreenLayout.frames(0f, 0, PotBand.NONE)).containsEntry(PotScreenLayout.THERMOMETER_LAYER, 0);
     }
 
     /** PAR-HEAT-25: the image rects are the numbers {@code potgui/PotScreenArt} draws (its test pins the same ones). */
@@ -64,11 +69,39 @@ class PotScreenLayoutTest {
     /** TFC draws the three flames whenever the pot's temperature is above 0. */
     @Test
     void flamesShowWhileThePotIsHot() {
-        assertThat(PotScreenLayout.frames(0f, 0)).containsEntry(PotScreenLayout.FLAMES_LAYER, 0);
-        assertThat(PotScreenLayout.frames(0.5f, 0)).containsEntry(PotScreenLayout.FLAMES_LAYER, 1);
-        assertThat(PotScreenLayout.frames(200f, 12)).containsEntry(PotScreenLayout.FLAMES_LAYER, 1);
-        assertThat(PotScreenLayout.LAYERS.compose(PotScreenLayout.frames(200f, 12)).tokens()).isNotEmpty();
+        assertThat(PotScreenLayout.frames(0f, 0, PotBand.NONE)).containsEntry(PotScreenLayout.FLAMES_LAYER, 0);
+        assertThat(PotScreenLayout.frames(0.5f, 0, PotBand.NONE)).containsEntry(PotScreenLayout.FLAMES_LAYER, 1);
+        assertThat(PotScreenLayout.frames(200f, 12, PotBand.NONE)).containsEntry(PotScreenLayout.FLAMES_LAYER, 1);
+        assertThat(PotScreenLayout.LAYERS.compose(PotScreenLayout.frames(200f, 12, PotBand.NONE)).tokens()).isNotEmpty();
         assertThat(PotScreenLayout.LAYERS.images()).extracting(GuiImage::id).containsExactly("tfp:gui/pot",
-            "tfp:gui/pot_thermometer", "tfp:gui/pot_flames", "tfp:gui/pot_boiling");
+            "tfp:gui/pot_thermometer", "tfp:gui/pot_flames", "tfp:gui/pot_boiling", "tfp:gui/pot_band");
+    }
+
+    /** PAR-HEAT-39: water tints the band blue, an empty tank draws none; the output's look wins over the tank. */
+    @Test
+    void waterDrawsABlueBandAndAnEmptyTankNone() {
+        int water = PotBand.frame(PotBand.NONE, new FluidAmount("minecraft:water", 1000));
+        int colour = PotBand.COLOURS.get(water);
+        assertThat(colour & 0xFF).isGreaterThan(colour >> 16 & 0xFF).isGreaterThan(colour >> 8 & 0xFF);
+        assertThat(PotScreenLayout.frames(0f, 0, water)).containsEntry(PotScreenLayout.BAND_LAYER, water);
+        assertThat(PotScreenLayout.LAYERS.compose(PotScreenLayout.frames(0f, 0, water)).tags()).contains("tfp:gui/pot_band");
+        int none = PotBand.frame(PotBand.NONE, FluidAmount.EMPTY);
+        assertThat(none).isEqualTo(PotBand.NONE);
+        assertThat(PotScreenLayout.LAYERS.compose(PotScreenLayout.frames(0f, 0, none)).tags()).doesNotContain("pot_band");
+        // TFC: white (-1) is "no colour"
+        assertThat(PotBand.frame(PotBand.NONE, new FluidAmount("minecraft:lava", 100))).isEqualTo(PotBand.NONE);
+        int soup = PotBand.COLOURS.indexOf(PotBand.SOUP_COLOUR);
+        assertThat(PotBand.frame(soup, new FluidAmount("minecraft:water", 1000))).isEqualTo(soup);
+        assertThat(PotBand.outputFrame(new PotOutput.Jam(ItemBlob.of(new byte[] {1}),
+            ItemBlob.of(new byte[] {2}), "tfc:block/jar/banana"))).isEqualTo(PotBand.COLOURS.size());
+    }
+
+    /** The same band numbers as {@code potgui/PotScreenArt} (its test pins them too). */
+    @Test
+    void bandRectAndFrameOrderEqualTheDatagenArt() {
+        assertThat(PotBand.COLOURS).hasSize(COLOUR_COUNT).endsWith(PotBand.SOUP_COLOUR);
+        assertThat(PotBand.JAMS).hasSize(22).isSorted();
+        assertThat(PotScreenLayout.BAND).isEqualTo(new GuiImage("tfp:gui/pot_band", 131, 35, 24, 6,
+            (COLOUR_COUNT + 22 + 7) / 8, 8));
     }
 }

@@ -9,11 +9,16 @@
  *       src/main/java/net/dries007/tfc/client/screen/PotScreen.java @ c3b4d9536 (imageHeight + 20; the thermometer
  *       indicator (176, 0, 15 x 5) at (30, 76 - min(51, temp)); the flames (192, 0, 13 x 13) at (121 + 15k, 58) while the
  *       pot is hot; the bubbles (193, 16 + 21 - h, 11 x h) at (131, 30 - h) and (144, 30 - h), h = ceil(boilingTicks % 35 /
- *       35 * 20)),
+ *       35 * 20); the 24 x 6 fluid band (208, 0) at (131, 33) tinted with the fluid colour, or the jam texture tiled over
+ *       20 x 6 at (133, 33) and 2 x 2 at (131, 35) and (153, 35)),
+ *       src/main/java/net/dries007/tfc/common/recipes/SoupPotRecipe.java @ c3b4d9536 (the soup's colour),
+ *       src/main/resources/assets/tfc/textures/block/jar/*.png @ c3b4d9536 (the jam textures)
  *       src/main/resources/assets/tfc/textures/gui/fire_pit_cooking_pot.png @ c3b4d9536 (the art)
  */
 package dev.tfp.datagen.potgui;
 
+import dev.tfp.core.fluid.TfcFluid;
+import dev.tfp.core.fluid.TfcFluids;
 import dev.tfp.core.gui.ChestGeometry;
 import dev.tfp.core.gui.GuiImage;
 import dev.tfp.core.gui.ProgressFrames;
@@ -28,14 +33,16 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 
 /**
  * PAR-HEAT-25: the pot screen's art (TFC {@code PotScreen}) for the 4-row chest of the plugin's
  * {@code dev.tfp.paper.pot.gui.PotScreenLayout}: {@code tfp:gui/pot}, the thermometer strip {@code tfp:gui/pot_thermometer},
- * the bubble strip {@code tfp:gui/pot_boiling} and the flame overlay {@code tfp:gui/pot_flames}, in
- * {@code configuration/pot_gui.yml}. The numbers here must equal that layout's.
+ * the bubble strip {@code tfp:gui/pot_boiling} the flame overlay {@code tfp:gui/pot_flames} and the fluid
+ * band strip {@code tfp:gui/pot_band} (PAR-HEAT-39), in {@code configuration/pot_gui.yml}. The numbers here must equal that layout's.
  *
  * <p>TFC's {@code fire_pit_cooking_pot.png} is 176 x 186, exactly a 4-row chest. As the firepit and grill art the content band
  * moves down {@link #DY} = 2 (the fuel column onto chest column 0) and the player inventory up {@link #DY_PLAYER} = -1 onto the
@@ -43,7 +50,7 @@ import javax.imageio.ImageIO;
  * cut out of the art and drawn again on chest slots 3 and 4 (row 0) and 12, 13 and 14 (row 1), pixel for pixel from TFC's frames.
  * The pot drawing, its static bubbles and the steam lines stay where TFC has them; no frame is drawn under the fluid and status
  * buttons (chest slots 16 and 25), which are hover areas over the drawing as TFC's fluid tooltip and label are. The
- * thermometer, the flames and the bubbles are overlay strips, as TFC blits them over the background.
+ * thermometer, the flames, the bubbles and the fluid band are overlay strips, as TFC blits them over the background.
  */
 public final class PotScreenArt {
     public static final String TEXTURE = "src/main/resources/assets/tfc/textures/gui/fire_pit_cooking_pot.png";
@@ -108,6 +115,30 @@ public final class PotScreenArt {
     public static final GuiImage FLAMES = new GuiImage("tfp:gui/pot_flames", FLAME_X, FLAME_Y + DY,
         FLAME_STEP * (FLAME_COUNT - 1) + FLAME_SIZE, FLAME_SIZE, 1, 2);
 
+    /** TFC's fluid band: the 24 x 6 sprite at (208, 0), drawn at (131, 33). */
+    public static final int BAND_U = 208;
+    public static final int BAND_V = 0;
+    public static final int BAND_X = 131;
+    public static final int BAND_Y = 33;
+    public static final int BAND_WIDTH = 24;
+    public static final int BAND_HEIGHT = 6;
+    public static final int BAND_COLS = 8;
+    /** The areas TFC fills with a jam texture, {x, y, width, height} inside the band. */
+    static final int[][] JAM_AREAS = {{2, 0, 20, 6}, {0, 2, 2, 2}, {22, 2, 2, 2}};
+    public static final String JAR_DIR = "src/main/resources/assets/tfc/textures/block/jar";
+    public static final String SOUP = "src/main/java/net/dries007/tfc/common/recipes/SoupPotRecipe.java";
+    /** TFC {@code SoupOutput.getFluidColor}. */
+    public static final int SOUP_COLOUR = 0xFFA64214;
+    /** The band's colours in frame order ({@code PotBand.COLOURS}): distinct fluid colours, then the soup's; no white. */
+    public static final List<Integer> COLOURS = Stream.concat(TfcFluids.all().stream().map(TfcFluid::colour),
+        Stream.of(SOUP_COLOUR)).filter(c -> c != -1).distinct().toList();
+    /** The jam textures in frame order ({@code PotBand.JAMS}), after the colours. */
+    public static final List<String> JAMS = List.of("banana", "blackberry", "blueberry", "bunchberry", "cherry",
+        "cloudberry", "cranberry", "elderberry", "gooseberry", "green_apple", "lemon", "melon_slice", "olive", "orange",
+        "peach", "peanut", "plum", "raspberry", "red_apple", "snowberry", "strawberry", "wintergreen_berry");
+    public static final GuiImage BAND = new GuiImage("tfp:gui/pot_band", BAND_X, BAND_Y + DY, BAND_WIDTH, BAND_HEIGHT,
+        (COLOURS.size() + JAMS.size() + BAND_COLS - 1) / BAND_COLS, BAND_COLS);
+
     /** A plain panel row of TFC's art (above the fuel column; row 10 holds the static bubbles). */
     static final int PLAIN_ROW = 6;
     /** The top and bottom border rows, kept in place. */
@@ -142,6 +173,7 @@ public final class PotScreenArt {
         put(out, images, THERMOMETER, thermometer(src));
         put(out, images, BOILING, boiling(src));
         put(out, images, FLAMES, flames(src));
+        put(out, images, BAND, band(src, JAMS.stream().map(j -> read(tfc.read(jar(j)), jar(j))).toList()));
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("images", images);
         out.put(CONFIG, Yaml.write(HEADER, root));
@@ -252,6 +284,50 @@ public final class PotScreenArt {
         return out;
     }
 
+    static String jar(String jam) {
+        return JAR_DIR + "/" + jam + ".png";
+    }
+
+    /** The fluid band strip: TFC's sprite times each colour (its shader colour), then each jam texture tiled. */
+    static BufferedImage band(BufferedImage src, List<BufferedImage> jams) {
+        GuiImage b = BAND;
+        BufferedImage out = new BufferedImage(b.pngWidth(), b.pngHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int k = 0; k < COLOURS.size(); k++) {
+            int fx = b.frameCol(k) * b.width();
+            int fy = b.frameRow(k) * b.height();
+            for (int y = 0; y < BAND_HEIGHT; y++) {
+                for (int x = 0; x < BAND_WIDTH; x++) {
+                    out.setRGB(fx + x, fy + y, tint(src.getRGB(BAND_U + x, BAND_V + y), COLOURS.get(k)));
+                }
+            }
+        }
+        for (int k = 0; k < jams.size(); k++) {
+            int frame = COLOURS.size() + k;
+            BufferedImage jam = jams.get(k);
+            for (int[] a : JAM_AREAS) {
+                // TFC fillAreaWithSprite: 16 x 16 tiles from the area's corner
+                for (int y = 0; y < a[3]; y++) {
+                    for (int x = 0; x < a[2]; x++) {
+                        out.setRGB(b.frameCol(frame) * b.width() + a[0] + x, b.frameRow(frame) * b.height() + a[1] + y,
+                            jam.getRGB(x % 16, y % 16));
+                    }
+                }
+            }
+        }
+        keepAdvance(out, b.width(), b.height());
+        return out;
+    }
+
+    /** Per-channel multiply of an ARGB pixel by an ARGB shader colour. */
+    static int tint(int pixel, int colour) {
+        int result = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+            int c = Math.round(((pixel >>> shift) & 0xFF) * ((colour >>> shift) & 0xFF) / 255f);
+            result |= c << shift;
+        }
+        return (result >>> 24) == 0 ? 0 : result;
+    }
+
     /**
      * The client measures a bitmap glyph's advance from its rightmost non-transparent column, not from the cell: an empty
      * frame would move the title pen 1 pixel instead of its width. A frame with an empty right column gets a nearly
@@ -298,6 +374,19 @@ public final class PotScreenArt {
             + BUBBLE_U + ", " + BUBBLE_V + " + 21 - vHeight, " + BUBBLE_WIDTH + ", vHeight);");
         need(screen, SCREEN, "graphics.blit(BACKGROUND, leftPos + " + BUBBLE_X2 + ", topPos + " + BUBBLE_Y + " + 20 - vHeight, "
             + BUBBLE_U + ", " + BUBBLE_V + " + 21 - vHeight, " + BUBBLE_WIDTH + ", vHeight);");
+        need(screen, SCREEN, "graphics.blit(BACKGROUND, leftPos + " + BAND_X + ", topPos + " + BAND_Y + ", " + BAND_U + ", "
+            + BAND_V + ", " + BAND_WIDTH + ", " + BAND_HEIGHT + ");");
+        for (int[] a : JAM_AREAS) {
+            need(screen, SCREEN, "fillAreaWithSprite(graphics, sprite, leftPos + " + (BAND_X + a[0]) + ", topPos + "
+                + (BAND_Y + a[1]) + ", " + a[2] + ", " + a[3] + ", 16, 16);");
+        }
+        need(tfc.readString(SOUP).replaceAll("\\s+", " "), SOUP, "return TFCFluids.ALPHA_MASK | 0x"
+            + Integer.toHexString(SOUP_COLOUR & 0xFFFFFF).toUpperCase(Locale.ROOT) + ";");
+        List<String> jars = tfc.list(JAR_DIR).stream().filter(n -> n.endsWith(".png"))
+            .map(n -> n.substring(n.lastIndexOf('/') + 1, n.length() - 4)).sorted().toList();
+        if (!jars.equals(JAMS)) {
+            throw new DatagenException(JAR_DIR + " holds " + jars + ": the pot screen's jam frames are stale");
+        }
         for (int fuel = 0; fuel < 4; fuel++) {
             int[] p = TFC_SLOTS.get(fuel);
             int slot = CHEST_SLOTS.get(fuel);
