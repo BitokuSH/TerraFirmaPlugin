@@ -2,7 +2,7 @@
 id: PAR-DECO-16
 title: "Fire brick extras and smooth mud bricks: reinforced fire bricks, fire brick shelf, fireproof door, fire clay block"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-02, PAR-DECO-05, PAR-DECO-07, PAR-METAL-15]
 size: S
@@ -28,6 +28,8 @@ plan:
   - "Current (audit 2026-11-06): TFCBlocks registers reinforced_fire_bricks, fire_brick_shelf (a ShelfBlock with the shared shelf block entity), fireproof_door (TFCDoorBlock, copper block set and sound), fire_clay_block and smooth_mud_bricks; PAR-DECO-07 lists fire bricks and mud bricks only, PAR-DECO-05 the wood shelves only, PAR-DECO-02 the wood doors only, so none of the five has an owner."
   - "Generate the five CE blocks with TFC names, textures, models, strength, tool requirement, sounds and loot (self); the shelf and the door reuse PAR-DECO-05's shelf behaviour and PAR-DECO-02's door behaviour through their shared templates (no copies), with hitbox carriers from PAR-INFRA-13."
   - "Check that reinforced_fire_bricks counts as blast furnace insulation through the TFC tag (PAR-METAL-15's multiblock scan) and that the crafting and heating recipes for the five blocks resolve."
+  - "Done: reinforced fire bricks, fire clay block and smooth mud bricks as natural cubes; fire brick shelf (datagen firebrick/FireBrickBlocks, paper/firebrick: put/take/eject/support) and fireproof door (CE door_block on the wood door twins). Tests: FireBrickBlocksTest (4), FireBrickShelfMockBukkitTest (6); door open/close is CraftEngine's behaviour and not testable on MockBukkit."
+  - "Pending in-game check (container cannot run client): no cached server, plugin or client jars."
 tests:
   - "tools/datagen: five blocks with TFC settings (hardness, resistance, sound, tool) and loot"
   - "paper: MockBukkit shelf put/take on the fire brick shelf, door open/close"
@@ -36,6 +38,5 @@ done_criteria:
 ---
 
 # PAR-DECO-16: Fire brick extras and smooth mud bricks: reinforced fire bricks, fire brick shelf, fireproof door, fire clay block
-> Claimed: DECO A session, 2026-12-22
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

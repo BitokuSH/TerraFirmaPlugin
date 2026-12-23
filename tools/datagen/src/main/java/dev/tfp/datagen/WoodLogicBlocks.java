@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  *       draws TFC's blockstate model of the state as one item display, turned by TFC's {@code x} and {@code y}.</li>
  * </ul>
  */
-final class WoodLogicBlocks {
+public final class WoodLogicBlocks {
     /** The kinds of {@link HitboxDemands#WOOD_LOGIC_KINDS}, in that order, that this class writes. */
     static final List<String> KINDS = HitboxDemands.WOOD_LOGIC_KINDS;
     /** The block states of one kind of one wood. */
@@ -161,7 +161,7 @@ final class WoodLogicBlocks {
     }
 
     /** TFC's door table: the plain self drop of the lower half only. */
-    private static Map<String, Object> doorLoot(TfcCheckout tfc, String path) {
+    public static Map<String, Object> doorLoot(TfcCheckout tfc, String path) {
         String src = WoodFamilies.LOOT + path + ".json";
         String self = Json.TO_NS + ":" + path;
         JsonElement table = Json.rename(Json.parse(tfc.readString(src), src));
@@ -200,7 +200,7 @@ final class WoodLogicBlocks {
         return p;
     }
 
-    private static Map<String, Object> properties(String kind) {
+    public static Map<String, Object> properties(String kind) {
         Map<String, Object> props = new LinkedHashMap<>();
         switch (kind) {
             case "door" -> {
@@ -234,11 +234,11 @@ final class WoodLogicBlocks {
     }
 
     /** One TFC blockstate variant: its model (without the namespace folder) and the turns. */
-    record Variant(String model, int x, int y) {
+    public record Variant(String model, int x, int y) {
     }
 
     /** TFC's variants by their (partial) property conditions. */
-    static Map<Map<String, String>, Variant> variants(TfcCheckout tfc, String path) {
+    public static Map<Map<String, String>, Variant> variants(TfcCheckout tfc, String path) {
         String src = WoodFamilies.BLOCKSTATES + path + ".json";
         JsonObject bs = Json.rename(Json.parse(tfc.readString(src), src)).getAsJsonObject();
         JsonObject vs = bs.getAsJsonObject("variants");
@@ -266,7 +266,7 @@ final class WoodLogicBlocks {
     }
 
     /** The one variant whose conditions all hold in {@code state}; fails on none or several. */
-    static Variant match(Map<Map<String, String>, Variant> variants, Map<String, String> state, String path) {
+    public static Variant match(Map<Map<String, String>, Variant> variants, Map<String, String> state, String path) {
         Variant found = null;
         for (Map.Entry<Map<String, String>, Variant> e : variants.entrySet()) {
             if (state.entrySet().containsAll(e.getKey().entrySet())) {
@@ -351,7 +351,7 @@ final class WoodLogicBlocks {
      * so a model with no turn is {@code 0,180,0} and y becomes {@code 180 - y}). With an x turn the Euler string is
      * ambiguous, so the quaternion {@code x,y,z,w} is written.
      */
-    static String rotation(int x, int y) {
+    public static String rotation(int x, int y) {
         int yaw = Math.floorMod(180 - y, 360);
         if (x == 0) {
             return "0," + yaw + ",0";

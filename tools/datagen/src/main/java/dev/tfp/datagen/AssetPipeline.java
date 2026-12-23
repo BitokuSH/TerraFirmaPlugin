@@ -66,7 +66,7 @@ public final class AssetPipeline {
             + "|^item\\." + Json.FROM_NS + "\\.(food|metal|jar)\\..*"
             + "|^item\\." + Json.FROM_NS + "\\.[a-z_]+_jam$"
             + "|^block\\." + Json.FROM_NS + "\\.(charcoal_forge|bellows|hardened_clay|halite|lignite|bituminous_coal"
-            + "|(raw|smooth|cut)_sandstone\\.[a-z]+|aggregate|fire_bricks|alabaster\\.[a-z_.]+|mud_bricks\\.[a-z]+)$"
+            + "|(raw|smooth|cut)_sandstone\\.[a-z]+|aggregate|fire_bricks|reinforced_fire_bricks|smooth_mud_bricks|fire_clay_block|alabaster\\.[a-z_.]+|mud_bricks\\.[a-z]+)$"
             + "|^item\\." + Json.FROM_NS + "\\.powder\\.salt$"); // halite drops salt (PAR-DECO-08)
 
     private final TfcCheckout tfc;
@@ -880,6 +880,11 @@ public final class AssetPipeline {
         });
         list.add(new NaturalBlock("fire_bricks", "2.0", "6.0", "stone", "harp", 28, true));
         list.add(new NaturalBlock("aggregate", "0.6", "0.6", "gravel", "snare", 11, false));
+        // PAR-DECO-16: reinforced fire bricks (as fire bricks), the fire clay block (MapColor.CLAY 9, gravel, no tool needed)
+        // and the smooth mud bricks (MapColor.DIRT 10, mud bricks sound, shovel, correct tool required)
+        list.add(new NaturalBlock("reinforced_fire_bricks", "2.0", "6.0", "stone", "harp", 28, true));
+        list.add(new NaturalBlock("fire_clay_block", "0.6", "0.6", "gravel", "harp", 9, false));
+        list.add(new NaturalBlock("smooth_mud_bricks", "2.6", "2.6", "mud_bricks", "basedrum", 10, false));
         for (String f : tfc.list(TfcCheckout.ASSETS + "blockstates/mud_bricks/")) {
             String name = f.substring(f.lastIndexOf('/') + 1, f.length() - 5);
             if (!name.endsWith("_slab") && !name.endsWith("_stairs") && !name.endsWith("_wall")) {
@@ -904,8 +909,11 @@ public final class AssetPipeline {
             args.put("natural_map_color", b.mapColor());
             String file = b.id().contains("/") ? "sandstone" : b.id();
             String group = b.id().startsWith("alabaster/") ? "alabaster" : b.id().startsWith("mud_bricks/") ? "mud_bricks" : file;
-            block(files.computeIfAbsent(group, k -> new ConfigFile()), b.id(),
-                CeBlockStates.call(b.pickaxe() ? "tfp:settings/natural_stone" : "tfp:settings/natural_shovel", args));
+            Map<String, Object> settings = CeBlockStates.call(b.pickaxe() ? "tfp:settings/natural_stone" : "tfp:settings/natural_shovel", args);
+            if (b.id().equals("smooth_mud_bricks")) { // PAR-DECO-16: TFC requiresCorrectToolForDrops with the shovel tag
+                settings.put("overrides", Map.of("correct_tools", List.of("#minecraft:shovels", "#tfp:tools/shovel")));
+            }
+            block(files.computeIfAbsent(group, k -> new ConfigFile()), b.id(), settings);
         }
         files.forEach((name, file) -> file.write("natural/" + name));
     }
@@ -1153,6 +1161,9 @@ public final class AssetPipeline {
         String path = itemId.substring(Json.TO_NS.length() + 1);
         if (woodPlantItem(path)) {
             return; // PAR-WORLD-44: WoodPlantBlocks declares the sapling, fallen leaves and twig block items
+        }
+        if (path.equals("fire_clay")) {
+            return; // PAR-DECO-16: the fire clay block drops it; material/MaterialItems declares the item
         }
         boolean isBlockItem = tfc.exists(blockstate(path));
         dropItems.put(path, langKey(isBlockItem ? "block" : "item", path));

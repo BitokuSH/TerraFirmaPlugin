@@ -185,3 +185,4 @@ dev.tfp.paper.rope.RopeModule
 dev.tfp.paper.wattle.WattleModule
 dev.tfp.paper.aqueduct.AqueductModule
 dev.tfp.paper.workbench.WorkbenchModule
+dev.tfp.paper.firebrick.FireBrickModule

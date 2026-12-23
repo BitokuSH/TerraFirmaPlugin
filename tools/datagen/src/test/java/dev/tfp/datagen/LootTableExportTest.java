@@ -152,12 +152,13 @@ class LootTableExportTest {
         Report report = new Report();
         AssetPipeline.run(tfc, out, report);
         int[] counts = LootTableExport.run(tfc, out);
-        assertThat(counts).containsExactly(142, 83); // 42 rock tables + 100 wood tables (PAR-WORLD-10)
-        assertThat(report.count("loot_delegated", 0)).isEqualTo(142);
+        assertThat(counts).containsExactly(143, 83); // 42 rock tables + 100 wood tables (PAR-WORLD-10) + the fire clay block (PAR-DECO-16)
+        assertThat(report.count("loot_delegated", 0)).isEqualTo(143);
         SortedMap<String, byte[]> files = out.files();
         List<String> blocks = files.keySet().stream().filter(p -> p.startsWith(LootTableExport.TARGET + "blocks/"))
             .map(p -> p.substring((LootTableExport.TARGET + "blocks/").length(), p.length() - ".json".length())).toList();
-        assertThat(blocks).hasSize(142).allMatch(id -> id.startsWith("rock/raw/") || id.startsWith("rock/hardened/") || id.startsWith("wood/"));
+        assertThat(blocks).hasSize(143).allMatch(id -> id.startsWith("rock/raw/") || id.startsWith("rock/hardened/") || id.startsWith("wood/")
+            || id.equals("fire_clay_block")); // PAR-DECO-16
         assertThat(blocks.stream().filter(id -> id.startsWith("rock/raw/"))).hasSize(21);
         for (String id : blocks.stream().filter(id -> id.startsWith("rock/")).toList()) {
             assertThat(text(files, LootTableExport.TARGET + "blocks/" + id + ".json")).contains("\"tfp:is_isolated\"");
