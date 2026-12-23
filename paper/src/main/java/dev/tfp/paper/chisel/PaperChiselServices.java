@@ -27,6 +27,7 @@ import dev.tfp.paper.tags.Tags;
 import dev.tfp.paper.tool.ToolListener;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
@@ -107,10 +108,8 @@ record PaperChiselServices(Tags tags, Recipes recipes, CustomBlocks blocks, Devi
     }
 
     @Override
-    public void triggerCollapse(Block block) {
-        if (collapse.config().chiselsStartCollapses()) {
-            collapse.trigger(block);
-        }
+    public CompletableFuture<Boolean> triggerCollapse(Block block) {
+        return collapse.config().chiselsStartCollapses() ? collapse.trigger(block) : CompletableFuture.completedFuture(false);
     }
 
     @Override

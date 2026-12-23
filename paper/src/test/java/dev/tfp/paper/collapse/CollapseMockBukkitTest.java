@@ -246,7 +246,9 @@ class CollapseMockBukkitTest extends MockServerTest {
     @Test
     void miningAnUnsupportedCeilingCollapsesItAsFallingCobble() {
         room(2);
-        service.trigger(world.getBlockAt(0, CEILING, 0));
+        CompletableFuture<Boolean> collapses = service.trigger(world.getBlockAt(0, CEILING, 0));
+        assertThat(collapses).as("decided before anything falls").isCompletedWithValue(true);
+        assertThat(fake.spawns).isEmpty();
         runAll();
 
         // start at (-2, 100, -2) (the first unsupported start in x, y, z order), radius 3: the 25 columns closer than 3 fall;
@@ -285,7 +287,7 @@ class CollapseMockBukkitTest extends MockServerTest {
     void aFakeCollapseOnlyShowsItself() {
         room(1);
         randoms = () -> scripted(new float[] {0.5f, 0f}, 0);
-        service.trigger(world.getBlockAt(0, CEILING, 0));
+        assertThat(service.trigger(world.getBlockAt(0, CEILING, 0))).isCompletedWithValue(false);
         runAll();
 
         assertThat(service.fakeCollapses()).isEqualTo(1);
@@ -299,7 +301,7 @@ class CollapseMockBukkitTest extends MockServerTest {
     void noCollapseWhenBothChecksFail() {
         room(1);
         randoms = () -> scripted(new float[] {0.5f, 0.5f}, 0);
-        service.trigger(world.getBlockAt(0, CEILING, 0));
+        assertThat(service.trigger(world.getBlockAt(0, CEILING, 0))).isCompletedWithValue(false);
         runAll();
         assertThat(fake.spawns).isEmpty();
         assertThat(fake.sounds).isEmpty();
@@ -310,7 +312,7 @@ class CollapseMockBukkitTest extends MockServerTest {
     void blocksThatCannotTriggerCostNothing() {
         room(1);
         Block stone = world.getBlockAt(0, 95, 0);
-        service.trigger(stone);
+        assertThat(service.trigger(stone)).isCompletedWithValue(false);
         service.trigger(world.getBlockAt(0, 97, 0));
         assertThat(fake.cellReads).isZero();
         assertThat(service.triggers()).isZero();
@@ -348,7 +350,7 @@ class CollapseMockBukkitTest extends MockServerTest {
     void anUnloadedAreaTriggersNothing() {
         room(1);
         world.unloadChunk(2, 0);
-        service.trigger(world.getBlockAt(0, CEILING, 0));
+        assertThat(service.trigger(world.getBlockAt(0, CEILING, 0))).isCompletedWithValue(false);
         runAll();
         assertThat(service.triggers()).isZero();
         assertThat(fake.spawns).isEmpty();

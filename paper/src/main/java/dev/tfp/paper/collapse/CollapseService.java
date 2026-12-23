@@ -48,9 +48,10 @@ import org.bukkit.block.Block;
  * PAR-PHYS-02: TFC's mining collapses, decide async, apply sync. One commit queue per world.
  *
  * <pre>
- * trigger(block)  owner thread of the mined block, before it breaks: tag filter, TFC's isAreaLoaded(pos, 32), then a
+ * trigger(block)  owner thread of the mined (or chiseled) block, before it changes: tag filter, TFC's isAreaLoaded(pos, 32), then a
  *                 snapshot of the 9 x 5 x 9 search box (plus the block below it and the support reach)
- * decide          worker: {@link CollapseRules#trigger}; a real collapse draws its radius next
+ * decide          worker: {@link CollapseRules#trigger}; a real collapse draws its radius next; the caller's future
+ *                 completes here, true for a real one
  * fake            owner of the mined block: the fake sound and the break particles of the displayed starts
  * real            snapshot of the columns within the radius around the start (4 below to 4 above), captured in slices
  *                 of {@link #SLICE} blocks per tick on each chunk's owner; worker: {@link CollapseRules#start}
@@ -333,36 +334,47 @@ public final class CollapseService {
     // ---- the flow -----------------------------------------------------------------------------------------------------
 
     /**
-     * A player is breaking {@code block} (TFC {@code onBreakBlock}, before the block is removed). Owner thread of the block;
-     * returns at once unless the block is in {@code #can_trigger_collapse} and the area around it is loaded.
+     * A player is breaking {@code block} (TFC {@code onBreakBlock}, before the block is removed) or chiseling it (TFC
+     * {@code ChiselItem.useOn}). Owner thread of the block; returns at once unless the block is in
+     * {@code #can_trigger_collapse} and the area around it is loaded.
+     *
+     * @return whether a real collapse was decided (TFC {@code CollapseRecipe.tryTriggerCollapse}), completed as soon as it
+     *         is, before anything falls; false for a fake one, none, a block that cannot trigger, an unloaded area or a
+     *         failed decision. Completes on any thread.
      */
-    public void trigger(Block block) {
+    public CompletableFuture<Boolean> trigger(Block block) {
         if (block.getType().isAir() || !blocks.canTrigger(block)) {
-            return;
+            return CompletableFuture.completedFuture(false);
         }
         World world = block.getWorld();
         BlockPos mined = new BlockPos(block.getX(), block.getY(), block.getZ());
         if (!areaLoaded(world, mined)) {
-            return;
+            return CompletableFuture.completedFuture(false);
         }
+        CompletableFuture<Boolean> collapses = new CompletableFuture<>();
         triggers.increment();
         WorldRunner w = runner(world);
         SupportTable table = supports.get();
         CollapseRandom random = randoms.get();
         track(capture(w, triggerBox(mined, table))
                 .thenApplyAsync(snap -> decideTrigger(snap, mined, table, config, random), workers)
-                .thenCompose(t -> switch (t.decision()) {
-                    case TriggerDecision.Real r -> {
-                        real.increment();
-                        yield startCollapse(w, mined, r.start(), t.radius(), table, random);
-                    }
-                    case TriggerDecision.Fake f -> {
-                        fake.increment();
-                        onOwner(w, mined, () -> showFake(w, mined, f.display()));
-                        yield CompletableFuture.completedFuture(null);
-                    }
-                    case TriggerDecision.None none -> CompletableFuture.completedFuture(null);
-                }), "trigger at " + mined);
+                .thenCompose(t -> {
+                    collapses.complete(t.decision() instanceof TriggerDecision.Real);
+                    return switch (t.decision()) {
+                        case TriggerDecision.Real r -> {
+                            real.increment();
+                            yield startCollapse(w, mined, r.start(), t.radius(), table, random);
+                        }
+                        case TriggerDecision.Fake f -> {
+                            fake.increment();
+                            onOwner(w, mined, () -> showFake(w, mined, f.display()));
+                            yield CompletableFuture.<Void>completedFuture(null);
+                        }
+                        case TriggerDecision.None none -> CompletableFuture.<Void>completedFuture(null);
+                    };
+                })
+                .whenComplete((v, err) -> collapses.complete(false)), "trigger at " + mined); // only a failure gets here first
+        return collapses;
     }
 
     /** TFC {@code collapseExplosionPropagateChance} default; the live value is {@link CollapseConfig#explosionPropagateChance}. */

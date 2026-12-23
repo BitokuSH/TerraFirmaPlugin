@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import net.kyori.adventure.text.Component;
@@ -51,8 +52,10 @@ import org.bukkit.util.Vector;
  * <p>The click must answer at once whether it is a chisel use, which is a hash lookup in the immutable recipe index. The rest is
  * decide async, apply sync: the event starts the cooldown and snapshots the block, the hit and the stairs around it; a worker
  * computes the placed state ({@link ChiselPlacement}); the block's owner thread checks that the block is still the clicked one
- * and that the player still holds the tools, then places the state, gives the extra item, damages the chisel and tells the
- * advancements. A stale use is dropped without any cost.
+ * and that the player still holds the tools, then asks for the collapse check, and once that is decided (with the same checks
+ * again) places the state, gives the extra item, damages the chisel and tells the advancements. A stale use is dropped without
+ * any cost. A use that starts a real collapse only makes its hit sound, as TFC's {@code useOn} returns there: nothing is
+ * placed, given or damaged and there is no cooldown.
  *
  * <p>As in TFC the extra item is given in creative too and only the durability is spared there. Adventure and spectator players
  * do not chisel, as the game does not let them use items on blocks.
@@ -122,14 +125,37 @@ public final class ChiselListener implements Listener {
         });
     }
 
-    /** Performs the use when nothing changed since the click. Thread that owns the block. */
+    /** Runs the collapse check when nothing changed since the click, then the use. Thread that owns the block. */
     private void apply(Player player, Block block, BlockStateRef expected, BlockStateRef target, ChiselServices.Recipe recipe,
             ChiselMode mode) {
-        if (!player.isOnline() || !Bukkit.isOwnedByCurrentRegion(player) || !holdsTools(player)
-                || !services.state(block).equals(expected)) {
+        if (!unchanged(player, block, expected)) {
             return;
         }
-        services.triggerCollapse(block);
+        CompletableFuture<Boolean> collapses = services.triggerCollapse(block);
+        if (collapses.isDone()) {
+            finish(collapses.join(), player, block, expected, target, recipe, mode);
+        } else {
+            collapses.thenAccept(real -> owner.accept(block,
+                    () -> finish(real, player, block, expected, target, recipe, mode)));
+        }
+    }
+
+    private boolean unchanged(Player player, Block block, BlockStateRef expected) {
+        return player.isOnline() && Bukkit.isOwnedByCurrentRegion(player) && holdsTools(player)
+                && services.state(block).equals(expected);
+    }
+
+    /** Performs the use, unless it started a real collapse. Thread that owns the block. */
+    private void finish(boolean collapses, Player player, Block block, BlockStateRef expected, BlockStateRef target,
+            ChiselServices.Recipe recipe, ChiselMode mode) {
+        if (!unchanged(player, block, expected)) {
+            return;
+        }
+        if (collapses) {
+            services.playHitSound(block);
+            player.setCooldown(player.getInventory().getItemInMainHand(), 0);
+            return;
+        }
         if (!services.place(block, target)) {
             player.sendActionBar(Component.translatable("tfc.chisel.cannot_place"));
             return;
@@ -213,8 +239,11 @@ public final class ChiselListener implements Listener {
         /** The recipe's {@code item_output} for the chisel used. */
         Optional<ItemStack> extraItem(Recipe recipe, ItemStack chisel);
 
-        /** TFC's collapse chance of a chisel use, when the config allows it. Block's thread. */
-        void triggerCollapse(Block block);
+        /**
+         * TFC's collapse chance of a chisel use, when the config allows it. Block's thread. Completes, on any thread, with
+         * whether a real collapse started.
+         */
+        CompletableFuture<Boolean> triggerCollapse(Block block);
 
         /** Block's thread; false when the state was refused. */
         boolean place(Block block, BlockStateRef state);

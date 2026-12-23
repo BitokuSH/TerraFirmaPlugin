@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -71,10 +72,15 @@ class ChiselMockBukkitTest extends MockServerTest {
         return e;
     }
 
-    private void settle() {
+    private void run() {
         List<Runnable> tasks = List.copyOf(queue);
         queue.clear();
         tasks.forEach(Runnable::run);
+    }
+
+    /** {@link #run}, then ends the cooldown. */
+    private void settle() {
+        run();
         ItemStack held = player.getInventory().getItemInMainHand();
         if (!held.isEmpty()) {
             player.setCooldown(held, 0);
@@ -203,6 +209,45 @@ class ChiselMockBukkitTest extends MockServerTest {
         assertThat(state().id()).as("sneaking skips the block's use").isEqualTo(SMOOTH);
     }
 
+    @Test
+    void aRealCollapseAbortsTheUse() {
+        services.setMode(player.getUniqueId(), ChiselMode.SLAB);
+        services.collapse = new CompletableFuture<>();
+        click(BlockFace.UP, 1);
+        run();
+        assertThat(state().id()).as("waits for the decision").isEqualTo(RAW);
+        assertThat(services.damage).isZero();
+        services.collapse.complete(true);
+        run();
+        assertThat(state()).isEqualTo(BlockStateRef.of(RAW));
+        assertThat(player.getInventory().contains(Material.BRICK)).isFalse();
+        assertThat(services.damage).isZero();
+        assertThat(services.relights).isZero();
+        assertThat(services.chiseled).isEmpty();
+        assertThat(player.hasCooldown(player.getInventory().getItemInMainHand())).isFalse();
+        assertThat(services.sounds).as("TFC's hit sound comes before its collapse check").isEqualTo(1);
+    }
+
+    @Test
+    void aFakeOrNoCollapseChiselsOnceDecidedAndChecksAgain() {
+        services.collapse = new CompletableFuture<>();
+        chisel(BlockFace.UP, 1);
+        services.collapse.complete(false);
+        assertThat(state().id()).as("applied on the owner thread").isEqualTo(RAW);
+        settle();
+        assertThat(state().id()).isEqualTo(SMOOTH);
+        assertThat(services.damage).isEqualTo(1);
+
+        blocks.place(block, BlockStateRef.of(RAW), false);
+        services.collapse = new CompletableFuture<>();
+        chisel(BlockFace.UP, 1);
+        player.getInventory().setItemInOffHand(null);
+        services.collapse.complete(false);
+        settle();
+        assertThat(state().id()).as("the hammer is gone").isEqualTo(RAW);
+        assertThat(services.damage).isEqualTo(1);
+    }
+
     /** A scheduler that only queues {@code regionDelayed} tasks. */
     private Scheduler delayed() {
         return (Scheduler) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {Scheduler.class}, (p, m, args) -> {
@@ -242,6 +287,8 @@ class ChiselMockBukkitTest extends MockServerTest {
         private final List<String> chiseled = new ArrayList<>();
         private int damage;
         private int collapses;
+        private CompletableFuture<Boolean> collapse = CompletableFuture.completedFuture(false);
+        private int sounds;
         private int relights;
         private boolean missing;
         private boolean ownUse;
@@ -305,8 +352,9 @@ class ChiselMockBukkitTest extends MockServerTest {
         }
 
         @Override
-        public void triggerCollapse(Block b) {
+        public CompletableFuture<Boolean> triggerCollapse(Block b) {
             collapses++;
+            return collapse;
         }
 
         @Override
@@ -321,6 +369,7 @@ class ChiselMockBukkitTest extends MockServerTest {
 
         @Override
         public void playHitSound(Block b) {
+            sounds++;
         }
 
         @Override

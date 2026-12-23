@@ -25,8 +25,8 @@ import org.bukkit.configuration.ConfigurationSection;
  * @param explosionPropagateChance {@code collapseExplosionPropagateChance}
  * @param minRadius                {@code collapseMinRadius}
  * @param radiusVariance           {@code collapseRadiusVariance}
- * @param chiselsStartCollapses    {@code enableChiselsStartCollapses}: read by the chisel item (not ported yet) before it
- *                                 calls {@link CollapseService#trigger}
+ * @param chiselsStartCollapses    {@code enableChiselsStartCollapses}: read by the chisel before it calls
+ *                                 {@link CollapseService#trigger}
  */
 public record CollapseConfig(double triggerChance, double fakeTriggerChance, double propagateChance,
         double explosionPropagateChance, int minRadius, int radiusVariance, boolean chiselsStartCollapses) {

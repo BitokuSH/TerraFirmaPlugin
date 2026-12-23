@@ -2,7 +2,7 @@
 id: PAR-TOOL-12
 title: "Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09)"
 area: TOOL
-status: open
+status: done
 wave: 48
 deps: [PAR-TOOL-09, PAR-PHYS-07]
 size: S
@@ -20,6 +20,7 @@ in_game_steps: []
 plan:
   - "TFC's ChiselItem.useOn returns before placing, giving or damaging anything when CollapseRecipe.tryTriggerCollapse is true (a real collapse). CollapseService.trigger(Block) decides on a worker and returns nothing, so PAR-TOOL-09 triggers it and chisels anyway."
   - "Add a variant of CollapseService.trigger that completes with whether a real collapse was decided (false for none, fake, unloaded or a block without the tag), and apply the chisel use in its continuation on the block's owner thread, with the existing re-validation of the block and the tools."
+  - "Done: CollapseService.trigger completes with whether a real collapse was decided; ChiselListener applies the use in its continuation and drops it (hit sound only, no cooldown) on a real one. Tests: ChiselMockBukkitTest +2, CollapseMockBukkitTest assertions on the outcome."
 tests:
   - "paper: a real collapse leaves the block, the chisel and the inventory unchanged; a fake one or none chisels"
 done_criteria:
@@ -27,6 +28,4 @@ done_criteria:
 ---
 
 # PAR-TOOL-12: Chisel use that starts a real collapse is aborted
-> Claimed: DECO A session, 2026-12-23
-
 Follow-up created by PAR-TOOL-09. Follow `plans/parity/PROTOCOL.md`.

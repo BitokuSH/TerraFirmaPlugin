@@ -569,7 +569,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | done |
 | PAR-DECO-39 | Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22) | DECO | 50 | done |
 | PAR-DECO-40 | Wattle and daub (follow-up of PAR-DECO-19) | DECO | 50 | done |
-| PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |
+| PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | done |
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |
 | PAR-METAL-29 | Vessels take molten metal from the charcoal forge's extra slots and the crucible's output slot (follow-up of PAR-METAL-22, -23, -25) | METAL | 34 | done |
