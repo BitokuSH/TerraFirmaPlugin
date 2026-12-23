@@ -8,10 +8,13 @@ package dev.tfp.core.thirst;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.tfp.core.climate.SeasonalColour;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -36,6 +39,20 @@ class SeasonalVariantRainTest {
             files = walk.filter(p -> p.toString().endsWith(".json")).toList();
         }
         assertThat(files).hasSizeGreaterThan(100);
+        Set<String> freezing = new HashSet<>();
+        for (Path f : files) {
+            String name = variants.relativize(f).toString().replace('\\', '/').replace(".json", "");
+            if (name.indexOf('/') < 0) { // a base biome: its variants are under seasonal/
+                for (int band = 0; band < SeasonalColour.BAND_COUNT; band++) {
+                    if (SeasonalColour.isFreezing(band)) {
+                        freezing.add(SeasonalColour.variantPath(name, band) + ".json");
+                    }
+                }
+            }
+        }
+        assertThat(freezing).isNotEmpty();
+        assertThat(files.stream().map(f -> variants.relativize(f).toString().replace('\\', '/')))
+                .as("every freezing band of every biome is generated").containsAll(freezing);
         for (Path f : files) {
             String json = Files.readString(f);
             Matcher p = PRECIPITATION.matcher(json);
@@ -43,7 +60,9 @@ class SeasonalVariantRainTest {
             assertThat(p.find()).as(f.toString()).isTrue();
             assertThat(t.find()).as(f.toString()).isTrue();
             assertThat(p.group(1)).as(f.toString()).isEqualTo("true");
-            assertThat(Float.parseFloat(t.group(1))).as(f.toString()).isEqualTo(RainDrinking.TFC_BIOME_TEMPERATURE);
+            assertThat(Float.parseFloat(t.group(1))).as(f.toString())
+                    .isEqualTo(freezing.contains(variants.relativize(f).toString().replace('\\', '/'))
+                            ? RainDrinking.SNOW_VARIANT_TEMPERATURE : RainDrinking.TFC_BIOME_TEMPERATURE);
         }
     }
 }

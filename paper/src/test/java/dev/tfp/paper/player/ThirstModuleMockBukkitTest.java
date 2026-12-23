@@ -320,7 +320,7 @@ class ThirstModuleMockBukkitTest extends MockServerTest {
         up.setY(alex.getWorld().getHighestBlockYAt(up) + 1);
         up.setPitch(-85f);
         alex.teleport(up);
-        biome[0] = ThirstModule.seasonalVariant(up.getBlockY() + 1, 63);
+        biome[0] = ThirstModule.seasonalVariant(up.getBlockY() + 1, 63, false);
         for (double ambient : new double[] {-12.0, 0.0, Double.NaN}) {
             temperature(ambient);
             thirst(5f);
@@ -335,10 +335,33 @@ class ThirstModuleMockBukkitTest extends MockServerTest {
         assertThat(lines).anySatisfy(l -> assertThat(l).contains("seasonal variant").contains("precipitation true"));
     }
 
+    /** PAR-CLIM-26's freezing variants snow on the client, so there is no rain to drink in them. */
+    @Test
+    void aFreezingSeasonalVariantSnowsAtEveryBuildHeight() {
+        for (int y = -64; y < 320; y++) {
+            assertThat(ThirstModule.seasonalVariant(y, 63, true).temperature()).as("y " + y)
+                    .isLessThan(dev.tfp.core.thirst.RainDrinking.RAIN_MIN_TEMPERATURE);
+        }
+    }
+
+    @Test
+    void theFreezingVariantIsReadFromTheCellTheClientGot() {
+        int sections = 2;
+        short[] variants = new short[sections * dev.tfp.paper.climate.SeasonalChunkTable.CELLS_PER_SECTION];
+        int freezingBand = 4; // the first band at or below 0 C
+        assertThat(dev.tfp.core.climate.SeasonalColour.isFreezing(freezingBand)).isTrue();
+        variants[64 + (1 << 4 | 2 << 2 | 3)] = (short) (dev.tfp.core.climate.SeasonalColour.BAND_COUNT + freezingBand);
+        var table = new dev.tfp.paper.climate.SeasonalChunkTable(0, 0, 0, sections, dev.tfp.core.calendar.Month.JANUARY,
+                new byte[dev.tfp.paper.climate.SeasonalChunkTable.COLUMNS], variants);
+        assertThat(ThirstModule.freezing(table, 13, 21, 9)).isTrue();
+        assertThat(ThirstModule.freezing(table, 13, 5, 9)).as("the section below").isFalse();
+        assertThat(ThirstModule.freezing(table, 13, 100, 9)).as("above the table").isFalse();
+    }
+
     @Test
     void theSeasonalVariantRainsAtEveryBuildHeight() {
         for (int y = -64; y < 320; y++) {
-            ThirstModule.ClientBiome b = ThirstModule.seasonalVariant(y, 63);
+            ThirstModule.ClientBiome b = ThirstModule.seasonalVariant(y, 63, false);
             assertThat(b.hasPrecipitation()).isTrue();
             assertThat(b.temperature()).as("y " + y)
                     .isGreaterThanOrEqualTo(dev.tfp.core.thirst.RainDrinking.RAIN_MIN_TEMPERATURE);

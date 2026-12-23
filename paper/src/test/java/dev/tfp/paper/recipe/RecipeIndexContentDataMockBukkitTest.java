@@ -83,8 +83,11 @@ class RecipeIndexContentDataMockBukkitTest extends MockServerTest {
             Map.entry("tfc:sewing", 25),
             Map.entry("tfc:welding", 87)));
 
-    /** Vanilla recipes TFC disables with a false {@code neoforge:conditions} ({@code data/minecraft/recipe}). */
-    static final int TFC_DISABLED_VANILLA_RECIPES = 195;
+    /**
+     * Vanilla recipes disabled with a false {@code neoforge:conditions} ({@code data/minecraft/recipe}): TFC's 195, plus the
+     * 15 vanilla tool, spear and armour recipes newer than TFC's 1.21.1 that PAR-PROC-43 disables like their siblings.
+     */
+    static final int DISABLED_VANILLA_RECIPES = 195 + 15;
 
     private record Loaded(Path root, Registries registries, Tags tags) {
     }
@@ -134,9 +137,9 @@ class RecipeIndexContentDataMockBukkitTest extends MockServerTest {
         assertThat(indexed).as("every recipe of the data is indexed").isEqualTo(bySchema);
         // PAR-INFRA-20: TFC's overrides of vanilla recipes are exported too, so every type matches TFC, crafting included
         assertThat(indexed).as("recipes per type equal TFC's").isEqualTo(TFC_COUNTS);
-        assertThat(reg.disabledRecipes()).as("vanilla recipes TFC disables")
-                .hasSize(TFC_DISABLED_VANILLA_RECIPES).allMatch(id -> id.startsWith("minecraft:"))
-                .contains("minecraft:golden_shovel");
+        assertThat(reg.disabledRecipes()).as("disabled vanilla recipes")
+                .hasSize(DISABLED_VANILLA_RECIPES).allMatch(id -> id.startsWith("minecraft:"))
+                .contains("minecraft:golden_shovel", "minecraft:copper_axe", "minecraft:iron_spear");
         assertThat(reg.get(DefinitionKinds.RECIPE).ids()).as("an override is held under its vanilla id")
                 .contains("minecraft:compass", "minecraft:bow", "minecraft:white_bed");
         assertThat(ms).as("index build time (ms)").isLessThan(20_000);

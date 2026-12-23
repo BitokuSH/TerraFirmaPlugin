@@ -29,6 +29,8 @@ public final class RainDrinking {
      * precipitation), which the seasonal biome variants copy and so the client renders in a TFC world.
      */
     public static final float TFC_BIOME_TEMPERATURE = 0.5f;
+    /** The biome temperature of the freezing seasonal variants (PAR-CLIM-26): the client draws snow, so no rain to drink. */
+    public static final float SNOW_VARIANT_TEMPERATURE = -0.5f;
     /** Vanilla {@code Biome.getHeightAdjustedTemperature}: no adjustment up to {@code seaLevel + 17}. */
     static final int HEIGHT_ADJUST_ABOVE_SEA = 17;
     /** Vanilla's height lapse: {@code 0.05F / 40.0F} per block. */

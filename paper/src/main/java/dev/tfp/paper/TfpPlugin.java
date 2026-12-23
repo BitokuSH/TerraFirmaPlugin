@@ -538,6 +538,7 @@ public final class TfpPlugin extends JavaPlugin implements TfpCommands.Handler {
             // M2-SEA-02: seasonal grass, foliage and water colours through the chunk biome palette.
             SeasonalBiomeService seasonal = new SeasonalBiomeService(clock, scheduler, id -> getServer().getWorld(id));
             seasonalBiomes = seasonal;
+            moduleServices.provide(dev.tfp.paper.packet.SeasonalBiomeSource.class, seasonal);
             SeasonalBiomeHandler seasonalHandler = new SeasonalBiomeHandler(seasonal, getLogger());
             seasonal.onQuit(seasonalHandler::forget);
             packets.register(seasonalHandler);

@@ -19,13 +19,16 @@ import dev.tfp.core.thirst.ThirstEffect;
 import dev.tfp.core.thirst.ThirstStage;
 import dev.tfp.core.thirst.ThirstState;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.tfp.core.climate.SeasonalColour;
 import dev.tfp.paper.boot.TfpCommands.Reply;
+import dev.tfp.paper.climate.SeasonalChunkTable;
 import dev.tfp.paper.integration.HudSnapshotCache;
 import dev.tfp.paper.module.DebugTree;
 import dev.tfp.paper.module.FeatureModule;
 import dev.tfp.paper.module.ModuleContext;
 import dev.tfp.paper.scheduler.Scheduler;
 import dev.tfp.paper.packet.SeasonalBiomeHandler;
+import dev.tfp.paper.packet.SeasonalBiomeSource;
 import dev.tfp.paper.scheduler.ThreadAsserts;
 import dev.tfp.paper.worldgen.TfcChunkGenerator;
 import io.papermc.paper.command.brigadier.Commands;
@@ -170,7 +173,7 @@ public final class ThirstModule implements FeatureModule, Listener {
     private volatile Scheduler scheduler;
     private volatile Scheduler.TaskHandle throttle;
     private volatile Hurt hurt = DEHYDRATION;
-    private volatile ClientSky sky = player -> clientBiome(player, false);
+    private volatile ClientSky sky = player -> clientBiome(player, false, null);
     /** Global thread only (the throttle), so no synchronization. */
     private long runs;
 
@@ -212,7 +215,8 @@ public final class ThirstModule implements FeatureModule, Listener {
         // The seasonal handler exists only with the packet layer; without it the client sees the server's biomes.
         boolean seasonal = context.packets().handlers().contains(SeasonalBiomeHandler.NAME);
         BooleanSupplier remapped = () -> seasonal && context.clock().get().isSet();
-        sky = player -> clientBiome(player, remapped.getAsBoolean());
+        SeasonalBiomeSource variants = context.services().get(SeasonalBiomeSource.class).orElse(null);
+        sky = player -> clientBiome(player, remapped.getAsBoolean(), variants);
         DamageType type = dehydrationType();
         if (type == DamageType.STARVE) {
             context.plugin().getLogger().warning("Damage type " + DEHYDRATION_TYPE.asString() + " is not registered (the "
@@ -325,21 +329,34 @@ public final class ThirstModule implements FeatureModule, Listener {
      * server's biome, whose height-adjusted temperature the world gives, with "has precipitation" read as a downfall above 0 (the
      * vanilla overworld biomes without precipitation, desert, badlands and savanna, are exactly those with downfall 0).
      */
-    static ClientBiome clientBiome(Player player, boolean seasonalRemap) {
+    static ClientBiome clientBiome(Player player, boolean seasonalRemap, SeasonalBiomeSource variants) {
         World world = player.getWorld();
         Location at = player.getLocation();
         int y = at.getBlockY() + 1;
         if (seasonalRemap && world.getEnvironment() == World.Environment.NORMAL
                 && world.getGenerator() instanceof TfcChunkGenerator) {
-            return seasonalVariant(y, world.getSeaLevel());
+            SeasonalChunkTable table = variants == null ? null
+                    : variants.table(player.getUniqueId(), at.getBlockX() >> 4, at.getBlockZ() >> 4);
+            return seasonalVariant(y, world.getSeaLevel(), table != null && freezing(table, at.getBlockX(), y, at.getBlockZ()));
         }
         Block block = world.getBlockAt(at.getBlockX(), y, at.getBlockZ());
         return new ClientBiome(block.getHumidity() > 0, (float) block.getTemperature(), "server biome");
     }
 
-    /** The seasonal variant's climate at a height (TFC biome temperature, height-adjusted as vanilla does). */
-    static ClientBiome seasonalVariant(int y, int seaLevel) {
-        float t = RainDrinking.heightAdjustedTemperature(RainDrinking.TFC_BIOME_TEMPERATURE, y, seaLevel);
+    /** Whether the variant the client got for the biome cell of a block is a freezing one (it draws snow there). */
+    static boolean freezing(SeasonalChunkTable table, int x, int y, int z) {
+        int section = (y - table.minY()) >> 4;
+        if (section < 0 || section >= table.sections()) {
+            return false;
+        }
+        int cell = ((y >> 2) & 3) << 4 | ((z >> 2) & 3) << 2 | ((x >> 2) & 3);
+        return SeasonalColour.isFreezing(table.variantAt(section, cell) % SeasonalColour.BAND_COUNT);
+    }
+
+    /** The seasonal variant's climate at a height (its biome temperature, height-adjusted as vanilla does). */
+    static ClientBiome seasonalVariant(int y, int seaLevel, boolean freezing) {
+        float base = freezing ? RainDrinking.SNOW_VARIANT_TEMPERATURE : RainDrinking.TFC_BIOME_TEMPERATURE;
+        float t = RainDrinking.heightAdjustedTemperature(base, y, seaLevel);
         return new ClientBiome(true, t, "seasonal variant");
     }
 
