@@ -423,6 +423,9 @@ public final class Datagen {
         if (dev.tfp.datagen.flammability.FlammabilityPass.available(tfc)) { // PAR-INFRA-47: CE burn settings on every block whose TFC counterpart is flammable; after every block generator
             dev.tfp.datagen.flammability.FlammabilityPass.run(tfc, out);
         }
+        if (dev.tfp.datagen.category.CreativeTabs.available(tfc)) { // PAR-DATA-15: TFC's creative tabs as CE item browser categories; after every item generator; fixtures have none
+            dev.tfp.datagen.category.CreativeTabs.run(tfc, out);
+        }
         LootTableExport.run(tfc, out); // PAR-INFRA-21: TFC loot tables of delegated blocks and spawned entities for the Paper runtime
         Advancements.run(tfc, out);
         FieldGuide.run(tfc, out);

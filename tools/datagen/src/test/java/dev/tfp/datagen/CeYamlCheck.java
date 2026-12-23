@@ -97,7 +97,8 @@ final class CeYamlCheck {
                     }
                     assertThat(section.getKey()).as(c.getKey()).isIn("blocks", "items", "equipments",
                         "images",
-                        "recipes"); // PAR-PROC-02
+                        "recipes", // PAR-PROC-02
+                        "categories"); // PAR-DATA-15
                     for (var entry : ((Map<String, Object>) section.getValue()).entrySet()) {
                         assertThat(ids.add(section.getKey() + "/" + entry.getKey())).as("duplicate id " + entry.getKey()).isTrue();
                         assertThat(entry.getKey()).startsWith("tfp:");

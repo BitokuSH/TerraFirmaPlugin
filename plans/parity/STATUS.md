@@ -478,7 +478,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-REL-10 | Art backlog: replace every placeholder texture | REL | 53 | blocked |
 | PAR-REL-11 | Design docs and skills kept current | REL | 53 | done |
 | PAR-REL-13 | Metal run self-test: pig iron from a real blast furnace | REL | 54 | open |
-| PAR-DATA-15 | TFC's ten creative tabs as CraftEngine item browser categories, in TFC's order with TFC's icons and names | DATA | 53 | blocked |
+| PAR-DATA-15 | TFC's ten creative tabs as CraftEngine item browser categories, in TFC's order with TFC's icons and names | DATA | 53 | done |
 | PAR-REL-07 | Performance audit with 50 bots | REL | 54 | blocked |
 | PAR-FAUNA-26 | Animal AI under load: livestock avoid and prey flee sensing within the tick budget; prey moveTo on Folia | FAUNA | 54 | blocked |
 | PAR-REL-08 | Full playthrough and visual QA | REL | 55 | blocked |
@@ -582,6 +582,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DATA-23 | Advancement triggers left from PAR-DATA-19: events published by the 17 owning features | DATA | 56 | done |
 | PAR-DATA-24 | Advancement triggers left from PAR-DATA-23: glass pour, chisel, fertilizer and rotten compost | DATA | 57 | done |
 | PAR-DATA-25 | Paper 26.3 does not boot: the bootstrap datapack's trim materials and advancements are in the 1.21.11 format | DATA | 58 | done |
+| PAR-DATA-26 | Items for the TFC creative tab members that have no CE item (follow-up of PAR-DATA-15) | DATA | 58 | open |
 | PAR-WORLD-69 | Missing models: wood block models and tfc: render models in the pack, and a datagen guard for unresolved references | WORLD | 57 | done |
 | PAR-WORLD-70 | Full tripwire, sugar cane and sapling pools: switch CraftEngine's demo pack off and free its visual states | WORLD | 57 | done |
 | PAR-WORLD-71 | Tree leaves on a see-through carrier with their foliage colour: today grey cut-out textures on opaque solid-pool states | WORLD | 57 | done |
