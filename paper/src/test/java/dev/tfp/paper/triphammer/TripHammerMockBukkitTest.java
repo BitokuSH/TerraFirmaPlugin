@@ -78,6 +78,7 @@ class TripHammerMockBukkitTest extends MockServerTest {
     private final InlineScheduler scheduler = new InlineScheduler();
     private final List<Block> hits = new ArrayList<>();
     private final List<Block> breaks = new ArrayList<>();
+    private final List<Block> blockDrops = new ArrayList<>();
     private final List<ForgeStep> remote = new ArrayList<>();
     private boolean anvilTakes = true;
     private RotationService networks;
@@ -111,6 +112,11 @@ class TripHammerMockBukkitTest extends MockServerTest {
             @Override
             public ItemStack damage(ItemStack stack) {
                 return HammerDamage.damageOnce(stack, 0);
+            }
+
+            @Override
+            public void dropBlock(Block hammer) {
+                blockDrops.add(hammer);
             }
         });
         index = new TripHammerChunkIndex(new PdcChunkDataStore());
@@ -240,6 +246,7 @@ class TripHammerMockBukkitTest extends MockServerTest {
         insert(hammer, hammerItem(0));
         runTicks(200);
         assertThat(blocks.stateAt(hammer)).isEmpty();
+        assertThat(blockDrops).containsExactly(hammer); // TFC destroyBlock(pos, true)
         assertThat(remote).isEmpty();
         assertThat(service.running()).isZero();
     }

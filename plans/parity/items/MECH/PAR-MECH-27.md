@@ -2,7 +2,7 @@
 id: PAR-MECH-27
 title: "Trip hammer in game: the tfp:trip_hammer CE block (TFC model, outline, item, loot), the block coverage owner, the in-game check of PAR-MECH-07"
 area: MECH
-status: open
+status: done
 wave: 56
 deps: [PAR-MECH-20, PAR-METAL-28]
 size: M
@@ -32,6 +32,7 @@ plan:
   - "Datagen triphammer/TripHammerBlock: tfp:trip_hammer (facing, TFC strength and sounds, tfp:device, loot, TFC's model turned per facing, item, names); TFC's BASE_SHAPES outline from the hitbox allocation where a carrier fits, else a barrier carrier with a ledger divergence; TFC's renderer draws the held hammer swinging (a static display of the held item, or a follow-up)."
   - "Move the trip_hammer owner rule of BlockCoverage to this item (the block becomes generated); when this item is done set PAR-MECH-07 to done in its item file and STATUS (its Done line: in-game check here)."
   - "Pending in-game check (container cannot run client): 2026-11-25 retry, the headless bot cannot place or click blocks here (no xdotool; the install was denied), RCON /tfp debug and ce commands need a player, vanilla /setblock does not know CE ids. Run on a host with xdotool: place by right-click per in_game_steps."
+  - "Done 2026-12-23: in game on Paper 1.21.11 (docs/verification/PAR-MECH-27/verdict.md); the wrong-way break now drops the block too."
 tests:
   - "datagen: the trip hammer block (4 states, loot, behaviour, look per facing)"
 done_criteria:
@@ -39,7 +40,5 @@ done_criteria:
 ---
 
 # PAR-MECH-27: Trip hammer in game
-
-> Claimed: claude MECH A session 011osUp9, 2026-12-23
 
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.

@@ -46,7 +46,7 @@ public final class TripHammerModule implements FeatureModule {
         CustomBlocks blocks = context.integrations().customBlocks();
         TripHammerService service = new TripHammerService(scheduler, blocks,
             () -> context.services().get(RotationService.class),
-            () -> context.services().get(AnvilRemote.class).orElse(AnvilRemote.NONE), TripHammerService.LIVE);
+            () -> context.services().get(AnvilRemote.class).orElse(AnvilRemote.NONE), TripHammerService.live(context.integrations().customItems()));
         TripHammerChunkIndex index = new TripHammerChunkIndex(context.chunkData());
         TripHammerDevice device = new TripHammerDevice(service, index, blocks, scheduler,
             stack -> tags.is(stack, TripHammerBlocks.TRIP_HAMMERS), writer(() -> context.integrations().blockVisuals()));

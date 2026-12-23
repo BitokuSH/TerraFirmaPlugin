@@ -2,7 +2,7 @@
 id: PAR-MECH-07
 title: "Trip hammer"
 area: MECH
-status: blocked
+status: done
 wave: 50
 deps: [PAR-MECH-01, PAR-METAL-05]
 size: S
@@ -26,6 +26,7 @@ plan:
   - "Blocked (2026-11-25): the logic is in and tested, but a trip hammer cannot work an anvil yet: the CE block tfp:trip_hammer needs datagen (not in files_owned) and the anvil's remote work is the anvil's code (paper/anvil/forge). Follow-ups: PAR-METAL-28 (AnvilBlockEntity.workRemotely as the AnvilRemote service), PAR-MECH-27 (the block, the block coverage owner, the in-game check; it sets this item done)."
   - "Hammer strikes on the anvil in front (TripHammerRules) calling the anvil's remote work; hammer item damage."
   - "Done so far: core/triphammer TripHammerRun (TFC serverTick per tick over a batch, the hammer's own angle, item damage, break on the wrong hand) over core/machine TripHammerRules; paper/triphammer: device kind tfp:trip_hammer (one slot, one item of tfp:trip_hammers by right click, DROP), the strike task every 20 ticks (rotation of the bladed axle above through RotationService.rotation, the metal anvil in front, the hit sound, AnvilRemote.workRemotely(HIT_LIGHT, 12, true), hammer damage stored in the record, the break), TFC's placement facing, chunk index restart, TripHammerModule. Tests: TripHammerRunTest 5, TripHammerMockBukkitTest 7, TripHammerGoldenTest 10."
+  - "Done 2026-12-23: in game on Paper 1.21.11 (docs/verification/PAR-MECH-27/verdict.md); the wrong-way break now drops the block too."
 tests:
   - "core: TripHammerGoldenTest exists"
 done_criteria:

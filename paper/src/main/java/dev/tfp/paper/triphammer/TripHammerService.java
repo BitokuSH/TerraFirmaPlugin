@@ -21,6 +21,7 @@ import dev.tfp.paper.device.DeviceKind;
 import dev.tfp.paper.device.DeviceService;
 import dev.tfp.paper.device.StackCodec;
 import dev.tfp.paper.integration.CustomBlocks;
+import dev.tfp.paper.integration.CustomItems;
 import dev.tfp.paper.rotation.RotationService;
 import dev.tfp.paper.scheduler.Scheduler;
 import java.util.Map;
@@ -62,27 +63,39 @@ public final class TripHammerService {
 
         /** TFC {@code Helpers.damageItem(item, level)}: one point (Unbreaking applies); empty when it breaks. */
         ItemStack damage(ItemStack stack);
+
+        /** TFC {@code destroyBlock(pos, true)}: the broken hammer's own block item; its held item drops with the device. */
+        default void dropBlock(Block hammer) {
+        }
     }
 
-    /** The live effects. */
-    public static final Effects LIVE = new Effects() {
-        @Override
-        public void hit(Block hammer) {
-            hammer.getWorld().playSound(hammer.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_ANVIL_HIT, SoundCategory.BLOCKS, 0.4f,
-                0.2f);
-        }
+    /** The live effects; {@code items} makes the block item a breaking hammer drops. */
+    public static Effects live(CustomItems items) {
+        return new Effects() {
+            @Override
+            public void hit(Block hammer) {
+                hammer.getWorld().playSound(hammer.getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_ANVIL_HIT, SoundCategory.BLOCKS, 0.4f,
+                    0.2f);
+            }
 
-        @Override
-        public void itemBroke(Block hammer) {
-            hammer.getWorld().playSound(hammer.getLocation().add(0.5, 0.5, 0.5), Sound.ENTITY_ITEM_BREAK, SoundCategory.BLOCKS, 1f,
-                1f);
-        }
+            @Override
+            public void itemBroke(Block hammer) {
+                hammer.getWorld().playSound(hammer.getLocation().add(0.5, 0.5, 0.5), Sound.ENTITY_ITEM_BREAK, SoundCategory.BLOCKS, 1f,
+                    1f);
+            }
 
-        @Override
-        public ItemStack damage(ItemStack stack) {
-            return HammerDamage.damageOnce(stack, java.util.concurrent.ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE));
-        }
-    };
+            @Override
+            public ItemStack damage(ItemStack stack) {
+                return HammerDamage.damageOnce(stack, java.util.concurrent.ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE));
+            }
+
+            @Override
+            public void dropBlock(Block hammer) {
+                items.create(TripHammerBlocks.ID, 1).ifPresent(stack ->
+                    hammer.getWorld().dropItemNaturally(hammer.getLocation().add(0.5, 0.25, 0.5), stack));
+            }
+        };
+    }
 
     private final Scheduler scheduler;
     private final CustomBlocks blocks;
@@ -213,6 +226,7 @@ public final class TripHammerService {
             // TFC level.destroyBlock(pos, true): the block's drops and, through the device removal, its item
             stop(world.getUID(), pos);
             blocks.remove(hammer);
+            effects.dropBlock(hammer);
         }
     }
 }
