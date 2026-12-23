@@ -74,6 +74,9 @@ public final class Datagen {
         List<VisualDemand> demand = AssetPipeline.run(tfc, out, report);
         WoodFamilies.run(tfc, out);
         RockFamilies.run(tfc, out);
+        if (RockWalls.available(tfc)) { // PAR-DECO-22: rock walls, aqueducts and rope anchors; fixtures have none
+            RockWalls.run(tfc, out);
+        }
         MudFamilies.run(tfc, out);
         demand = dev.tfp.datagen.soil.SoilBlocks.available(tfc) ? dev.tfp.datagen.soil.SoilBlocks.run(tfc, out, demand) : demand; // PAR-WORLD-04: soil block set
         MetalFamilies.run(tfc, out);

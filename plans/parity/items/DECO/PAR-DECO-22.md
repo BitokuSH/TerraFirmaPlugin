@@ -2,7 +2,7 @@
 id: PAR-DECO-22
 title: "Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06)"
 area: DECO
-status: open
+status: done
 wave: 49
 deps: [PAR-DECO-06]
 size: M
@@ -30,6 +30,7 @@ done_criteria:
 
 # PAR-DECO-22: Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06)
 
-> Claimed: DECO B session, 2026-12-22
-
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
+
+Done: 147 walls (CraftEngine `fence_block` on the oak fence hitbox), 21 aqueducts and 21 rope anchors as blocks (`RockWalls`, `DecorShapes`, `configuration/rockwall/<rock>.yml`). The aqueduct connections and flow and tying ropes to rock spikes are PAR-DECO-39. Test: `RockWallsTest`.
+Pending in-game check (container cannot run client).

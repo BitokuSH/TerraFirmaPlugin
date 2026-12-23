@@ -1061,6 +1061,7 @@ public final class HitboxDemands {
                     ROCK_FAMILY_WEIGHT));
             }
         }
+        addDecorShapes(d); // PAR-DECO-22
         // PAR-DECO-30: the palm mosaic stairs and slab on the shared stone brick twins of the rock and metal ones, and the light
         // block (16 levels, wet or dry) on the no-collision groundcover carrier of the potted sapling, drawn empty.
         for (String facing : TfcShapes.STAIRS_FACINGS) {
@@ -1472,6 +1473,73 @@ public final class HitboxDemands {
         return null;
     }
 
+    /** PAR-DECO-22: an aqueduct; every state is carried by the bottom slab twin (the trough's floor is 10 px high in TFC). */
+    public static String aqueductId(String rock) {
+        return "tfp:rock/aqueduct/" + rock;
+    }
+
+    /** PAR-DECO-22: the no-item anchor a rope makes of a rock spike's tip, on the spike tip's outline. */
+    public static String ropeAnchorId(String rock) {
+        return "tfp:rock/rope_anchor/" + rock;
+    }
+
+    /** PAR-DECO-22: the appearance of a rope anchor ({@code facing=north,waterlogged=false}). */
+    public static String ropeAnchorAppearance(String facing, boolean waterlogged) {
+        return "facing=" + facing + ",waterlogged=" + waterlogged;
+    }
+
+    /** PAR-DECO-22: every wall, by id, on the oak fence twin. */
+    public static List<String> wallIds() {
+        return Decor.WALLS;
+    }
+
+    /** Built on first use: the id lists it reads are initialised further down this class. */
+    private static final class Decor {
+        static final List<String> WALLS = walls();
+        static final java.util.Map<String, String> TWINS = twins();
+
+        private static List<String> walls() {
+            List<String> ids = new ArrayList<>();
+            for (String kind : ROCK_DECOR_KINDS) {
+                for (String rock : LOOSE_ROCKS) {
+                    ids.add(rockShapeId(kind, rock, "wall"));
+                }
+            }
+            return List.copyOf(ids);
+        }
+
+        private static java.util.Map<String, String> twins() {
+            java.util.Map<String, String> m = new java.util.HashMap<>();
+            WALLS.forEach(id -> m.put(id, WOOD_FENCE_TWIN));
+            LOOSE_ROCKS.forEach(r -> m.put(aqueductId(r), METAL_SLAB_TWIN));
+            return java.util.Map.copyOf(m);
+        }
+    }
+
+    /** PAR-DECO-22: walls on the shared fence twin, aqueducts on the bottom slab twin, rope anchors on the spike tip's row. */
+    private static void addDecorShapes(List<Demand> d) {
+        for (String id : wallIds()) {
+            for (int mask = 0; mask < 16; mask++) {
+                for (boolean wet : new boolean[] {false, true}) {
+                    d.add(new Demand(id, woodFenceAppearance(mask, wet), TfcShapes.fenceKey(mask, wet), 0,
+                        HitboxAllocation.TRANSPARENT, false, ROCK_FAMILY_WEIGHT));
+                }
+            }
+        }
+        for (String rock : LOOSE_ROCKS) {
+            for (boolean wet : new boolean[] {false, true}) {
+                for (int mask = 0; mask < 16; mask++) {
+                    d.add(new Demand(aqueductId(rock), woodFenceAppearance(mask, wet), TfcShapes.slabKey("bottom", wet), 0,
+                        HitboxAllocation.TRANSPARENT, false, ROCK_FAMILY_WEIGHT));
+                }
+                for (String f : FACINGS) {
+                    d.add(new Demand(ropeAnchorId(rock), ropeAnchorAppearance(f, wet), "tfc:rock/spike[part=tip]", 0,
+                        HitboxAllocation.TRANSPARENT, true, ROCK_FAMILY_WEIGHT));
+                }
+            }
+        }
+    }
+
     /** PAR-DECO-09: TFC's metals that have a metal block ({@code Metal.PartType} above INGOT; MetalFamilies checks the list). */
     public static final List<String> METAL_BLOCK_METALS = List.of("bismuth", "bismuth_bronze", "black_bronze", "black_steel",
         "blue_steel", "brass", "bronze", "cast_iron", "copper", "gold", "nickel", "red_steel", "rose_gold", "silver",
@@ -1761,6 +1829,10 @@ public final class HitboxDemands {
         String rock = rockTwin(blockId);
         if (rock != null) {
             return rock; // PAR-DECO-06: the rock stairs, slabs, buttons and pressure plates, drawn empty on a shared twin
+        }
+        String decor = Decor.TWINS.get(blockId);
+        if (decor != null) {
+            return decor; // PAR-DECO-22: walls and aqueducts, drawn empty on a shared twin
         }
         if (blockId.equals(JACK_O_LANTERN_ID)) {
             return "minecraft:jack_o_lantern";

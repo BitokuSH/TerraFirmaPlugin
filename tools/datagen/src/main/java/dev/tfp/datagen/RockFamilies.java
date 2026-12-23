@@ -44,8 +44,8 @@ import java.util.regex.Pattern;
  * {@code configuration/rockfamily/<rock>.yml} ({@link #writeBlocks}); the full cubes stay the asset pipeline's
  * ({@code configuration/rock/<rock>.yml}). Stairs, slabs, buttons and plates are hitbox-only on the shared vanilla twins of
  * {@link HitboxDemands#rockTwin} and draw TFC's model per state as one item display; the double slab draws the kind's cube on
- * the barrier carrier. The spike is hitbox-only on the best free carrier of its part. Walls, aqueducts and rope anchors are
- * left out (follow-up PAR-DECO-22).
+ * the barrier carrier. The spike is hitbox-only on the best free carrier of its part. Walls, aqueducts and rope anchors
+ * are {@link RockWalls} (PAR-DECO-22).
  */
 final class RockFamilies {
     static final String SOURCE = "src/main/java/net/dries007/tfc/common/blocks/rock/Rock.java";
@@ -222,7 +222,7 @@ final class RockFamilies {
     static final String LANG_RP = AssetPipeline.PACK + "resourcepack/assets/" + Json.TO_NS + "_rock_family/lang/";
     /** The kinds written, besides the stairs and slabs of {@link HitboxDemands#ROCK_DECOR_KINDS}. */
     static final String SPIKE = "spike";
-    /** The block shapes left out (follow-up PAR-DECO-22): walls, aqueducts and rope anchors. */
+    /** The block shapes written by {@link RockWalls} (PAR-DECO-22): walls, aqueducts and rope anchors. */
     static final Set<String> LEFT_OUT = Set.of("wall", "aqueduct", "rope_anchor");
     /** The CE states of every written block, by kind: stairs 80, slab 6, button 24, pressure plate 2, spike 6. */
     static final Map<String, Integer> STATES = Map.of("stairs", 80, "slab", 6, "button", 24, "pressure_plate", 2, SPIKE, 6);
@@ -387,6 +387,11 @@ final class RockFamilies {
 
     /** Every {@code minecraft:} block tag of TFC's tag files that lists a {@code tfc:rock/...} id directly, by id. */
     static Map<String, List<String>> tags(TfcCheckout tfc) {
+        return tags(tfc, List.of("rock/"));
+    }
+
+    /** As {@link #tags(TfcCheckout)} for the ids whose path starts with one of {@code prefixes}. */
+    static Map<String, List<String>> tags(TfcCheckout tfc, List<String> prefixes) {
         Map<String, Set<String>> out = new TreeMap<>();
         for (String base : List.of(TfcCheckout.GENERATED + "data/minecraft/tags/block/", TfcCheckout.MAIN + "data/minecraft/tags/block/")) {
             for (String f : tfc.list(base)) {
@@ -401,7 +406,7 @@ final class RockFamilies {
                 for (JsonElement v : values) {
                     String id = v.isJsonPrimitive() ? v.getAsString()
                         : v.getAsJsonObject().has("id") ? v.getAsJsonObject().get("id").getAsString() : "";
-                    if (id.startsWith(Json.FROM_NS + ":rock/")) {
+                    if (prefixes.stream().anyMatch(p -> id.startsWith(Json.FROM_NS + ":" + p))) {
                         out.computeIfAbsent(id, k -> new TreeSet<>()).add(tag);
                     }
                 }
@@ -414,7 +419,7 @@ final class RockFamilies {
 
     // ---- states ---------------------------------------------------------------------------------------------------------
 
-    private static Map<String, Object> property(String type, List<String> values, String dflt) {
+    static Map<String, Object> property(String type, List<String> values, String dflt) {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("type", type);
         if (values != null) {
@@ -424,16 +429,16 @@ final class RockFamilies {
         return p;
     }
 
-    private static Map<String, Object> bool() {
+    static Map<String, Object> bool() {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("type", "boolean");
         p.put("default", false);
         return p;
     }
 
-    private static final List<String> HORIZONTAL = List.of("north", "east", "south", "west");
+    static final List<String> HORIZONTAL = List.of("north", "east", "south", "west");
 
-    private static Map<String, Object> stairs(TfcCheckout tfc, OutputTree out, String id, String path, Map<String, Object> items) {
+    static Map<String, Object> stairs(TfcCheckout tfc, OutputTree out, String id, String path, Map<String, Object> items) {
         Map<String, Object> props = new LinkedHashMap<>();
         props.put("facing", property("horizontal_direction", HORIZONTAL, "north"));
         props.put("half", property("single_block_half", TfcShapes.STAIRS_HALVES, "bottom"));
@@ -452,7 +457,7 @@ final class RockFamilies {
         return carried(tfc, out, id, path, items, props, names);
     }
 
-    private static Map<String, Object> slab(TfcCheckout tfc, OutputTree out, String id, String path, Map<String, Object> items) {
+    static Map<String, Object> slab(TfcCheckout tfc, OutputTree out, String id, String path, Map<String, Object> items) {
         Map<String, Object> props = new LinkedHashMap<>();
         props.put("type", property("slab_type", TfcShapes.SLAB_TYPES, "bottom"));
         props.put("waterlogged", bool());

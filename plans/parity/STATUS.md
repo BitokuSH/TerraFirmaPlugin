@@ -546,7 +546,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-POT-15 | Bowl automation: hoppers fill and empty powder bowls, the powder layer follows (follow-up of PAR-POT-09) | POTTERY | 28 | done |
 | PAR-POT-16 | Config codec knows placed-items; large vessel config switches, contents tooltip and TFC sounds (follow-up of PAR-POT-06, PAR-POT-13) | POTTERY | 28 | done |
 | PAR-DATA-19 | Advancement triggers left from PAR-DATA-03: feature events for TFC's 21 own triggers | DATA | 40 | done |
-| PAR-DECO-22 | Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06) | DECO | 49 | open |
+| PAR-DECO-22 | Rock walls, aqueducts and rope anchors (follow-up of PAR-DECO-06) | DECO | 49 | done |
 | PAR-DECO-23 | Golden bamboo block, palm mosaic stairs and slabs, tree roots, light block (follow-up of PAR-DECO-12) | DECO | 49 | done |
 | PAR-DECO-30 | Palm mosaic stairs and slabs, tree roots, light block, golden bamboo stripping (follow-up of PAR-DECO-23) | DECO | 50 | done |
 | PAR-DECO-35 | Golden bamboo stripping and the light block's runtime on Paper (follow-up of PAR-DECO-30) | DECO | 51 | done |
@@ -563,6 +563,7 @@ Totals: 388 items; open 208, done 170, blocked 9; waves 1..56 (wave 0 = already 
 | PAR-DECO-27 | Chest extras, second part: trapped chest signal, waterlogging, better carrier, automation, custom names, pests, vanilla chest loot (follow-up of PAR-DECO-26) | DECO | 48 | done |
 | PAR-DECO-37 | Chest extras, third part: trapped chest signal, waterlogging, better carrier, screen title (follow-up of PAR-DECO-27) | DECO | 49 | done |
 | PAR-DECO-38 | Metal chains (follow-up of PAR-DECO-21) | DECO | 49 | open |
+| PAR-DECO-39 | Aqueduct connections and water, ropes on rock spikes (follow-up of PAR-DECO-22) | DECO | 50 | open |
 | PAR-TOOL-12 | Chisel use that starts a real collapse is aborted (follow-up of PAR-TOOL-09) | TOOL | 48 | open |
 | PAR-METAL-27 | Blast furnace textured screen: temperature bar and tank bars | METAL | 37 | done |
 | PAR-METAL-28 | Anvil remote work: TFC AnvilBlockEntity.workRemotely for the trip hammer (the AnvilRemote service) | METAL | 55 | done |
