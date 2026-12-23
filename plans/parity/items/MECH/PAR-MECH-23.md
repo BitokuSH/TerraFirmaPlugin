@@ -26,4 +26,6 @@ done_criteria:
 
 # PAR-MECH-23: Bladed axle in game
 
+> Claimed: claude MECH A session 011osUp9, 2026-12-23
+
 All fields live in the front matter above; the loop parses them. Paths in `tfc_refs` are relative to the TFC checkout (`/opt/tfc`, pinned commit in `docs/porting/ledger.md`). Follow `plans/parity/PROTOCOL.md`.
