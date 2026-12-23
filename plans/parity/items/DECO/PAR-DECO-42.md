@@ -27,5 +27,6 @@ done_criteria:
 ---
 
 # PAR-DECO-42: Thatch bed item (follow-up of PAR-DATA-26)
+> Claimed: DECO A session, 2026-12-23
 
 All fields live in the front matter above. Follow `plans/parity/PROTOCOL.md`.
