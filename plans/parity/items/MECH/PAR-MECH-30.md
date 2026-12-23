@@ -28,4 +28,6 @@ done_criteria:
 
 # PAR-MECH-30: Power loom visuals
 
+> Claimed: claude MECH A session 011osUp9, 2026-12-23
+
 Follow-up created by PAR-MECH-22. Follow `plans/parity/PROTOCOL.md`.
