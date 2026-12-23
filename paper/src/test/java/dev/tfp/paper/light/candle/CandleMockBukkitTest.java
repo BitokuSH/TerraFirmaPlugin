@@ -571,12 +571,24 @@ class CandleMockBukkitTest extends MockServerTest {
         assertThat(onPumpkin.isCancelled()).isTrue();
         assertThat(state()).isEqualTo(BlockStateRef.of("tfp:jack_o_lantern").with("facing", "north"));
 
+        // a candle cake: a hungry player's torch click is left to the bite, a full one lights it
+        blocks.remove(at);
+        blocks.place(at, BlockStateRef.of("tfp:candle_cake").with("lit", "false"), true);
+        player.setFoodLevel(10);
+        PlayerInteractEvent hungry = click(new ItemStack(Material.TORCH), BlockFace.UP);
+        listener.onUse(hungry);
+        assertThat(hungry.isCancelled()).isFalse();
+        player.setFoodLevel(20);
+        PlayerInteractEvent full = click(new ItemStack(Material.TORCH), BlockFace.UP);
+        listener.onUse(full);
+        assertThat(full.isCancelled()).isTrue();
+
         // adventure: no item use on blocks
         player.setGameMode(GameMode.ADVENTURE);
         PlayerInteractEvent adventure = click(new ItemStack(Material.TORCH), BlockFace.UP);
         listener.onUse(adventure);
         assertThat(adventure.isCancelled()).isFalse();
-        assertThat(started).hasSize(2);
+        assertThat(started).hasSize(3);
     }
 
     @Test

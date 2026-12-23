@@ -346,7 +346,7 @@ public final class CandleBlocks {
     private static Map<String, Object> candleCake(TfcCheckout tfc, String id, Carriers carriers) {
         Map<String, JsonObject> tfcVariants = variants(tfc, id);
         Map<String, Object> block = new LinkedHashMap<>();
-        Map<String, Object> s = settings("0.5", RenderedSound.WOOL.yaml(), null);
+        Map<String, Object> s = settings("0.5", RenderedSound.WOOL.yaml(), HitboxDemands.CAKE_ID);
         if (!id.equals(CANDLE_CAKE)) {
             s.put("push_reaction", "normal"); // TFC: ExtendedProperties.of(MapColor.SAND), no copy of the candle cake
         }

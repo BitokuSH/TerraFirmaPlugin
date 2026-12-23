@@ -2,9 +2,9 @@
 id: PAR-HEAT-27
 title: "Candle cake bite and pumpkin carving hooked to the cake and pumpkin blocks"
 area: HEAT
-status: blocked
+status: done
 wave: 49
-deps: [PAR-HEAT-11, PAR-DECO-12, PAR-FARM-05, PAR-DECO-24]
+deps: [PAR-HEAT-11, PAR-DECO-12, PAR-FARM-05, PAR-DECO-24, PAR-DECO-29]
 size: S
 aliases: ["follow-up of PAR-HEAT-11 (the cake is PAR-DECO-12's, TFC's pumpkin and its rot PAR-FARM-05's)"]
 tfc_refs:
@@ -20,6 +20,7 @@ files_owned:
 ui: false
 in_game_steps: []
 plan:
+  - "Done: PAR-DECO-29's CakeListener already provides CandleDevice.CakeEating; added settings.item tfp:cake on the 17 candle cakes and the bite-before-torch order in CandleListener (files_owned widened to CandleListener and the two candle tests). Rotten pumpkins: PAR-FARM-05's FruitDevice owns the carving and never carves a rotten one, so no Rotting service is provided (CandleRules.PUMPKIN names no block). Tests: paper light.candle and datagen light.candle pass."
   - "Re-checked 2026-12-22: still BLOCKED. PAR-DECO-24 is done but only shipped core CakeRules; the tfp:cake block and its eating moved to PAR-DECO-29 (open), so there is still no cake block for CandleDevice.CakeEating. Resume when PAR-DECO-29 is done."
   - "STILL BLOCKED 2026-12-22: PAR-DECO-24 is done but tfp:cake is only wired by PAR-DECO-29 (open, outside this item); add PAR-DECO-29 to deps and resume."
   - "BLOCKED 2026-11-25 on PAR-DECO-24 (open): the cake block tfp:cake[bites] does not exist (PAR-DECO-12 moved the cakes to PAR-DECO-24), so a candle cake cannot be built, eaten or turned into a cake with one bite and nothing of the cake hook can be tested or checked in game. The pumpkin half needs no hook: PAR-FARM-05's FruitDevice (tfp:fruit/pumpkin, tfp:fruit/rotten_pumpkin) already carves a fresh pumpkin with a knife or shears and never carves a rotten one (CandleRules.PUMPKIN = tfp:pumpkin names no block; leave the carving to FruitDevice, or point CandleRules.PUMPKIN at tfp:fruit/pumpkin and drop one of the two carve paths). Once tfp:cake exists: provide CandleDevice.CakeEating from the cake's eating and settings.item tfp:cake on the candle cakes."

@@ -10,6 +10,7 @@
  */
 package dev.tfp.paper.light.candle;
 
+import dev.tfp.core.misc.CakeRules;
 import dev.tfp.paper.integration.BlockStateRef;
 import dev.tfp.paper.integration.CustomBlocks;
 import dev.tfp.paper.light.candle.CandleRules.Family;
@@ -41,7 +42,7 @@ import org.bukkit.inventory.ItemStack;
  * <ul>
  *   <li>TFC {@code TorchItem.useOn}: a held lit torch first tries a weak fire start on the clicked block; on a candle,
  *       candle cake, carved pumpkin or jack-o'-lantern that lights it ({@link CandleService#light}) and the torch is not
- *       placed.</li>
+ *       placed. A candle cake is eaten first by a player who can eat (the cake's block use precedes the item use).</li>
  *   <li>TFC {@code CandleBlockItem.useOn}: a candle on a cake with no bite taken becomes the candle cake.</li>
  *   <li>TFC {@code TFCPumpkinBlock.useItemOn}: a knife or shears on TFC's pumpkin carves it (a block use: skipped while
  *       sneaking with an item, as vanilla).</li>
@@ -121,6 +122,10 @@ public final class CandleListener implements Listener {
             return;
         }
         if (id.get().equals(TORCH_ITEM)) {
+            // TFCCandleCakeBlock.useItemOn runs before TorchItem.useOn: a hungry player takes a bite instead
+            if (!player.isSneaking() && bitesFirst(block, player)) {
+                return;
+            }
             if (lightsWithTorch(block)) {
                 event.setCancelled(true); // TFC: startFire succeeded, so the torch is not placed
                 start.start(block, event.getBlockFace(), player, held.clone());
@@ -131,6 +136,13 @@ public final class CandleListener implements Listener {
                 && service.addCandle(block, player, event.getHand(), id.get())) {
             event.setCancelled(true);
         }
+    }
+
+    /** Whether a click on {@code block} eats it: a candle cake under a player who can eat (the device does the bite). */
+    private boolean bitesFirst(Block block, Player player) {
+        boolean candleCake = blocks.stateAt(block).flatMap(s -> CandleRules.family(s.id()))
+            .filter(f -> f == Family.CANDLE_CAKE).isPresent();
+        return candleCake && CakeRules.canEat(player.getFoodLevel(), player.getGameMode() == GameMode.CREATIVE);
     }
 
     /** A player emptied a bucket: the clicked block or the block the liquid went to may be a lit candle. */

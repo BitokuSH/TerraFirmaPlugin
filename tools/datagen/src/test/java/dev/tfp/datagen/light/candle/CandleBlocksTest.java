@@ -100,7 +100,9 @@ class CandleBlocksTest {
         assertThat(map(map(map(cake, "states"), "appearances"), "lit=true"))
             .containsEntry("model", "minecraft:block/black_candle_cake_lit");
         assertThat(map(cake, "settings")).containsEntry("push_reaction", "normal");
-        assertThat(map(block("tfp:candle_cake"), "settings")).containsEntry("push_reaction", "destroy");
+        assertThat(map(block("tfp:candle_cake"), "settings")).containsEntry("push_reaction", "destroy")
+            .containsEntry("item", "tfp:cake"); // TFC cloneItem(Blocks.CAKE)
+        assertThat(map(cake, "settings")).containsEntry("item", "tfp:cake");
         Map<String, Object> jack = block("tfp:jack_o_lantern");
         assertThat(map(jack, "settings")).containsEntry("luminance", 15);
         Map<String, Object> apps = map(map(jack, "states"), "appearances");
