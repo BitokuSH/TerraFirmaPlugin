@@ -81,6 +81,13 @@ public final class DeviceService implements DeviceRouter {
     private record PendingSave(String blockId, byte[] bytes, long expiresNanos) {
     }
 
+    /** PAR-INFRA-67: how long after a consumed main-hand use an off-hand use on the same block is the same click. */
+    static final long OFF_HAND_WINDOW_NANOS = 150_000_000L;
+
+    /** A main-hand use a device consumed: where, and when ({@link #nanos}). */
+    private record ConsumedUse(SaveKey at, long nanos) {
+    }
+
     /** Why a device click was dropped before any handler ran (PAR-INFRA-40). */
     enum DropReason {
         NO_KIND("no device kind registered"),
@@ -114,6 +121,8 @@ public final class DeviceService implements DeviceRouter {
             return size() > DROP_LOG_POSITIONS;
         }
     };
+    /** Per player: the consumed main-hand use whose off-hand follow-up is still expected. */
+    private final Map<UUID, ConsumedUse> consumedUses = new ConcurrentHashMap<>();
     private volatile Consumer<Block> indexer = block -> {
     };
     /** PAR-PROC-35: the access hooks per kind id ({@link #hook}). */
@@ -155,10 +164,28 @@ public final class DeviceService implements DeviceRouter {
 
     // ---- routed callbacks ------------------------------------------------------------------------
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>PAR-INFRA-67: a vanilla client predicts no result for a click on a custom block, so it sends the off hand's use
+     * even when the device consumed the main hand's. That follow-up (same player and block, within
+     * {@link #OFF_HAND_WINDOW_NANOS}) is consumed without reaching a handler, as TFC's client never sends it. An off-hand
+     * use after a main hand the device passed on is routed as usual.
+     */
     @Override
     public boolean use(Block block, Player player, EquipmentSlot hand, ItemStack item) {
+        SaveKey at = new SaveKey(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ());
+        ConsumedUse main = consumedUses.remove(player.getUniqueId());
+        if (hand == EquipmentSlot.OFF_HAND && main != null && main.at().equals(at)
+                && nanos.getAsLong() - main.nanos() <= OFF_HAND_WINDOW_NANOS) {
+            return true;
+        }
         ItemStack held = StackCodec.isEmpty(item) ? ItemStack.empty() : item.clone();
-        return route(block, player, hand, held, Op.USE);
+        boolean consumed = route(block, player, hand, held, Op.USE);
+        if (consumed && hand == EquipmentSlot.HAND) {
+            consumedUses.put(player.getUniqueId(), new ConsumedUse(at, nanos.getAsLong()));
+        }
+        return consumed;
     }
 
     /** A left click on the device (Bukkit {@code PlayerInteractEvent}, {@link DeviceListener}). */

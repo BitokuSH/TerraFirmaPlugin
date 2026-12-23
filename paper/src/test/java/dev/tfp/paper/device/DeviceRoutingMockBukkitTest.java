@@ -273,8 +273,32 @@ class DeviceRoutingMockBukkitTest extends MockServerTest {
         Block block = device(ProbeDevice.ID, 22);
         PlayerMock player = server.addPlayer();
         assertThat(service.use(block, player, EquipmentSlot.HAND, ItemStack.empty())).isTrue();
-        assertThat(service.use(block, player, EquipmentSlot.OFF_HAND, ItemStack.empty())).isFalse();
+        // consumed, so the client's follow-up does nothing with the off hand either (PAR-INFRA-67)
+        assertThat(service.use(block, player, EquipmentSlot.OFF_HAND, ItemStack.empty())).isTrue();
         assertThat(stored(block, probe()).state().uses()).isEqualTo(1);
+    }
+
+    @Test
+    void offHandFollowUpOfAConsumedUseReachesNoHandler() {
+        AtomicLong clock = new AtomicLong();
+        service.nanos = clock::get;
+        Block block = device(ProbeDevice.ID, 23);
+        Block other = device(ProbeDevice.ID, 24);
+        PlayerMock player = server.addPlayer();
+
+        assertThat(service.use(block, player, EquipmentSlot.HAND, ItemStack.empty())).isTrue();
+        int writes = store.writes;
+        assertThat(service.use(block, player, EquipmentSlot.OFF_HAND, ItemStack.empty())).isTrue();
+        assertThat(service.use(block, player, EquipmentSlot.HAND, ItemStack.empty())).isTrue();
+        assertThat(service.use(block, player, EquipmentSlot.OFF_HAND, new ItemStack(Material.STICK))).isTrue();
+        assertThat(store.writes).isEqualTo(writes + 1);
+
+        // another block, or later than the pair of packets: a use of its own
+        service.use(block, player, EquipmentSlot.HAND, ItemStack.empty());
+        assertThat(service.use(other, player, EquipmentSlot.OFF_HAND, ItemStack.empty())).isFalse();
+        service.use(block, player, EquipmentSlot.HAND, ItemStack.empty());
+        clock.addAndGet(DeviceService.OFF_HAND_WINDOW_NANOS + 1);
+        assertThat(service.use(block, player, EquipmentSlot.OFF_HAND, ItemStack.empty())).isFalse();
     }
 
     @Test
