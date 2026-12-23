@@ -24,5 +24,6 @@ done_criteria:
 ---
 
 # PAR-INFRA-68: Support-rule removal drops the block
+> Claimed: agent-a5da1b54f9d087b79, 2026-12-23
 
 Follow-up created by PAR-MECH-22. Follow `plans/parity/PROTOCOL.md`.
