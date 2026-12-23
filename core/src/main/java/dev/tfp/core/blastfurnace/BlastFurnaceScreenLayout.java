@@ -25,12 +25,14 @@ import java.util.Map;
  * {@code BlastFurnaceScreenArt}, which reads these numbers).
  *
  * <pre>
- *  col:   0        2              3 4 5            6     8
- *  row 0  (therm)  (ore bar)                       (fuel) [tuyere]
- *  row 1  (therm)  (ore bar)                       (fuel)
- *  row 2  (therm)  (ore bar)  (tank) (tank) (tank) (fuel)
- *  row 3  (therm)  (ore bar)  (tank) (tank) (tank) (fuel)
+ *  col:   0        1 2            3 4 5                 6 7            8
+ *  row 0  (therm)  (ore bar)                             (fuel)         [tuyere]
+ *  row 1  (therm)  (ore bar)                             (fuel)
+ *  row 2  (therm)  (ore bar)      (tank) (tank) (tank)   (fuel)
+ *  row 3  (therm)  (ore bar)      (tank) (tank) (tank)   (fuel)
  * </pre>
+ *
+ * Each meter is 10 pixels of TFC art that straddle two chest columns, so both columns carry its button.
  *
  * The columns marked in brackets are buttons carrying TFC's tooltips; the bars and the tank are drawn by the art layers.
  * Pure arithmetic, no platform types.
@@ -41,8 +43,8 @@ public final class BlastFurnaceScreenLayout {
     /** The tuyere's chest slot: TFC (152, 17), chest row 0 column 8. */
     public static final int TUYERE_SLOT = 8;
     public static final List<Integer> THERMOMETER_SLOTS = List.of(0, 9, 18, 27);
-    public static final List<Integer> ORE_SLOTS = List.of(2, 11, 20, 29);
-    public static final List<Integer> FUEL_SLOTS = List.of(6, 15, 24, 33);
+    public static final List<Integer> ORE_SLOTS = List.of(1, 2, 10, 11, 19, 20, 28, 29);
+    public static final List<Integer> FUEL_SLOTS = List.of(6, 7, 15, 16, 24, 25, 33, 34);
     public static final List<Integer> TANK_SLOTS = List.of(21, 22, 23, 30, 31, 32);
 
     // TFC's blits

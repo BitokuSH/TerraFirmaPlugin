@@ -111,7 +111,9 @@ class BlastFurnaceScreenLayoutTest {
         assertThat(cold).containsEntry(THERMOMETER_LAYER, 0).containsEntry(ORE_BAR_LAYER, 0).containsEntry(ORE_FILL_LAYER, -1)
             .containsEntry(FUEL_FILL_LAYER, -1).containsEntry(FLUID_LAYER, 0);
         Map<String, Integer> hot = frames(view(1300f, true, 20, 10, 20, 5_000));
-        assertThat(hot.get(THERMOMETER_LAYER)).isEqualTo(51);
+        // TFC Heat.scaleTemperatureForGui: (int) (51 * t / BRILLIANT_WHITE.getMax() = 1600), clamped to 51
+        assertThat(hot.get(THERMOMETER_LAYER)).isEqualTo(41);
+        assertThat(frames(view(1600f, true, 20, 10, 20, 5_000)).get(THERMOMETER_LAYER)).isEqualTo(51);
         assertThat(hot).containsEntry(ORE_BAR_LAYER, 65).containsEntry(FUEL_BAR_LAYER, 65)
             .containsEntry(ORE_FILL_LAYER, 32 - 1 + 64) // lit: second half
             .containsEntry(FUEL_FILL_LAYER, 63).containsEntry(FLUID_LAYER, 16);
